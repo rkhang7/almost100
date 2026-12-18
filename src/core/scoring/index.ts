@@ -1,2 +1,11 @@
 export { calculateScore } from './ScoreCalculator.ts';
-export type { ScoreInput, ScoreResult } from './scoring.types.ts';
+export {
+  formatScore,
+  formatPercentError,
+  formatMilliseconds,
+  formatSeconds,
+  formatTimeDeviation,
+  formatSignedUnit,
+  formatScoreResult,
+} from './ScoreFormatter.ts';
+export type { ScoreFormatOptions, ScoreInput, ScoreResult } from './scoring.types.ts';

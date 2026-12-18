@@ -14,3 +14,7 @@ export interface ScoreResult {
   readonly score: number;
   readonly isPerfect: boolean;
 }
+
+export interface ScoreFormatOptions {
+  readonly includePercent?: boolean;
+}
