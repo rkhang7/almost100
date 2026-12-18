@@ -1,11 +1,124 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Almost100 · Playful</title>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Almost100 · Playful</title>
 <style>
 :root{--ink:#231a42;--purple:#6434dc;--paper:#fff4cd;--pink:#ffb5d7;--mint:#b2f5c8;--lilac:#c9b9ff;--edge:3px solid var(--ink);--pop:5px 6px var(--ink)}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);font:16px/1.45 'Trebuchet MS',Arial,sans-serif;color:var(--ink)}button{font:inherit;color:inherit;font-weight:bold;cursor:pointer;border:0;background:transparent;min-height:44px;padding:8px 15px;transition:transform .16s}button:focus-visible{outline:4px solid #2970ef;outline-offset:4px}header,nav,.brand,.actions,.best,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,footer,.best,.row{justify-content:space-between}header,main,footer{width:min(1120px,92%);margin:auto}header{padding:19px 0;border-bottom:2px solid}footer{margin:42px auto 15px;border-top:2px solid;padding-top:12px;font-size:14px}.brand,h1,h2,.score,.title{font-family:'Arial Black',Arial,sans-serif;letter-spacing:-.055em;font-weight:1000;line-height:1.1}.brand{font-size:28px;gap:9px;padding:0}.logo{display:inline-block;width:37px;height:37px;background:#ff935f;border:var(--edge);border-radius:50%;position:relative;transform:rotate(-10deg)}.logo:after{content:'';position:absolute;left:7px;top:7px;width:5px;height:12px;border-radius:50%;background:var(--ink);box-shadow:11px 0 var(--ink)}.on{background:#fff;border-radius:40px;box-shadow:inset 0 0 0 2px var(--ink)}.cta,.actions button{border:var(--edge);border-radius:60px;box-shadow:3px 4px var(--ink);background:#fff;padding:11px 22px}.cta,.actions button:first-child{background:var(--purple);color:white}button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px)}h1{text-align:center;font-size:clamp(35px,5.6vw,78px);margin:5vh auto 12px}em{color:var(--purple);display:inline-block;transform:rotate(-4deg)}.sub{text-align:center;margin:0 auto 4vh;font-size:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}.card,.sheet,.art{border:var(--edge);border-radius:28px;box-shadow:var(--pop);overflow:hidden;background:#fffdf6}.card{display:flex;flex-direction:column}.illus{border-bottom:var(--edge);position:relative}.illus canvas{display:block;width:100%;height:auto}.card:hover .illus canvas{transform:translateY(-4px)}canvas{transition:transform .25s}.content{padding:22px;flex:1;display:flex;flex-direction:column}.content p{margin:10px 0 20px;flex:1}.content .cta{width:100%}h2{font-size:clamp(25px,2.2vw,34px);margin:0}.stage{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center;margin:6vh 0}.art{aspect-ratio:1}.art canvas{width:100%;display:block;touch-action:none;cursor:crosshair}.title{display:inline-block;background:var(--mint);border:var(--edge);border-radius:50px;padding:8px 19px;font-size:clamp(24px,3.4vw,45px);transform:rotate(-2deg)}.score{font-size:clamp(58px,8vw,114px);color:var(--purple);margin:16px auto}.score small{font-size:.58em}.score.cancelled-title{font-size:clamp(28px,4.2vw,48px);line-height:1.15;color:var(--ink)}.detail{font-size:20px}.cancel-reason{margin:0 0 6px;font-weight:bold}.cancel-note{margin:0;font-size:.9em;opacity:.85}.best{border-top:2px solid;padding:15px 0;margin-top:22px}.sheet{max-width:760px;margin:25px auto;padding:clamp(16px,3vw,38px)}.row{padding:14px 0;border-bottom:1px solid #ddd5e5}.row:last-child{border:0}.row b{color:var(--purple)}.swatch{display:inline-block;border:2px solid var(--ink);border-radius:10px;width:42px;height:32px;vertical-align:middle;margin-right:12px}.sheet h2{margin:20px 0 10px}.sheet nav{gap:0}.sheet nav button{font-size:15px}main{animation:appear .26s ease-out}@keyframes appear{from{opacity:.5;translate:0 6px}}
-@media(max-width:780px){.grid,.stage{grid-template-columns:1fr;gap:22px}.card,.art{max-width:430px;margin:auto;width:100%}.stage{margin:25px auto;text-align:center;max-width:440px}.art{width:min(90%,44vh)}.actions,header,nav{justify-content:center}nav{gap:1px}header{gap:7px;padding:12px 0}nav button{padding:8px 10px;font-size:14px}.cta{padding:9px 14px}h1{margin-top:30px}.sub{font-size:16px}.detail{font-size:17px}.score{margin:9px 0}.score.cancelled-title{font-size:clamp(26px,6.5vw,34px)}.best{margin-top:12px}.content{padding:18px}.illus canvas{max-height:200px;object-fit:contain}.brand{font-size:24px}.sheet nav{display:grid}.title{font-size:25px}.sheet{margin-top:12px}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper);font:16px/1.45 'Trebuchet MS',Arial,sans-serif;color:var(--ink);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;font-weight:bold;cursor:pointer;border:0;background:transparent;min-height:44px;min-width:44px;padding:8px 15px;transition:transform .16s}
+button:focus-visible{outline:4px solid #2970ef;outline-offset:3px}
+header,nav,.brand,.actions,.best,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer,.best,.row{justify-content:space-between}
+header,main,footer{width:min(1120px,calc(100% - 28px));margin-left:auto;margin-right:auto}
+header{padding:clamp(10px,2vw,18px) 0;border-bottom:2px solid var(--ink);gap:10px}
+main{flex:1;animation:appear .26s ease-out}
+footer{margin:36px auto 15px;border-top:2px solid var(--ink);padding-top:12px;font-size:14px}
+.brand,h1,h2,.score,.title{font-family:'Arial Black',Arial,sans-serif;letter-spacing:-.055em;font-weight:1000;line-height:1.1}
+.brand{font-size:clamp(21px,3vw,28px);gap:9px;padding:0;white-space:nowrap;flex-shrink:0}
+.logo{display:inline-block;width:37px;height:37px;background:#ff935f;border:var(--edge);border-radius:50%;position:relative;transform:rotate(-10deg);flex-shrink:0}
+.logo:after{content:'';position:absolute;left:7px;top:7px;width:5px;height:12px;border-radius:50%;background:var(--ink);box-shadow:11px 0 var(--ink)}
+.on{background:#fff;border-radius:40px;box-shadow:inset 0 0 0 2px var(--ink)}
+.cta,.actions button,.exit-btn{border:var(--edge);border-radius:60px;box-shadow:3px 4px var(--ink);background:#fff;padding:10px 20px;min-height:44px;min-width:44px}
+.cta,.actions button:first-child{background:var(--purple);color:white}
+.exit-btn{padding:8px 16px;font-size:15px;white-space:nowrap}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(2px)}
+h1{text-align:center;font-size:clamp(32px,5.4vw,76px);margin:4vh auto 12px}
+em{color:var(--purple);display:inline-block;transform:rotate(-4deg)}
+.sub{text-align:center;margin:0 auto 4vh;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.card,.sheet,.art{border:var(--edge);border-radius:28px;box-shadow:var(--pop);overflow:hidden;background:#fffdf6}
+.card{display:flex;flex-direction:column}
+.illus{border-bottom:var(--edge);position:relative}
+.illus canvas{display:block;width:100%;height:auto}
+.card:hover .illus canvas{transform:translateY(-4px)}
+canvas{transition:transform .25s}
+.content{padding:22px;flex:1;display:flex;flex-direction:column}
+.content p{margin:10px 0 20px;flex:1}
+.content .cta{width:100%}
+h2{font-size:clamp(24px,2.2vw,34px);margin:0}
+.stage{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin:auto 0;width:100%}
+.art{aspect-ratio:1/1;width:min(48vw,calc(100vh - 110px),600px);width:min(48vw,calc(100dvh - 110px),600px);max-width:100%;flex-shrink:0}
+.art canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.panel{display:flex;flex-direction:column;align-items:flex-start;min-width:0;width:100%}
+.title{display:inline-block;background:var(--mint);border:var(--edge);border-radius:50px;padding:7px 18px;font-size:clamp(22px,3vw,42px);transform:rotate(-2deg);margin:0;max-width:100%}
+.score{font-size:clamp(50px,6.8vw,104px);color:var(--purple);margin:14px 0 10px;line-height:1.05;overflow-wrap:anywhere}
+.score small{font-size:.58em}
+.score.cancelled-title{font-size:clamp(26px,3.8vw,46px);line-height:1.15;color:var(--ink)}
+.detail{font-size:clamp(16px,1.5vw,20px);line-height:1.4;overflow-wrap:anywhere;max-width:100%}
+.cancel-reason{margin:0 0 6px;font-weight:bold}
+.cancel-note{margin:0;font-size:.9em;opacity:.85}
+.best{width:100%;border-top:2px solid var(--ink);padding:12px 0;margin-top:16px;gap:10px}
+.actions{gap:10px;margin-top:6px;width:100%}
+.sheet{max-width:760px;margin:25px auto;padding:clamp(16px,3vw,38px)}
+.row{padding:14px 0;border-bottom:1px solid #ddd5e5}
+.row:last-child{border:0}
+.row b{color:var(--purple)}
+.swatch{display:inline-block;border:2px solid var(--ink);border-radius:10px;width:42px;height:32px;vertical-align:middle;margin-right:12px}
+.sheet h2{margin:20px 0 10px}
+.sheet nav{gap:6px}
+.sheet nav button{font-size:15px}
+@keyframes appear{from{opacity:.5;translate:0 6px}}
+
+body.game-focus header{padding:8px 0;min-height:54px;flex-wrap:nowrap}
+body.game-focus main{display:flex;flex-direction:column;padding:10px 0}
+body.game-focus footer{display:none}
+body.game-focus #menu{flex-wrap:nowrap;gap:8px}
+
+@media(max-width:768px){
+  header,main,footer{width:calc(100% - 24px)}
+  .grid{grid-template-columns:1fr;gap:18px}
+  .card{max-width:430px;margin:auto;width:100%}
+  nav{gap:6px}
+  nav button{padding:8px 10px;font-size:14px}
+  .cta{padding:10px 16px}
+  h1{margin-top:24px}
+  .sub{font-size:16px}
+  .illus canvas{max-height:190px;object-fit:contain}
+  .sheet nav{display:grid}
+  .sheet{margin-top:12px}
+
+  body.game-focus header{padding:6px 0;min-height:50px}
+  body.game-focus main{padding:8px 0}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin:auto 0}
+  .art{width:min(calc(100vw - 28px),calc(100vh - 335px),440px);width:min(calc(100vw - 28px),calc(100dvh - 335px),440px);min-width:200px}
+  .panel{align-items:center;max-width:440px;gap:4px}
+  .title{font-size:clamp(20px,5.2vw,28px);padding:5px 15px}
+  .score{font-size:clamp(40px,10.5vw,60px);margin:4px 0}
+  .score.cancelled-title{font-size:clamp(24px,6.2vw,32px);margin:6px 0}
+  .detail{font-size:15px;line-height:1.35}
+  .best{padding:8px 0;margin-top:6px;font-size:15px}
+  .actions{justify-content:center;gap:8px;margin-top:4px}
+  .actions button{padding:9px 16px;font-size:15px}
+}
+
+@media(max-width:350px){
+  .brand{font-size:19px;gap:7px}
+  .logo{width:31px;height:31px}
+  .logo:after{left:6px;top:6px;width:4px;height:10px;box-shadow:9px 0 var(--ink)}
+  .art{width:min(calc(100vw - 24px),calc(100vh - 310px),260px);width:min(calc(100vw - 24px),calc(100dvh - 310px),260px);min-width:190px}
+  .title{font-size:19px;padding:4px 12px}
+  .score{font-size:36px}
+  .detail{font-size:14px}
+  .actions button{padding:8px 14px;font-size:14px}
+}
+
+@media(max-height:520px) and (orientation:landscape){
+  body.game-focus header{padding:4px 0;min-height:46px}
+  body.game-focus main{padding:6px 0}
+  .stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;text-align:left;max-width:100%}
+  .art{width:min(44vw,calc(100vh - 74px),320px);width:min(44vw,calc(100dvh - 74px),320px);min-width:180px}
+  .panel{align-items:flex-start;max-width:none;gap:4px}
+  .title{font-size:18px;padding:4px 12px}
+  .score{font-size:clamp(32px,6vw,48px);margin:2px 0}
+  .score.cancelled-title{font-size:clamp(22px,4vw,30px);margin:4px 0}
+  .detail{font-size:14px;line-height:1.3}
+  .best{padding:6px 0;margin-top:4px;font-size:14px}
+  .actions{justify-content:flex-start;gap:8px;margin-top:2px}
+  .actions button{padding:8px 14px;font-size:14px}
+}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<header><button class="brand" onclick="location.assign('./')"><i class="logo"></i>Almost100</button><nav id="menu"></nav></header>
+<header><button class="brand" onclick="location.assign('./')"><i class="logo" aria-hidden="true"></i>Almost100</button><nav id="menu"></nav></header>
 <main></main><footer><b>Almost100 · Playful</b><button onclick="go('design')">Quy chuẩn giao diện</button></footer>
 <script src="./score-format.js"></script>
 <script>
@@ -47,7 +160,12 @@ for(let x of [-13,13]){oval(x,-6,5,10,ink,false);oval(x-1,-10,1.6,2,'white',fals
 path('M-10 11 Q0 25 10 11');if(k!==1)for(let x of [-27,27])oval(x,9,7,4,'#ff98b0',false)
 }
 function render(){
+document.body.classList.toggle('game-focus',page==='game');
+if(page==='game'){
+let exitBtn=button('Thoát',()=>go('home'));exitBtn.className='exit-btn';exitBtn.setAttribute('aria-label','Thoát trò chơi');nav.replaceChildren(exitBtn);
+}else{
 nav.replaceChildren(...['Trò chơi','Kỷ lục','Xếp hạng'].map((n,k)=>button(n,()=>go(['home','best','rank'][k]),page===['home','best','rank'][k])));let rand=button('Chơi ngẫu nhiên',()=>openGame(Math.floor(Math.random()*3)));rand.className='cta';nav.append(rand);
+}
 main.replaceChildren();main.getAnimations().forEach(a=>a.cancel());if(page!=='game')main.animate([{opacity:.6,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:220});
 best=games.map((_,j)=>{let h=historyList.filter(a=>a.g===j);return h.length?ScoreFormat.formatScore(Math.max(...h.map(a=>a.n))):'—'});
 if(page==='home'){main.innerHTML='<h1>Chạm tới <em>100%</em> nhé?</h1><p class="sub">Chọn một thử thách. Xem bạn còn cách điểm tuyệt đối bao xa.</p><div class="grid"></div>';
@@ -55,9 +173,9 @@ games.forEach((name,j)=>{let el=document.createElement('article');el.className='
 if(page!=='game'){main.innerHTML='<h1>'+({rank:'Bảng xếp hạng',best:'Kỷ lục của bạn',design:'Playful UI'})[page]+'</h1><div class="sheet"></div>';let panel=main.querySelector('.sheet');
 if(page==='rank'){panel.innerHTML='<p>Dữ liệu minh họa · Điểm của bạn không được gửi lên mạng.</p><nav></nav>';games.forEach((n,k)=>panel.querySelector('nav').append(button(n,()=>{g=k;render()},g===k)));['Mây','Linh','Bơ','Khoa','Sóc'].forEach((name,k)=>panel.insertAdjacentHTML('beforeend','<div class="row"><strong>'+(k+1)+'. '+name+'</strong><b>'+ScoreFormat.formatScore([99.71,99.94,99.97][g]-k*(g+1)*.31)+'</b></div>'))}
 if(page==='best'){panel.innerHTML='<p>Điểm cao nhất trên trình duyệt này. Lượt bị hủy không tính điểm.</p>';games.forEach((name,k)=>{let row=document.createElement('div');row.className='row';row.innerHTML='<strong>'+name+'</strong><b>'+best[k]+'</b>';row.append(button('Chơi ngay',()=>openGame(k)));panel.append(row)})}
-if(page==='design'){panel.innerHTML='<h2>Màu chủ đạo</h2>'+['Mực','Nền kem','Nút chính','Vẽ vòng tròn','Tìm tâm','Đếm 10 giây'].map((v,j)=>{let h=['#231a42','#fff4cd','#6434dc',...colors][j];return '<div class="row"><strong><i class="swatch" style="background:'+h+'"></i>'+v+'</strong><code>'+h+'</code></div>'}).join('')+'<h2>Chữ và bố cục</h2><p>Arial Black cho tiêu đề và điểm số. Trebuchet MS cho nội dung 16–20 px. Khung rộng tối đa 1120 px. Dưới 781 px, các thẻ xếp thành một cột.</p><h2>Thao tác</h2><p>Viền 3 px, bóng cứng 5 × 6 px, góc thẻ 28 px. Nút cao ít nhất 44 px. Màu tím dành cho hành động chính. Nút phụ nền trắng.</p><div class="actions"><button onclick="openGame(0)">Chơi ngay</button><button onclick="go(\'home\')">Trang chủ</button></div>'}
+if(page==='design'){panel.innerHTML='<h2>Màu chủ đạo</h2>'+['Mực','Nền kem','Nút chính','Vẽ vòng tròn','Tìm tâm','Đếm 10 giây'].map((v,j)=>{let h=['#231a42','#fff4cd','#6434dc',...colors][j];return '<div class="row"><strong><i class="swatch" style="background:'+h+'"></i>'+v+'</strong><code>'+h+'</code></div>'}).join('')+'<h2>Chữ và bố cục</h2><p>Arial Black cho tiêu đề và điểm số. Trebuchet MS cho nội dung 16–20 px. Khung rộng tối đa 1120 px. Dưới 769 px, bố cục chuyển sang một cột dọc gọn gàng.</p><h2>Thao tác</h2><p>Viền 3 px, bóng cứng 5 × 6 px, góc thẻ 28 px. Nút cao ít nhất 44 px. Màu tím dành cho hành động chính. Nút phụ nền trắng.</p><div class="actions"><button onclick="openGame(0)">Chơi ngay</button><button onclick="go(\'home\')">Trang chủ</button></div>'}
 return}
-let i=2,s=document.createElement('section');s.className='stage';s.innerHTML='<div class="art" style="background:'+colors[g]+'"><canvas width="900" height="900"></canvas></div><div><h2 class="title">'+games[g]+'</h2><div class="score"></div><div class="detail" aria-live="polite"></div><div class="best"></div><div class="actions"></div></div>';main.append(s);let $=q=>s.querySelector(q);
+let i=2,s=document.createElement('section');s.className='stage';s.innerHTML='<div class="art" style="background:'+colors[g]+'"><canvas width="900" height="900"></canvas></div><div class="panel"><h2 class="title">'+games[g]+'</h2><div class="score"></div><div class="detail" aria-live="polite"></div><div class="best"></div><div class="actions"></div></div>';main.append(s);let $=q=>s.querySelector(q);
 let cv=$('canvas'),isCancelled=roundState===ROUND_STATE.CANCELLED,isCompleted=roundState===ROUND_STATE.COMPLETED,active=!isCancelled&&!isCompleted,score=sample?['96,84','98,00','99,63'][g]:actual?.score;
 let scoreEl=$('.score');scoreEl.classList.toggle('cancelled-title',isCancelled);
 if(isCancelled){scoreEl.textContent='Lượt chơi đã hủy'}else{scoreEl.innerHTML=active?(start===null?['1 nét','1 chạm','10 s'][g]:'•••'):score+'<small>%</small>'}

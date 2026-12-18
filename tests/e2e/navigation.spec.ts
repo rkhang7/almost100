@@ -39,8 +39,11 @@ test.describe('Navigation', () => {
     await expect(page.getByRole('button', { name: 'Bắt đầu' })).toBeVisible();
   });
 
-  test('UI-07: navigates to Kỷ lục page and displays main content', async ({ page }) => {
+  test('UI-07: navigates to Kỷ lục page and displays main content', async ({ page }, testInfo) => {
     await page.goto('/');
+    if (testInfo.project.name === 'mobile-chromium') {
+      await page.getByRole('button', { name: 'Mở menu điều hướng' }).click();
+    }
     await page.getByRole('link', { name: 'Kỷ lục' }).click();
 
     await expect(page).toHaveURL(/\/prototype\.html\?view=best$/);
@@ -50,8 +53,11 @@ test.describe('Navigation', () => {
     ).toBeVisible();
   });
 
-  test('UI-08: navigates to Xếp hạng mẫu page and displays sample data notice', async ({ page }) => {
+  test('UI-08: navigates to Xếp hạng mẫu page and displays sample data notice', async ({ page }, testInfo) => {
     await page.goto('/');
+    if (testInfo.project.name === 'mobile-chromium') {
+      await page.getByRole('button', { name: 'Mở menu điều hướng' }).click();
+    }
     await page.getByRole('link', { name: 'Xếp hạng mẫu' }).click();
 
     await expect(page).toHaveURL(/\/prototype\.html\?view=rank$/);
