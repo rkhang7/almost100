@@ -162,7 +162,12 @@ function cloneJsonValue(value: unknown, ancestors: Set<object>): unknown {
     try {
       const cloned: Record<string, unknown> = {};
       for (const key of Object.keys(value)) {
-        cloned[key] = cloneJsonValue(value[key], ancestors);
+        Object.defineProperty(cloned, key, {
+          value: cloneJsonValue(value[key], ancestors),
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
       }
       return cloned;
     } finally {
@@ -199,7 +204,7 @@ export function createGameResult(input: GameResultInput): GameResult {
   }
 
   const rawInput: Record<string, unknown> = input;
-  if ('status' in rawInput && rawInput.status !== undefined) {
+  if (Object.hasOwn(rawInput, 'status')) {
     if (typeof rawInput.status !== 'string') {
       throw new TypeError('status must be a string when supplied');
     }
@@ -263,7 +268,7 @@ export function isGameResult(value: unknown): value is GameResult {
       return false;
     }
 
-    if (value.status !== 'completed') {
+    if (!Object.hasOwn(value, 'status') || value.status !== 'completed') {
       return false;
     }
 

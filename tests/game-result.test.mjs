@@ -432,3 +432,162 @@ test('RESULT-28: isGameResult returns false without throwing on arbitrary malfor
     assert.equal(isGameResult(item), false);
   }
 });
+
+test('RESULT-29: BUG-P3-02 — accepts omitted status property and explicit completed status', () => {
+  const omitted = makeValidInput();
+  assert.equal(Object.hasOwn(omitted, 'status'), false);
+  const fromOmitted = createGameResult(omitted);
+  assert.equal(fromOmitted.status, 'completed');
+  assert.equal(isGameResult(fromOmitted), true);
+
+  const explicit = createGameResult(makeValidInput({ status: 'completed' }));
+  assert.equal(explicit.status, 'completed');
+  assert.equal(isGameResult(explicit), true);
+});
+
+test('RESULT-30: BUG-P3-02 — rejects explicitly supplied status: undefined and status: null', () => {
+  const withUndefined = makeValidInput({ status: undefined });
+  assert.equal(Object.hasOwn(withUndefined, 'status'), true);
+  assert.throws(() => createGameResult(withUndefined), TypeError);
+
+  const withNull = makeValidInput({ status: null });
+  assert.equal(Object.hasOwn(withNull, 'status'), true);
+  assert.throws(() => createGameResult(withNull), TypeError);
+});
+
+test('RESULT-31: BUG-P3-02 — rejects invalid status strings and non-own status properties', () => {
+  for (const badStatus of ['', 'COMPLETED', 'done', 'pending', 'cancelled', 'playing']) {
+    assert.throws(() => createGameResult(makeValidInput({ status: badStatus })), RangeError);
+  }
+
+  const valid = createGameResult(makeValidInput());
+  assert.equal(isGameResult({ ...valid, status: null }), false);
+  assert.equal(isGameResult({ ...valid, status: 'playing' }), false);
+
+  const inheritedStatusProto = { status: 'completed' };
+  const inheritedStatusObj = Object.assign(Object.create(inheritedStatusProto), valid);
+  delete inheritedStatusObj.status;
+  assert.equal(isGameResult(inheritedStatusObj), false);
+});
+
+test('RESULT-32: BUG-P3-03 — preserves __proto__ own property in meta without prototype pollution', () => {
+  const parsedMeta = JSON.parse('{"__proto__":{"polluted":true},"normal":"ok"}');
+  const result = createGameResult(makeValidInput({ meta: parsedMeta }));
+
+  assert.equal(Object.getPrototypeOf(result.meta), Object.prototype);
+  assert.equal(Object.hasOwn(result.meta, '__proto__'), true);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(result.meta, '__proto__')?.value, {
+    polluted: true,
+  });
+  assert.equal(result.meta.polluted, undefined);
+  assert.equal(({}).polluted, undefined);
+  assert.equal(result.meta.normal, 'ok');
+  assert.equal(isGameResult(result), true);
+
+  const roundTripped = JSON.parse(JSON.stringify(result));
+  assert.deepEqual(roundTripped, result);
+  assert.equal(Object.hasOwn(roundTripped.meta, '__proto__'), true);
+});
+
+test('RESULT-33: BUG-P3-03 — preserves special own property names across nested objects and arrays', () => {
+  const specialMeta = JSON.parse(
+    '{"constructor":{"name":"custom"},"toString":"safe","valueOf":42,"hasOwnProperty":false,"items":[{"__proto__":{"nested":1}}]}',
+  );
+  const result = createGameResult(makeValidInput({ meta: specialMeta }));
+
+  assert.equal(Object.hasOwn(result.meta, 'constructor'), true);
+  assert.equal(Object.hasOwn(result.meta, 'toString'), true);
+  assert.equal(Object.hasOwn(result.meta, 'valueOf'), true);
+  assert.equal(Object.hasOwn(result.meta, 'hasOwnProperty'), true);
+  assert.equal(Object.hasOwn(result.meta.items[0], '__proto__'), true);
+  assert.deepEqual(
+    Object.getOwnPropertyDescriptor(result.meta.items[0], '__proto__')?.value,
+    { nested: 1 },
+  );
+
+  const roundTripped = JSON.parse(JSON.stringify(result));
+  assert.deepEqual(roundTripped, result);
+  assert.equal(isGameResult(roundTripped), true);
+});
+
+test('RESULT-34: BUG-P3-03 — prevents shared mutable references and caller mutation under special keys', () => {
+  const innerProtoValue = { tags: ['alpha'], count: 1 };
+  const callerMeta = {};
+  Object.defineProperty(callerMeta, '__proto__', {
+    value: innerProtoValue,
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+
+  const result = createGameResult(makeValidInput({ meta: callerMeta }));
+  innerProtoValue.tags.push('caller-mutated');
+  innerProtoValue.count = 99;
+
+  const clonedProtoValue = Object.getOwnPropertyDescriptor(result.meta, '__proto__')?.value;
+  assert.deepEqual(clonedProtoValue, { tags: ['alpha'], count: 1 });
+
+  clonedProtoValue.tags.push('result-mutated');
+  assert.deepEqual(innerProtoValue.tags, ['alpha', 'caller-mutated']);
+});
+
+test('RESULT-35: BUG-P3-03 — clones null-prototype metadata into standard plain objects', () => {
+  const nullProtoMeta = Object.create(null);
+  nullProtoMeta.attempt = 2;
+  Object.defineProperty(nullProtoMeta, '__proto__', {
+    value: null,
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+
+  const result = createGameResult(makeValidInput({ meta: nullProtoMeta }));
+  assert.equal(Object.getPrototypeOf(result.meta), Object.prototype);
+  assert.equal(Object.hasOwn(result.meta, '__proto__'), true);
+  assert.equal(Object.getOwnPropertyDescriptor(result.meta, '__proto__')?.value, null);
+  assert.equal(result.meta.attempt, 2);
+  assert.equal(typeof result.meta.hasOwnProperty, 'function');
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), result);
+});
+
+test('RESULT-36: BUG-P3-03 — rejects cyclic references and unsupported values under special keys', () => {
+  const cyclic = {};
+  Object.defineProperty(cyclic, '__proto__', {
+    value: cyclic,
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  assert.throws(() => createGameResult(makeValidInput({ meta: cyclic })), TypeError);
+
+  const unsupported = {};
+  Object.defineProperty(unsupported, '__proto__', {
+    value: { badFn: () => 1 },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  assert.throws(() => createGameResult(makeValidInput({ meta: unsupported })), TypeError);
+
+  const badNum = {};
+  Object.defineProperty(badNum, 'constructor', {
+    value: { bad: Number.NaN },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  assert.throws(() => createGameResult(makeValidInput({ meta: badNum })), RangeError);
+});
+
+test('RESULT-37: BUG-P3-03 — isGameResult validates JSON-parsed metadata containing __proto__', () => {
+  const base = createGameResult(
+    makeValidInput({
+      meta: JSON.parse('{"__proto__":{"tier":"gold"},"scores":[1,2,3]}'),
+    }),
+  );
+  const serialized = JSON.stringify(base);
+  const parsed = JSON.parse(serialized);
+
+  assert.equal(isGameResult(parsed), true);
+  assert.equal(Object.hasOwn(parsed.meta, '__proto__'), true);
+});
