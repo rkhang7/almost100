@@ -1,5 +1,12 @@
 import type { GameResult, RecordGroup } from '../results/index.ts';
-import { RecordStore } from './StorageAdapter.ts';
+import { ZERO_LEGACY_COUNTERS } from './LegacyMigrationParser.ts';
+import { RecordStore, assertValidLegacyGameId } from './StorageAdapter.ts';
+import type {
+  LegacyGameId,
+  LegacyMigrationInfo,
+  LegacyMigrationOutcome,
+  LegacyScoreRecord,
+} from './migration.types.ts';
 import type {
   ClearOperationOutcome,
   SaveResultOutcome,
@@ -59,6 +66,42 @@ export class MemoryStorageAdapter implements StorageAdapter {
       mode: 'memory',
       isPersistent: false,
       reason: 'unavailable',
+    };
+  }
+
+  public migrateLegacyV1(): LegacyMigrationOutcome {
+    const status = this.getStorageStatus();
+    return {
+      status: 'storage-unavailable',
+      migrated: false,
+      wroteToStorage: false,
+      counters: { ...ZERO_LEGACY_COUNTERS },
+      migrationInfo: this.getMigrationStatus(),
+      storageStatus: status,
+      failureReason: 'unavailable',
+    };
+  }
+
+  public getLegacyHistory(gameId: LegacyGameId): readonly LegacyScoreRecord[] {
+    assertValidLegacyGameId(gameId);
+    return this.store.getLegacyHistory(gameId);
+  }
+
+  public getLegacyBest(gameId: LegacyGameId): LegacyScoreRecord | null {
+    assertValidLegacyGameId(gameId);
+    return this.store.getLegacyBest(gameId);
+  }
+
+  public getMigrationStatus(): LegacyMigrationInfo {
+    return this.store.getMigrationStatus();
+  }
+
+  public clearLegacyHistory(): ClearOperationOutcome {
+    const cleared = this.store.clearLegacyHistory();
+    return {
+      cleared,
+      persisted: false,
+      status: this.getStorageStatus(),
     };
   }
 }

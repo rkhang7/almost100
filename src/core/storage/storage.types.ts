@@ -1,8 +1,14 @@
 import type { GameResult, RecordDecision, RecordGroup } from '../results/index.ts';
+import type {
+  LegacyGameId,
+  LegacyMigrationInfo,
+  LegacyMigrationOutcome,
+  LegacyScoreRecord,
+  LegacyStorageSection,
+} from './migration.types.ts';
 
 /**
  * Dedicated Version 2 localStorage key for Almost100.
- * Legacy V1 (`almost100.playful.v1`) is intentionally never read, modified, or deleted here.
  */
 export const STORAGE_KEY_V2 = 'almost100.playful.v2';
 
@@ -27,7 +33,8 @@ export type StorageFailureReason =
   | 'quota'
   | 'corrupted-data'
   | 'unsupported-version'
-  | 'write-failed';
+  | 'write-failed'
+  | 'conflict';
 
 export interface StorageStatus {
   readonly mode: StorageMode;
@@ -44,6 +51,7 @@ export interface StorageGroupRecord {
 export interface StorageDocumentV2 {
   readonly schemaVersion: typeof STORAGE_SCHEMA_VERSION;
   readonly groups: readonly StorageGroupRecord[];
+  readonly legacy?: LegacyStorageSection;
 }
 
 export interface SaveResultOutcome {
@@ -61,7 +69,7 @@ export interface ClearOperationOutcome {
 }
 
 /**
- * Framework-independent persistence contract for Almost100 game results.
+ * Framework-independent persistence contract for Almost100 game results and legacy migration.
  */
 export interface StorageAdapter {
   saveResult(result: GameResult): SaveResultOutcome;
@@ -71,4 +79,9 @@ export interface StorageAdapter {
   clearGroup(group: RecordGroup): ClearOperationOutcome;
   clearAll(): ClearOperationOutcome;
   getStorageStatus(): StorageStatus;
+  migrateLegacyV1(): LegacyMigrationOutcome;
+  getLegacyHistory(gameId: LegacyGameId): readonly LegacyScoreRecord[];
+  getLegacyBest(gameId: LegacyGameId): LegacyScoreRecord | null;
+  getMigrationStatus(): LegacyMigrationInfo;
+  clearLegacyHistory(): ClearOperationOutcome;
 }

@@ -10,9 +10,22 @@ import {
   type RecordGroup,
 } from '../results/index.ts';
 import {
+  cloneLegacyScoreRecord,
+  cloneLegacySection,
+  isLegacyGameId,
+  validateAndCloneLegacySection,
+} from './LegacyMigrationParser.ts';
+import {
+  LEGACY_MIGRATION_VERSION,
+  LEGACY_SOURCE_VERSION,
+  type LegacyGameId,
+  type LegacyMigrationInfo,
+  type LegacyScoreRecord,
+  type LegacyStorageSection,
+} from './migration.types.ts';
+import {
   MAX_HISTORY_PER_GROUP,
   STORAGE_SCHEMA_VERSION,
-  type StorageAdapter,
   type StorageDocumentV2,
   type StorageGroupRecord,
 } from './storage.types.ts';
@@ -31,6 +44,8 @@ interface MutableGroupBucket {
 export interface ParsedV2DocumentResult {
   readonly ok: true;
   readonly groups: readonly StorageGroupRecord[];
+  readonly legacy?: LegacyStorageSection;
+  readonly hasCorruptedLegacy: boolean;
 }
 
 export interface ParsedV2DocumentError {
@@ -69,6 +84,15 @@ function validatePositiveSafeInt(value: unknown, fieldName: string): number {
     throw new RangeError(`${fieldName} must be a positive safe integer`);
   }
   return value;
+}
+
+export function assertValidLegacyGameId(value: unknown): asserts value is LegacyGameId {
+  if (typeof value !== 'string') {
+    throw new TypeError('gameId must be a string');
+  }
+  if (!isLegacyGameId(value)) {
+    throw new RangeError(`Unsupported legacy gameId: ${value}`);
+  }
 }
 
 /**
@@ -190,7 +214,8 @@ function tryValidateAndCloneResultForGroup(
 }
 
 /**
- * Parses and validates an untrusted JSON string into normalized V2 group records.
+ * Parses and validates an untrusted JSON string into normalized V2 group records
+ * and optional validated legacy migration metadata.
  * Performs non-destructive validation and recovers personal best consistency from valid history entries.
  */
 export function parseAndRecoverV2Document(rawJson: string): ParseV2Outcome {
@@ -268,6 +293,21 @@ export function parseAndRecoverV2Document(rawJson: string): ParseV2Outcome {
     return { ok: false, reason: 'corrupted-data' };
   }
 
+  let legacySection: LegacyStorageSection | undefined;
+  let hasCorruptedLegacy = false;
+
+  if (Object.hasOwn(parsed, 'legacy') && parsed.legacy !== undefined) {
+    const legacyValidation = validateAndCloneLegacySection(parsed.legacy);
+    if (!legacyValidation.ok) {
+      if (legacyValidation.reason === 'unsupported-version') {
+        return { ok: false, reason: 'unsupported-version' };
+      }
+      hasCorruptedLegacy = true;
+    } else {
+      legacySection = legacyValidation.section;
+    }
+  }
+
   const normalizedGroups: StorageGroupRecord[] = [];
   for (const bucket of mergedGroups.values()) {
     let recoveredBest = bucket.best;
@@ -285,20 +325,45 @@ export function parseAndRecoverV2Document(rawJson: string): ParseV2Outcome {
     });
   }
 
+  if (legacySection !== undefined) {
+    return {
+      ok: true,
+      groups: normalizedGroups,
+      legacy: legacySection,
+      hasCorruptedLegacy,
+    };
+  }
+
   return {
     ok: true,
     groups: normalizedGroups,
+    hasCorruptedLegacy,
+  };
+}
+
+function buildClearedLegacySection(): LegacyStorageSection {
+  return {
+    sourceVersion: LEGACY_SOURCE_VERSION,
+    migrationVersion: LEGACY_MIGRATION_VERSION,
+    status: 'cleared',
+    importedCount: 0,
+    skippedCount: 0,
+    games: [],
   };
 }
 
 /**
  * Shared in-memory record store enforcing grouping, 20-item history retention,
- * independent personal best evaluation, and defensive cloning.
+ * independent personal best evaluation, isolated legacy section state, and defensive cloning.
  */
 export class RecordStore {
   private readonly buckets = new Map<string, MutableGroupBucket>();
+  private legacy: LegacyStorageSection | null = null;
 
-  public loadGroups(groups: readonly StorageGroupRecord[]): void {
+  public loadGroups(
+    groups: readonly StorageGroupRecord[],
+    legacy?: LegacyStorageSection,
+  ): void {
     this.buckets.clear();
     for (const entry of groups) {
       const key = buildInternalGroupKey(entry.group);
@@ -308,6 +373,19 @@ export class RecordStore {
         best: entry.best === null ? null : cloneGameResult(entry.best),
       });
     }
+    this.legacy = legacy === undefined ? null : cloneLegacySection(legacy);
+  }
+
+  public setLegacy(legacy: LegacyStorageSection | null): void {
+    this.legacy = legacy === null ? null : cloneLegacySection(legacy);
+  }
+
+  public getLegacy(): LegacyStorageSection | null {
+    return this.legacy === null ? null : cloneLegacySection(this.legacy);
+  }
+
+  public hasLegacyState(): boolean {
+    return this.legacy !== null;
   }
 
   public saveResult(result: GameResult): {
@@ -377,6 +455,66 @@ export class RecordStore {
 
   public clearAll(): void {
     this.buckets.clear();
+    if (this.legacy !== null) {
+      this.legacy = buildClearedLegacySection();
+    }
+  }
+
+  public getLegacyHistory(gameId: LegacyGameId): readonly LegacyScoreRecord[] {
+    assertValidLegacyGameId(gameId);
+    if (this.legacy === null || this.legacy.status !== 'completed') {
+      return [];
+    }
+    const game = this.legacy.games.find((entry) => entry.gameId === gameId);
+    return game ? game.history.map(cloneLegacyScoreRecord) : [];
+  }
+
+  public getLegacyBest(gameId: LegacyGameId): LegacyScoreRecord | null {
+    assertValidLegacyGameId(gameId);
+    if (this.legacy === null || this.legacy.status !== 'completed') {
+      return null;
+    }
+    const game = this.legacy.games.find((entry) => entry.gameId === gameId);
+    return game && game.best !== null ? cloneLegacyScoreRecord(game.best) : null;
+  }
+
+  public getMigrationStatus(): LegacyMigrationInfo {
+    if (this.legacy === null) {
+      return {
+        sourceVersion: LEGACY_SOURCE_VERSION,
+        migrationVersion: LEGACY_MIGRATION_VERSION,
+        status: 'not-migrated',
+        importedCount: 0,
+        skippedCount: 0,
+        isSuppressed: false,
+      };
+    }
+    if (this.legacy.status === 'cleared') {
+      return {
+        sourceVersion: LEGACY_SOURCE_VERSION,
+        migrationVersion: LEGACY_MIGRATION_VERSION,
+        status: 'cleared',
+        importedCount: 0,
+        skippedCount: 0,
+        isSuppressed: true,
+      };
+    }
+    return {
+      sourceVersion: LEGACY_SOURCE_VERSION,
+      migrationVersion: LEGACY_MIGRATION_VERSION,
+      status: 'completed',
+      importedCount: this.legacy.importedCount,
+      skippedCount: this.legacy.skippedCount,
+      isSuppressed: false,
+    };
+  }
+
+  public clearLegacyHistory(): boolean {
+    if (this.legacy === null || this.legacy.status === 'cleared') {
+      return false;
+    }
+    this.legacy = buildClearedLegacySection();
+    return true;
   }
 
   public toDocument(): StorageDocumentV2 {
@@ -388,6 +526,15 @@ export class RecordStore {
         best: bucket.best === null ? null : cloneGameResult(bucket.best),
       }),
     );
+
+    if (this.legacy !== null) {
+      return {
+        schemaVersion: STORAGE_SCHEMA_VERSION,
+        groups,
+        legacy: cloneLegacySection(this.legacy),
+      };
+    }
+
     return {
       schemaVersion: STORAGE_SCHEMA_VERSION,
       groups,

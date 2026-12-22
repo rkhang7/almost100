@@ -50,8 +50,13 @@ src/
       ScoreCalculator.ts          # Hợp nhất từ src/lib/score.ts
       ScoreFormatter.ts           # Chuyển thể typed từ public/score-format.js
     storage/
-      StorageAdapter.ts           # Giao diện đọc/ghi + InMemoryFallback + LocalStorageAdapter
-      migration.ts                # Di trú an toàn từ almost100.playful.v1
+      storage.types.ts            # Kiểu dữ liệu V2 & hợp đồng StorageAdapter
+      StorageAdapter.ts           # RecordStore & kiểm tra tài liệu V2
+      MemoryStorageAdapter.ts     # Bộ nhớ cô lập không phụ thuộc trình duyệt
+      LocalStorageAdapter.ts      # Bảo vệ khóa V2, fallback bộ nhớ & kiểm tra trước ghi
+      migration.types.ts          # Kiểu dữ liệu di trú tách biệt cho V1
+      LegacyMigrationParser.ts    # Parser thuần xác thực bản ghi almost100.playful.v1
+      LegacyMigration.ts          # Thực thi di trú tường minh, idempotent V1 -> V2
     input/
       InputAdapter.ts             # Chuẩn hóa pointerId, pointercapture, touch/mouse/keyboard
   games/
@@ -268,13 +273,21 @@ Theo đúng khuyến nghị trong PRD mục 9 (dễ đến khó):
   - `PRECISION-01..PRECISION-08` (tính chính xác điểm số, `100,00%` chỉ khi `E=0`, `99,63%` ở ±37 ms, không `NaN`/`-0,00`).
   - `RESP-01..RESP-16` (ma trận 8 viewport, vùng chạm `>= 44×44`, không tràn ngang, Game Focus Mode, `MobileMenu` Escape focus).
 
-### 6.3. Chiến lược Di trú `localStorage` (`almost100.playful.v1` → `v2`)
-1. Khi `StorageAdapter` khởi tạo lần đầu và chưa thấy khóa `v2`, đọc `localStorage.getItem('almost100.playful.v1')`.
-2. Parse trong `try/catch`; kiểm tra `Array.isArray(...)` và lọc từng phần tử hợp lệ (`g` thuộc `0|1|2`, `typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100`). Mọi phần tử lỗi bị loại bỏ an toàn.
-3. Nhóm theo `g` (`0 -> perfect-circle`, `1 -> find-center`, `2 -> perfect-second`):
-   - Tính Personal Best cũ từ `max(n)` của nhóm đó, lưu thành `PersonalBestEntry` với `rulesVersion: 0` (legacy), `bestRawError: null`, `inputTypeGroup: 'all'`.
-   - Lấy tối đa 20 bản ghi cuối cùng của mỗi nhóm chuyển sang `RoundRecord` với `rawError: null`, `normalizedError: null`, `unit: 'legacy-score-only'`.
-4. **Nguyên tắc bất biến:** Không bao giờ suy ngược `rawError` từ `n` (vì khi `n === 99.99` hoặc `0`, dữ liệu gốc đã mất thông tin). Khi so sánh kỷ lục mới (có `rawError`) với kỷ lục legacy (`bestRawError === null`): ưu tiên `score` cao hơn, riêng trường hợp `new.rawError === 0` luôn thắng mọi bản ghi `legacy` có `score < 100`.
+### 6.3. Chiến lược Di trú `localStorage` (`almost100.playful.v1` → `v2`) — Thiết kế Đã Chốt (`P3-01.5`)
+1. **Thực thi tường minh & không phá hủy:** Di trú được gọi tường minh qua `migrateLegacyV1()` (không tự chạy khi import module và chưa nối vào `prototype.html`/UI). Khóa nguồn `almost100.playful.v1` chỉ được đọc trong luồng di trú, tuyệt đối không sửa hay xóa; mọi thao tác ghi chỉ hướng tới `almost100.playful.v2`.
+2. **Xác thực & phân tích thuần (`LegacyMigrationParser`):**
+   - Kiểm tra root phải là mảng JSON hợp lệ (từ chối JSON lỗi, `null`, object, primitive).
+   - Xác thực từng phần tử độc lập theo thứ tự lưu (cũ → mới) không ép kiểu ngầm: plain object có thuộc tính riêng `g` (số nguyên `0 | 1 | 2` ánh xạ `perfect-circle`, `find-center`, `perfect-second`) và `n` (số hữu hạn trong `[0, 100]`, chuẩn hóa `-0 → +0`). Bỏ qua phần tử lỗi nhưng giữ nguyên `sourceIndex` gốc của các bản ghi hợp lệ.
+3. **Tách biệt mô hình dữ liệu Legacy khỏi `GameResult` hiện đại:**
+   - Lưu bản ghi lịch sử cũ dưới dạng `LegacyScoreRecord` (`{ gameId, score, sourceIndex, source: 'legacy-v1' }`) trong phần `legacy` tùy chọn của tài liệu V2 (`{ schemaVersion: 2, groups, legacy }`), tách biệt hoàn toàn khỏi `groups` (`GameResult` / `RecordGroup`).
+   - Không bao giờ suy ngược hay bịa đặt `rawError`, `normalizedError`, `scale`, `inputType`, `difficulty`, `rulesVersion`, `scoringVersion`, `playedAt`, hay `seed`; điểm `100` từ V1 được giữ như điểm lịch sử chưa xác minh, không chuyển thành `isPerfect: true` và không đưa qua `createGameResult` / `evaluateRecord` / `compareGameResults`.
+4. **Quy tắc giữ lịch sử & kỷ lục cá nhân Legacy:**
+   - Tính `best` từ **toàn bộ** bản ghi hợp lệ của từng game trước khi cắt lịch sử; khi bằng điểm nhau, giữ lần xuất hiện sớm nhất (`sourceIndex` nhỏ nhất).
+   - Giữ tối đa `20` lần thử hợp lệ mới nhất theo từng game, sắp xếp mới nhất trước (`sourceIndex` giảm dần), giữ nguyên các lần trùng điểm hợp lệ và lưu `best` độc lập với cửa sổ `20` lượt.
+5. **Tính lũy đẳng (Idempotency), Bảo vệ Đích & Chống tái nhập sau khi xóa:**
+   - Dữ liệu di trú và dấu hoàn tất (`status: 'completed'`) được ghi nguyên khối trong cùng một lần ghi `almost100.playful.v2`; không đánh dấu hoàn tất khi nguồn thiếu/hỏng/rỗng hoặc khi ghi thất bại. Di trú thành công là nhập một lần từ snapshot V1 tại thời điểm di trú — các thay đổi V1 về sau không được nhập lại.
+   - Bảo vệ các tài liệu có `schemaVersion !== 2`, `legacy.migrationVersion !== 1`, `legacy.sourceVersion !== 1`, hoặc metadata `legacy` không hợp lệ (`protected-target`); đọc lại đích trước khi commit để phát hiện thay đổi đồng thời (`conflict`, lưu ý `localStorage` không có compare-and-swap giao dịch giữa các tab).
+   - Dữ liệu legacy sống sót qua `saveResult` và `clearGroup` hiện đại. Khi người dùng xóa dữ liệu legacy (`clearLegacyHistory()` hoặc `clearAll()` trên tài liệu đã di trú), hệ thống giữ lại dấu triệt tiêu tối thiểu (`status: 'cleared'`, `games: []`, `importedCount: 0`, `skippedCount: 0`) trong V2 để không tự động tái nhập từ V1 sau khi tải lại trang. Đọc dữ liệu legacy qua `getLegacyHistory(gameId)`, `getLegacyBest(gameId)`, `getMigrationStatus()` luôn trả về bản sao phòng vệ.
 
 ---
 
