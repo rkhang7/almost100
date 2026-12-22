@@ -52,6 +52,7 @@ function createPreMountSnapshot(
       isPreparing: true,
     }),
     best: null,
+    previousBest: null,
     lastSaveOutcome: null,
     rawErrorDescription: null,
     storageStatus: {
@@ -116,8 +117,15 @@ export function useGameEngine(options: UseGameEngineOptions): UseGameEngineResul
       }
     };
 
+    const handleWindowBlur = (): void => {
+      nextEngine.cancel('WINDOW_BLUR');
+    };
+
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('blur', handleWindowBlur);
     }
 
     if (!initialController && definition.loadController) {
@@ -138,6 +146,9 @@ export function useGameEngine(options: UseGameEngineOptions): UseGameEngineResul
       cancelled = true;
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('blur', handleWindowBlur);
       }
       unsubscribe();
       nextEngine.dispose();

@@ -1,5 +1,7 @@
 import {
   createGameResult,
+  type GameResult,
+  type GameResultSeed,
   type InputType,
   type RecordGroup,
 } from '../results/index.ts';
@@ -30,7 +32,6 @@ import type {
   GameRenderSurface,
   GameSession,
 } from './engine.types.ts';
-import type { GameResultSeed } from '../results/index.ts';
 
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return (
@@ -77,6 +78,7 @@ export class GameEngine {
   private controller: GameController | null;
   private roundCounter = 1;
   private session: GameSession;
+  private previousBest: GameResult | null = null;
   private lastSaveOutcome: SaveResultOutcome | null = null;
   private rawErrorDescription: string | null = null;
   private snapshot: GameEngineSnapshot;
@@ -119,6 +121,7 @@ export class GameEngine {
     return createFrozenSnapshot({
       session: this.session,
       best,
+      previousBest: this.previousBest,
       lastSaveOutcome: this.lastSaveOutcome,
       rawErrorDescription: this.rawErrorDescription,
       storageStatus: this.storage.getStorageStatus(),
@@ -162,6 +165,11 @@ export class GameEngine {
       roundId,
       roundToken,
       getSnapshot: () => this.getSnapshot(),
+      setInputType: (inputType: InputType) => {
+        if (this.isActiveRound(roundId)) {
+          this.setInputType(inputType);
+        }
+      },
       start: () => this.start(roundId),
       complete: (payload: GameCompletionPayload) => this.complete(payload, roundId),
       cancel: (reason: CancelReason) => this.cancel(reason, roundId),
@@ -196,6 +204,14 @@ export class GameEngine {
 
   public getSnapshot(): GameEngineSnapshot {
     return this.snapshot;
+  }
+
+  public getHistory(inputType?: InputType): readonly GameResult[] {
+    if (this.disposed) {
+      return [];
+    }
+    const targetInput = inputType ?? this.session.inputType;
+    return this.storage.getHistory(this.getRecordGroupForInput(targetInput));
   }
 
   public getRoundContext(): GameModuleContext {
@@ -245,6 +261,7 @@ export class GameEngine {
     this.roundCounter += 1;
     const roundId = this.roundCounter;
 
+    this.previousBest = null;
     this.lastSaveOutcome = null;
     this.rawErrorDescription = null;
     this.session = createRoundSession({
@@ -351,9 +368,52 @@ export class GameEngine {
       };
     }
 
+    if (payload.unit !== undefined) {
+      if (typeof payload.unit !== 'string') {
+        return {
+          accepted: false,
+          reason: 'invalid-payload',
+          error: 'Completion payload unit must be a string when supplied',
+        };
+      }
+      if (payload.unit !== this.definition.unit) {
+        return {
+          accepted: false,
+          reason: 'invalid-payload',
+          error: `Completion payload unit "${payload.unit}" does not match game definition unit "${this.definition.unit}"`,
+        };
+      }
+    }
+
+    if (typeof payload.inputType !== 'string') {
+      return {
+        accepted: false,
+        reason: 'invalid-payload',
+        error: 'Completion payload inputType must be a string',
+      };
+    }
+
+    if (!this.definition.supportedInputTypes.includes(payload.inputType)) {
+      return {
+        accepted: false,
+        reason: 'invalid-payload',
+        error: `Unsupported inputType "${payload.inputType}" for game "${this.definition.id}"`,
+      };
+    }
+
+    if (payload.endedAt !== undefined) {
+      if (typeof payload.endedAt !== 'number' || !Number.isFinite(payload.endedAt)) {
+        return {
+          accepted: false,
+          reason: 'invalid-payload',
+          error: 'Completion payload endedAt must be a finite number when supplied',
+        };
+      }
+    }
+
     let endedAt: number;
     try {
-      endedAt = this.readClockNow();
+      endedAt = payload.endedAt !== undefined ? payload.endedAt : this.readClockNow();
     } catch (error) {
       return {
         accepted: false,
@@ -363,10 +423,10 @@ export class GameEngine {
     }
 
     const playedAt = this.clock.isoNow();
-    const unit = payload.unit ?? this.definition.unit;
+    const unit = this.definition.unit;
     const seed = payload.seed ?? this.session.seed;
 
-    let result;
+    let result: GameResult;
     try {
       result = createGameResult({
         gameId: this.definition.id,
@@ -390,8 +450,12 @@ export class GameEngine {
       };
     }
 
+    const priorBest = this.storage.getBest(
+      this.getRecordGroupForInput(result.inputType),
+    );
     const saveOutcome = this.storage.saveResult(result);
 
+    this.previousBest = priorBest;
     this.lastSaveOutcome = saveOutcome;
     this.rawErrorDescription =
       typeof payload.rawErrorDescription === 'string' &&
@@ -429,6 +493,7 @@ export class GameEngine {
     this.roundCounter += 1;
     const nextRoundId = this.roundCounter;
 
+    this.previousBest = null;
     this.session = {
       ...this.session,
       roundId: nextRoundId,
@@ -457,6 +522,7 @@ export class GameEngine {
     this.roundCounter += 1;
     const nextRoundId = this.roundCounter;
 
+    this.previousBest = null;
     this.session = {
       ...this.session,
       roundId: nextRoundId,

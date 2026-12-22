@@ -40,6 +40,8 @@ export function canTransitionSessionState(
       return (
         reason === 'USER_CANCELLED' ||
         reason === 'TAB_HIDDEN' ||
+        reason === 'WINDOW_BLUR' ||
+        reason === 'INPUT_CHANGED' ||
         reason === 'POINTER_CANCELLED'
       );
     }
@@ -110,13 +112,18 @@ export function deepFreeze<T>(value: T): T {
   return value;
 }
 
+export type SnapshotInput = Omit<GameEngineSnapshot, 'previousBest'> & {
+  readonly previousBest?: GameEngineSnapshot['previousBest'];
+};
+
 /**
  * Creates a deeply frozen `GameEngineSnapshot` ready for publication to UI subscribers.
  */
-export function createFrozenSnapshot(snapshot: GameEngineSnapshot): GameEngineSnapshot {
+export function createFrozenSnapshot(snapshot: SnapshotInput): GameEngineSnapshot {
   return deepFreeze({
     session: { ...snapshot.session },
     best: snapshot.best,
+    previousBest: snapshot.previousBest ?? null,
     lastSaveOutcome: snapshot.lastSaveOutcome,
     rawErrorDescription: snapshot.rawErrorDescription,
     storageStatus: { ...snapshot.storageStatus },

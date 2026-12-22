@@ -1,5 +1,6 @@
 import { deepFreeze, type GameDefinition, type GameImplementationStatus } from '../core/engine/index.ts';
 import type { GameLookupResult, GameRegistry } from './game.types.ts';
+import { PERFECT_SECOND_DEFINITION } from './perfect-second/definition.ts';
 
 function validateNonEmptyTrimmed(value: unknown, label: string): string {
   if (typeof value !== 'string') {
@@ -170,7 +171,8 @@ export function createGameRegistry(
 
 /**
  * Authoritative metadata definitions for the initial 3 Almost100 games.
- * All three remain running via `public/prototype.html` until P3-03..P3-06.
+ * `perfect-second` is migrated; `perfect-circle` and `find-center` remain via
+ * `public/prototype.html` until P3-04..P3-06.
  */
 export const CORE_GAME_DEFINITIONS: readonly GameDefinition[] = Object.freeze([
   {
@@ -211,25 +213,7 @@ export const CORE_GAME_DEFINITIONS: readonly GameDefinition[] = Object.freeze([
     implementationStatus: 'prototype',
     prototypeUrl: 'prototype.html?view=1',
   },
-  {
-    id: 'perfect-second',
-    slug: 'perfect-second',
-    title: 'Đếm 10 giây',
-    description: 'Tự đếm trong đầu rồi dừng đồng hồ ở đúng 10 giây.',
-    rulesVersion: 1,
-    scoringVersion: 1,
-    difficulty: 'standard',
-    unit: 'ms',
-    initialState: 'READY',
-    accentColor: '#c9b9ff',
-    supportedInputTypes: ['mouse', 'touch', 'pen', 'keyboard'],
-    defaultInputType: 'mouse',
-    logicalSize: { width: 900, height: 900 },
-    aspectMode: 'contain',
-    legacyIndex: 2,
-    implementationStatus: 'prototype',
-    prototypeUrl: 'prototype.html?view=2',
-  },
+  PERFECT_SECOND_DEFINITION,
 ]);
 
 export const defaultGameRegistry: GameRegistry = createGameRegistry(

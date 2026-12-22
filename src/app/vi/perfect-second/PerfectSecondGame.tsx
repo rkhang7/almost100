@@ -1,0 +1,404 @@
+'use client';
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import { GameShell } from '../../../components/game/index.ts';
+import {
+  isEditableEventTarget,
+  normalizePointerInputType,
+} from '../../../core/input/index.ts';
+import { formatMilliseconds, formatSeconds, formatTimeDeviation } from '../../../core/scoring/index.ts';
+import {
+  PERFECT_SECOND_DEFINITION,
+  buildPerfectSecondShareText,
+  computeRecordImprovementMs,
+  createPerfectSecondController,
+  detectPerfectSecondTrend,
+  extractPerfectSecondMetadata,
+  extractValidRecentAttempts,
+  getPerfectSecondFeedback,
+  getShareableGameUrl,
+  getTimingDirection,
+  type PerfectSecondController,
+} from '../../../games/perfect-second/index.ts';
+import { useGameEngine } from '../../../hooks/useGameEngine.ts';
+import { RecentAttempts } from './RecentAttempts.tsx';
+import { TimerSurface } from './TimerSurface.tsx';
+import { TimingDeviation } from './TimingDeviation.tsx';
+
+export function PerfectSecondGame() {
+  const controllerRef = useRef<PerfectSecondController | null>(null);
+  const ignorePointerClickRef = useRef(false);
+  const ignoreKeyboardClickRef = useRef(false);
+  const suppressTrailingDocumentClickRef = useRef(false);
+  const clickResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const controllerFactory = useCallback(() => {
+    const ctrl = createPerfectSecondController();
+    controllerRef.current = ctrl;
+    return ctrl;
+  }, []);
+
+  const { engine, snapshot, controller, retry, cancel } = useGameEngine({
+    definition: PERFECT_SECOND_DEFINITION,
+    controllerFactory,
+  });
+
+  const { session, previousBest, lastSaveOutcome } = snapshot;
+  const state = session.state;
+
+  // On touch-first mobile devices, align initial READY group with touch after mount
+  // without causing SSR/CSR hydration mismatch.
+  useEffect(() => {
+    if (!engine || typeof window === 'undefined') {
+      return;
+    }
+    const isCoarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    const current = engine.getSnapshot();
+    if (
+      isCoarse &&
+      current.session.state === 'READY' &&
+      current.session.roundId <= 2 &&
+      current.session.inputType === 'mouse'
+    ) {
+      engine.setInputType('touch');
+    }
+  }, [engine]);
+
+  // Reset pending pointer click suppression safely after pointerup/pointercancel
+  // and block any ghost synthetic click emitted onto newly mounted Retry buttons
+  // when a touch pointerdown on Stop transitions PLAYING -> COMPLETED/CANCELLED.
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const clearSuppression = (): void => {
+      ignorePointerClickRef.current = false;
+      suppressTrailingDocumentClickRef.current = false;
+    };
+
+    const handleCapturePointerDown = (): void => {
+      // A brand-new pointerdown always supersedes any previous gesture's suppression.
+      suppressTrailingDocumentClickRef.current = false;
+    };
+
+    const handleCaptureClick = (event: MouseEvent): void => {
+      if (!suppressTrailingDocumentClickRef.current) {
+        return;
+      }
+      clearSuppression();
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    let channel: MessageChannel | null = null;
+    if (typeof MessageChannel !== 'undefined') {
+      channel = new MessageChannel();
+      channel.port1.onmessage = () => {
+        clearSuppression();
+      };
+    }
+
+    const schedulePointerSuppressionReset = (): void => {
+      if (
+        !ignorePointerClickRef.current &&
+        !suppressTrailingDocumentClickRef.current
+      ) {
+        return;
+      }
+      if (channel) {
+        channel.port2.postMessage(null);
+        return;
+      }
+      if (clickResetTimerRef.current !== null) {
+        clearTimeout(clickResetTimerRef.current);
+      }
+      clickResetTimerRef.current = setTimeout(() => {
+        clearSuppression();
+        clickResetTimerRef.current = null;
+      }, 0);
+    };
+
+    window.addEventListener('pointerdown', handleCapturePointerDown, true);
+    window.addEventListener('click', handleCaptureClick, true);
+    window.addEventListener('pointerup', schedulePointerSuppressionReset);
+    window.addEventListener('pointercancel', schedulePointerSuppressionReset);
+    return () => {
+      window.removeEventListener('pointerdown', handleCapturePointerDown, true);
+      window.removeEventListener('click', handleCaptureClick, true);
+      window.removeEventListener('pointerup', schedulePointerSuppressionReset);
+      window.removeEventListener('pointercancel', schedulePointerSuppressionReset);
+      if (channel) {
+        channel.port1.onmessage = null;
+        channel.port1.close();
+        channel.port2.close();
+      }
+      if (clickResetTimerRef.current !== null) {
+        clearTimeout(clickResetTimerRef.current);
+        clickResetTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Global keyboard gameplay handling on keydown (Space / Enter) with repeat,
+  // modifier, editable-target, and focused-other-control protection.
+  useEffect(() => {
+    if (!engine || typeof window === 'undefined') {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== ' ' && event.key !== 'Enter') {
+        return;
+      }
+      if (isEditableEventTarget(event.target)) {
+        return;
+      }
+
+      const targetEl = event.target instanceof Element ? event.target : null;
+      const interactiveEl = targetEl?.closest(
+        'button, a, [role="button"], [role="link"]',
+      );
+      const isActionButton =
+        interactiveEl instanceof HTMLElement &&
+        interactiveEl.dataset.testid === 'active-action-btn';
+
+      // Do not hijack Enter/Space when focus is on Retry, Home, Cancel, Copy, or Exit.
+      if (interactiveEl && !isActionButton) {
+        return;
+      }
+
+      const currentState = engine.getSnapshot().session.state;
+      if (currentState !== 'READY' && currentState !== 'PLAYING') {
+        return;
+      }
+
+      // Prevent Space scrolling and prevent synthetic button click on Enter/Space.
+      event.preventDefault();
+
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+
+      if (isActionButton) {
+        ignoreKeyboardClickRef.current = true;
+        setTimeout(() => {
+          ignoreKeyboardClickRef.current = false;
+        }, 0);
+      }
+
+      controllerRef.current?.handleInputTrigger(
+        engine.getRoundContext(),
+        'keyboard',
+      );
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [engine]);
+
+  const handleActionPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLButtonElement>): void => {
+      if (!event.isPrimary) {
+        return;
+      }
+      if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
+      }
+      if (!engine || !controllerRef.current) {
+        return;
+      }
+
+      const prevState = engine.getSnapshot().session.state;
+      ignorePointerClickRef.current = true;
+      const inputType = normalizePointerInputType(event.pointerType);
+      controllerRef.current.handleInputTrigger(
+        engine.getRoundContext(),
+        inputType,
+      );
+      const nextState = engine.getSnapshot().session.state;
+      if (
+        prevState === 'PLAYING' &&
+        (nextState === 'COMPLETED' || nextState === 'CANCELLED')
+      ) {
+        suppressTrailingDocumentClickRef.current = true;
+      }
+    },
+    [engine],
+  );
+
+  const handleActionPointerCancel = useCallback(
+    (event: ReactPointerEvent<HTMLButtonElement>): void => {
+      ignorePointerClickRef.current = false;
+      if (!event.isPrimary || !engine) {
+        return;
+      }
+      if (engine.getSnapshot().session.state === 'PLAYING') {
+        engine.cancel('POINTER_CANCELLED');
+      }
+    },
+    [engine],
+  );
+
+  const handleActionClick = useCallback(
+    (_event: ReactMouseEvent<HTMLButtonElement>): void => {
+      if (ignorePointerClickRef.current) {
+        ignorePointerClickRef.current = false;
+        return;
+      }
+      if (ignoreKeyboardClickRef.current) {
+        ignoreKeyboardClickRef.current = false;
+        return;
+      }
+      if (!engine || !controllerRef.current) {
+        return;
+      }
+      const currentInput = engine.getSnapshot().session.inputType;
+      const resolvedInput =
+        currentInput === 'unknown' ? 'mouse' : currentInput;
+      controllerRef.current.handleInputTrigger(
+        engine.getRoundContext(),
+        resolvedInput,
+      );
+    },
+    [engine],
+  );
+
+  const handleSurfacePointerCancel = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>): void => {
+      if (!event.isPrimary || !engine) {
+        return;
+      }
+      if (engine.getSnapshot().session.state === 'PLAYING') {
+        engine.cancel('POINTER_CANCELLED');
+      }
+    },
+    [engine],
+  );
+
+  const completedTiming = useMemo(() => {
+    if (state !== 'COMPLETED' || session.result === null) {
+      return null;
+    }
+    const meta = extractPerfectSecondMetadata(session.result);
+    if (meta === null) {
+      return null;
+    }
+    return {
+      formattedElapsed: formatSeconds(meta.elapsedMs / 1000, meta.deltaMs),
+      formattedDeviation: formatTimeDeviation(meta.deltaMs),
+      direction: getTimingDirection(meta.deltaMs),
+      feedbackText: getPerfectSecondFeedback(
+        session.result.rawError,
+        meta.deltaMs,
+      ),
+    };
+  }, [state, session.result]);
+
+  const recordImprovementDetail = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      lastSaveOutcome?.decision.reason !== 'improved'
+    ) {
+      return null;
+    }
+    const improvementMs = computeRecordImprovementMs(
+      session.result,
+      previousBest,
+    );
+    if (improvementMs === null) {
+      return null;
+    }
+    return `Bạn vừa chính xác hơn ${formatMilliseconds(improvementMs)}.`;
+  }, [state, session.result, lastSaveOutcome, previousBest]);
+
+  const recentAttempts = useMemo(() => {
+    if (!engine) {
+      return [];
+    }
+    const history = engine.getHistory();
+    return extractValidRecentAttempts(history);
+    // Re-evaluate whenever snapshot changes (completion, input switch, retry)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, snapshot]);
+
+  const trend = useMemo(
+    () => detectPerfectSecondTrend(recentAttempts),
+    [recentAttempts],
+  );
+
+  const shareTextBuilder = useCallback(
+    (result: NonNullable<typeof session.result>) => {
+      const origin =
+        typeof window !== 'undefined' ? window.location.origin : null;
+      const shareUrl = getShareableGameUrl(origin);
+      return buildPerfectSecondShareText(result, shareUrl);
+    },
+    [],
+  );
+
+  const activeStatusLabel =
+    state === 'PLAYING' ? '•••' : state === 'READY' ? '10,000 s' : undefined;
+
+  const activeActionAriaLabel =
+    state === 'PLAYING'
+      ? 'Dừng đồng hồ đếm 10 giây'
+      : 'Bắt đầu đếm 10 giây';
+
+  return (
+    <GameShell
+      definition={PERFECT_SECOND_DEFINITION}
+      engine={engine}
+      snapshot={snapshot}
+      controller={controller}
+      activeStatusLabel={activeStatusLabel}
+      activeActionAriaLabel={activeActionAriaLabel}
+      onActiveActionPointerDown={handleActionPointerDown}
+      onActiveActionPointerCancel={handleActionPointerCancel}
+      onActiveActionClick={handleActionClick}
+      onRetry={() => {
+        void retry();
+      }}
+      onCancel={(reason) => {
+        cancel(reason);
+      }}
+      resultCopyTextBuilder={shareTextBuilder}
+      resultRecordDetail={recordImprovementDetail}
+      isPerfectCelebration={
+        state === 'COMPLETED' && session.result?.isPerfect === true
+      }
+      resultExtraContent={
+        completedTiming ? (
+          <TimingDeviation
+            formattedElapsed={completedTiming.formattedElapsed}
+            formattedDeviation={completedTiming.formattedDeviation}
+            direction={completedTiming.direction}
+            feedbackText={completedTiming.feedbackText}
+          />
+        ) : null
+      }
+      stageSlot={
+        <TimerSurface
+          state={state}
+          formattedElapsed={completedTiming?.formattedElapsed ?? null}
+          isPerfect={session.result?.isPerfect === true}
+          onPointerCancel={handleSurfacePointerCancel}
+        />
+      }
+      extraPanelContent={
+        state !== 'PLAYING' && recentAttempts.length > 0 ? (
+          <RecentAttempts attempts={recentAttempts} trend={trend} />
+        ) : null
+      }
+    />
+  );
+}

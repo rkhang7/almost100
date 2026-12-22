@@ -33,13 +33,24 @@ test('REG-02: initial states match G01 READY, G02 PLAYING, and G03 READY', () =>
   assert.equal(getGameById('perfect-second')?.initialState, 'READY');
 });
 
-test('REG-03: distinguishes prototype games from migrated games without fake implementations', () => {
-  assert.equal(defaultGameRegistry.listByStatus('prototype').length, 3);
-  assert.equal(defaultGameRegistry.listByStatus('migrated').length, 0);
-  for (const game of listGames()) {
+test('REG-03: marks perfect-second as migrated while preserving G01 and G02 as prototypes', () => {
+  const prototypes = defaultGameRegistry.listByStatus('prototype');
+  const migrated = defaultGameRegistry.listByStatus('migrated');
+
+  assert.equal(prototypes.length, 2);
+  assert.deepEqual(
+    prototypes.map((g) => g.id),
+    ['perfect-circle', 'find-center'],
+  );
+  for (const game of prototypes) {
     assert.equal(game.implementationStatus, 'prototype');
     assert.equal(game.loadController, undefined);
   }
+
+  assert.equal(migrated.length, 1);
+  assert.equal(migrated[0].id, 'perfect-second');
+  assert.equal(migrated[0].implementationStatus, 'migrated');
+  assert.equal(typeof migrated[0].loadController, 'function');
 });
 
 test('REG-04: safe lookup by ID, slug, and legacy index', () => {
@@ -125,6 +136,6 @@ test('REG-08: supports adding future games without modifying engine or core regi
   ]);
 
   assert.equal(extended.size(), 4);
-  assert.equal(extended.listByStatus('migrated').length, 1);
+  assert.equal(extended.listByStatus('migrated').length, 2);
   assert.equal(extended.getById('split-in-half')?.logicalSize.width, 1000);
 });

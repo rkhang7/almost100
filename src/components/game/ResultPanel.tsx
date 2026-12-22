@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { GameResult, RecordDecision } from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
 import styles from './GameShell.module.css';
@@ -14,6 +14,9 @@ export interface ResultPanelProps {
   readonly onRetry: () => void;
   readonly onGoHome?: () => void;
   readonly copyTextBuilder?: (result: GameResult, formattedScore: string) => string;
+  readonly recordDetail?: string | null;
+  readonly extraContent?: ReactNode;
+  readonly isPerfectCelebration?: boolean;
 }
 
 type CopyState = 'idle' | 'copying' | 'copied' | 'failed';
@@ -35,6 +38,9 @@ export function ResultPanel({
   onRetry,
   onGoHome,
   copyTextBuilder,
+  recordDetail,
+  extraContent,
+  isPerfectCelebration = false,
 }: ResultPanelProps) {
   const [copyState, setCopyState] = useState<CopyState>('idle');
 
@@ -50,6 +56,7 @@ export function ResultPanel({
 
   const isFirstRecord = decision?.reason === 'first-record';
   const isImprovedRecord = decision?.reason === 'improved';
+  const isEqualRecord = decision?.reason === 'equal';
 
   const handleCopy = async (): Promise<void> => {
     if (copyState === 'copying') {
@@ -79,6 +86,15 @@ export function ResultPanel({
         {formattedScore}
       </div>
 
+      {isPerfectCelebration && result.isPerfect ? (
+        <div
+          className={`${styles.recordBadge} ${styles.recordBadgePerfect}`}
+          data-testid="perfect-celebration"
+        >
+          Hoàn hảo 100,00%!
+        </div>
+      ) : null}
+
       {isFirstRecord ? (
         <div
           className={styles.recordBadge}
@@ -99,6 +115,22 @@ export function ResultPanel({
         </div>
       ) : null}
 
+      {isEqualRecord ? (
+        <div
+          className={`${styles.recordBadge} ${styles.recordBadgeEqual}`}
+          data-testid="record-status"
+          data-record-reason="equal"
+        >
+          Bằng kỷ lục cá nhân
+        </div>
+      ) : null}
+
+      {recordDetail ? (
+        <p className={styles.recordDetail} data-testid="record-improvement">
+          {recordDetail}
+        </p>
+      ) : null}
+
       <p className={styles.detail} aria-live="polite" data-testid="result-summary">
         {result.summaryText}
       </p>
@@ -108,6 +140,8 @@ export function ResultPanel({
           {rawErrorDescription}
         </p>
       ) : null}
+
+      {extraContent}
 
       <div className={styles.best} data-testid="personal-best-row">
         <span>Kỷ lục cá nhân</span>

@@ -1,0 +1,130 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, type Page, type TestInfo } from '@playwright/test';
+import {
+  getScreenshotPrefix,
+  isMobileProject,
+  tapOrClickLocator,
+} from '../helpers/gameplay';
+
+export const GAME_ROUTE = '/vi/perfect-second/';
+export const P303_SCREENSHOT_DIR = path.resolve(
+  process.cwd(),
+  'docs/screenshots/p3-03',
+);
+
+export async function saveP303Screenshot(
+  page: Page,
+  testInfo: TestInfo,
+  name: string,
+): Promise<string> {
+  fs.mkdirSync(P303_SCREENSHOT_DIR, { recursive: true });
+  const fileName = `${getScreenshotPrefix(testInfo)}-${name}.png`;
+  const filePath = path.join(P303_SCREENSHOT_DIR, fileName);
+  await page.screenshot({
+    path: filePath,
+    fullPage: true,
+    animations: 'disabled',
+  });
+  return filePath;
+}
+
+export async function saveResponsiveScreenshot(
+  page: Page,
+  name: string,
+): Promise<string> {
+  fs.mkdirSync(P303_SCREENSHOT_DIR, { recursive: true });
+  const filePath = path.join(P303_SCREENSHOT_DIR, `${name}.png`);
+  await page.screenshot({
+    path: filePath,
+    fullPage: true,
+    animations: 'disabled',
+  });
+  return filePath;
+}
+
+export async function openPerfectSecondWithClock(
+  page: Page,
+  baseTime = 1_700_000_000_000,
+): Promise<void> {
+  await page.clock.install({ time: baseTime });
+  await page.goto(GAME_ROUTE);
+  await expect(page.getByTestId('game-shell')).toHaveAttribute(
+    'data-game-state',
+    'READY',
+  );
+  await expect(page.getByTestId('active-action-btn')).toBeEnabled();
+  const currentTime = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(currentTime + 100);
+}
+
+export async function openPerfectSecondWithSubMsClock(
+  page: Page,
+  startTime = 1_000,
+): Promise<void> {
+  await page.addInitScript((initialNow: number) => {
+    let nowMs = initialNow;
+    Object.defineProperty(window, '__psTestClock', {
+      value: {
+        advance(deltaMs: number) {
+          nowMs += deltaMs;
+        },
+      },
+      configurable: true,
+    });
+    window.performance.now = () => nowMs;
+  }, startTime);
+
+  await page.goto(GAME_ROUTE);
+  await expect(page.getByTestId('game-shell')).toHaveAttribute(
+    'data-game-state',
+    'READY',
+  );
+  await expect(page.getByTestId('active-action-btn')).toBeEnabled();
+}
+
+export async function playSubMsTimedRound(
+  page: Page,
+  testInfo: TestInfo,
+  elapsedMs: number,
+): Promise<void> {
+  const isMobile = isMobileProject(testInfo);
+  const startBtn = page.getByRole('button', { name: 'Bắt đầu' });
+  await expect(startBtn).toBeVisible();
+  await tapOrClickLocator(page, isMobile, startBtn);
+
+  const stopBtn = page.getByRole('button', { name: 'Dừng' });
+  await expect(stopBtn).toBeVisible();
+  await page.evaluate((delta: number) => {
+    (
+      window as unknown as { __psTestClock: { advance(ms: number): void } }
+    ).__psTestClock.advance(delta);
+  }, elapsedMs);
+  await tapOrClickLocator(page, isMobile, stopBtn);
+
+  await expect(page.getByTestId('game-shell')).toHaveAttribute(
+    'data-game-state',
+    'COMPLETED',
+  );
+}
+
+export async function playTimedRound(
+  page: Page,
+  testInfo: TestInfo,
+  elapsedMs: number,
+): Promise<void> {
+  const isMobile = isMobileProject(testInfo);
+  const startBtn = page.getByRole('button', { name: 'Bắt đầu' });
+  await expect(startBtn).toBeVisible();
+  await tapOrClickLocator(page, isMobile, startBtn);
+
+  const stopBtn = page.getByRole('button', { name: 'Dừng' });
+  await expect(stopBtn).toBeVisible();
+  await page.clock.fastForward(elapsedMs);
+  await tapOrClickLocator(page, isMobile, stopBtn);
+
+  await expect(page.getByTestId('game-shell')).toHaveAttribute(
+    'data-game-state',
+    'COMPLETED',
+  );
+}

@@ -15,6 +15,8 @@ export type GameState = 'READY' | 'PLAYING' | 'COMPLETED' | 'CANCELLED';
 export type CancelReason =
   | 'USER_CANCELLED'
   | 'TAB_HIDDEN'
+  | 'WINDOW_BLUR'
+  | 'INPUT_CHANGED'
   | 'POINTER_CANCELLED';
 
 export type GameImplementationStatus = 'prototype' | 'migrated';
@@ -80,6 +82,7 @@ export interface GameCompletionPayload {
   readonly inputType: InputType;
   readonly summaryText: string;
   readonly rawErrorDescription?: string;
+  readonly endedAt?: number;
   readonly seed?: GameResultSeed;
   readonly meta?: GameResultMeta;
 }
@@ -106,6 +109,7 @@ export interface GameSession {
 export interface GameEngineSnapshot {
   readonly session: GameSession;
   readonly best: GameResult | null;
+  readonly previousBest: GameResult | null;
   readonly lastSaveOutcome: SaveResultOutcome | null;
   readonly rawErrorDescription: string | null;
   readonly storageStatus: StorageStatus;
@@ -134,6 +138,7 @@ export interface GameModuleContext {
   readonly roundId: number;
   readonly roundToken: string;
   getSnapshot(): GameEngineSnapshot;
+  setInputType?(inputType: InputType): void;
   start(): boolean;
   complete(payload: GameCompletionPayload): EngineCompleteOutcome;
   cancel(reason: CancelReason): boolean;

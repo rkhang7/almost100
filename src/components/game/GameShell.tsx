@@ -1,6 +1,10 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type {
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from 'react';
 import type {
   CancelReason,
   GameController,
@@ -8,6 +12,7 @@ import type {
   GameEngine,
   GameEngineSnapshot,
 } from '../../core/engine/index.ts';
+import type { GameResult } from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
 import { CanvasSurface } from './CanvasSurface.tsx';
 import { CancelledPanel } from './CancelledPanel.tsx';
@@ -24,6 +29,25 @@ export interface GameShellProps {
   readonly onRetry: () => void;
   readonly onCancel: (reason?: CancelReason) => void;
   readonly onActiveAction?: () => void;
+  readonly onActiveActionPointerDown?: (
+    event: ReactPointerEvent<HTMLButtonElement>,
+  ) => void;
+  readonly onActiveActionPointerCancel?: (
+    event: ReactPointerEvent<HTMLButtonElement>,
+  ) => void;
+  readonly onActiveActionClick?: (
+    event: ReactMouseEvent<HTMLButtonElement>,
+  ) => void;
+  readonly activeActionAriaLabel?: string;
+  readonly activeStatusLabel?: string;
+  readonly stageSlot?: ReactNode;
+  readonly resultCopyTextBuilder?: (
+    result: GameResult,
+    formattedScore: string,
+  ) => string;
+  readonly resultRecordDetail?: string | null;
+  readonly resultExtraContent?: ReactNode;
+  readonly isPerfectCelebration?: boolean;
   readonly onGoHome?: () => void;
   readonly extraPanelContent?: ReactNode;
 }
@@ -36,6 +60,16 @@ export function GameShell({
   onRetry,
   onCancel,
   onActiveAction,
+  onActiveActionPointerDown,
+  onActiveActionPointerCancel,
+  onActiveActionClick,
+  activeActionAriaLabel,
+  activeStatusLabel,
+  stageSlot,
+  resultCopyTextBuilder,
+  resultRecordDetail,
+  resultExtraContent,
+  isPerfectCelebration,
   onGoHome,
   extraPanelContent,
 }: GameShellProps) {
@@ -47,25 +81,33 @@ export function GameShell({
     controller?.getActivePrompt?.(snapshot) ?? definition.description;
   const activeActionLabel = controller?.getActiveActionLabel?.(snapshot) ?? null;
   const formattedBest = best ? formatScoreResult(best) : '—';
+  const hasActiveActionHandler = Boolean(
+    onActiveAction || onActiveActionClick || onActiveActionPointerDown,
+  );
+  const resolvedStatusLabel = session.isPreparing
+    ? '•••'
+    : activeStatusLabel ?? (state === 'PLAYING' ? 'Đang chơi' : 'Sẵn sàng');
 
   return (
     <div className={styles.shell} data-testid="game-shell" data-game-state={state}>
       <GameHeader onExit={onGoHome} />
       <main className={styles.main}>
         <section className={styles.stage} aria-label={definition.title}>
-          <CanvasSurface
-            engine={engine}
-            snapshot={snapshot}
-            definition={definition}
-          />
+          {stageSlot ?? (
+            <CanvasSurface
+              engine={engine}
+              snapshot={snapshot}
+              definition={definition}
+            />
+          )}
 
           <div className={styles.panel}>
-            <h2
+            <h1
               className={styles.title}
               style={{ background: definition.accentColor }}
             >
               {definition.title}
-            </h2>
+            </h1>
 
             {state === 'COMPLETED' && session.result !== null ? (
               <ResultPanel
@@ -76,6 +118,10 @@ export function GameShell({
                 rawErrorDescription={rawErrorDescription}
                 onRetry={onRetry}
                 onGoHome={onGoHome}
+                copyTextBuilder={resultCopyTextBuilder}
+                recordDetail={resultRecordDetail}
+                extraContent={resultExtraContent}
+                isPerfectCelebration={isPerfectCelebration}
               />
             ) : state === 'CANCELLED' ? (
               <CancelledPanel
@@ -86,11 +132,7 @@ export function GameShell({
             ) : (
               <>
                 <div className={styles.score} data-testid="active-status-label">
-                  {session.isPreparing
-                    ? '•••'
-                    : state === 'PLAYING'
-                      ? 'Đang chơi'
-                      : 'Sẵn sàng'}
+                  {resolvedStatusLabel}
                 </div>
 
                 {session.feedbackMessage ? (
@@ -119,12 +161,16 @@ export function GameShell({
                 </div>
 
                 <div className={styles.actions}>
-                  {activeActionLabel && onActiveAction ? (
+                  {activeActionLabel && hasActiveActionHandler ? (
                     <button
                       type="button"
                       className={styles.primaryBtn}
                       disabled={session.isPreparing}
-                      onClick={onActiveAction}
+                      data-testid="active-action-btn"
+                      aria-label={activeActionAriaLabel}
+                      onPointerDown={onActiveActionPointerDown}
+                      onPointerCancel={onActiveActionPointerCancel}
+                      onClick={onActiveActionClick ?? onActiveAction}
                     >
                       {activeActionLabel}
                     </button>
@@ -132,7 +178,7 @@ export function GameShell({
                   <button
                     type="button"
                     className={
-                      activeActionLabel && onActiveAction
+                      activeActionLabel && hasActiveActionHandler
                         ? styles.secondaryBtn
                         : styles.primaryBtn
                     }
