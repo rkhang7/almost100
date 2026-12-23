@@ -27,7 +27,7 @@ test.describe('Perfect Second Input & Cancellation E2E', () => {
     await expect(page.getByTestId('cancelled-detail')).toContainText(
       'Kết quả lượt này không được ghi nhận.',
     );
-    await expect(page.getByRole('button', { name: 'Sao chép kết quả' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Thách bạn' })).toHaveCount(0);
 
     await saveP303Screenshot(page, testInfo, 'timer-cancelled');
 

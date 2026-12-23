@@ -128,14 +128,14 @@ test.describe('InputAdapter & Coordinate Mapping E2E', () => {
     await page.goto(HARNESS_URL);
     await tapOrClickLocator(page, isMobile, page.getByTestId('harness-complete-imperfect'));
 
-    const copyBtn = page.getByRole('button', { name: 'Sao chép kết quả' });
+    const copyBtn = page.getByRole('button', { name: 'Thách bạn' });
     await tapOrClickLocator(page, isMobile, copyBtn);
 
     await expect(page.getByTestId('clipboard-fallback')).toBeVisible();
     await expect(page.getByTestId('clipboard-fallback')).toContainText(
       'Không thể tự sao chép',
     );
-    await expect(copyBtn).toHaveText('Sao chép kết quả');
+    await expect(copyBtn).toHaveText('Thách bạn');
 
     // Now test clipboard success in a clean page
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
@@ -155,7 +155,7 @@ test.describe('InputAdapter & Coordinate Mapping E2E', () => {
     });
     await page2.goto(HARNESS_URL);
     await tapOrClickLocator(page2, isMobile, page2.getByTestId('harness-complete-imperfect'));
-    await tapOrClickLocator(page2, isMobile, page2.getByRole('button', { name: 'Sao chép kết quả' }));
+    await tapOrClickLocator(page2, isMobile, page2.getByRole('button', { name: 'Thách bạn' }));
     await expect(page2.getByRole('button', { name: 'Đã sao chép' })).toBeVisible();
     await page2.close();
   });

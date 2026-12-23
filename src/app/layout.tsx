@@ -3,8 +3,9 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'Almost100 • Thử thách độ chính xác',
-  description: 'Vẽ vòng tròn, tìm tâm và tự đếm 10 giây.',
+  title: 'Almost100 — Bạn có thể đạt 100%?',
+  description:
+    'Những thử thách độ chính xác tưởng chừng đơn giản: Vẽ vòng tròn, Tìm tâm và Đếm 10 giây. Chỉ sai số đo bằng 0 mới đạt 100%.',
 };
 
 export const viewport: Viewport = {

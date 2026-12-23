@@ -4,6 +4,7 @@ import {
   drawStroke,
   generateCirclePoints,
   isMobileProject,
+  legacyViewUrl,
   parseViScore,
   readHistory,
   saveP2041Screenshot,
@@ -18,7 +19,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     await expect(page.locator('.score')).toHaveText('1 nét');
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Hủy lượt' }));
@@ -41,7 +42,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     await expect(page.locator('.score')).toHaveText('1 chạm');
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Hủy lượt' }));
@@ -62,7 +63,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await expect(page.getByRole('button', { name: 'Dừng' })).toBeVisible();
@@ -89,7 +90,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -122,7 +123,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await expect(page.getByRole('button', { name: 'Dừng' })).toBeVisible();
@@ -146,7 +147,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await expect(page.locator('.score')).toHaveText('10 s');
     await expect(page.getByRole('button', { name: 'Bắt đầu' })).toBeVisible();
@@ -160,7 +161,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     await expect(page.locator('.score')).not.toHaveText('Lượt chơi đã hủy');
 
     // Also verify G01 in READY state is not auto-cancelled by visibilitychange
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
     await expect(page.locator('.score')).toHaveText('1 nét');
     await simulateVisibilityHidden(page);
     await expect(page.locator('.score')).toHaveText('1 nét');
@@ -174,7 +175,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install({ time: 1_700_000_000_000 });
     await page.clock.pauseAt(1_700_000_000_000);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await page.clock.fastForward(10_040);
@@ -199,7 +200,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
   test('CANCEL-08: retry after cancellation works normally', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install();
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Hủy lượt' }));
@@ -223,7 +224,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     expect(await readHistory(page)).toHaveLength(1);
 
     // Also verify G01 retry after cancel clears old stroke and allows valid drawing
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
@@ -249,7 +250,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -271,7 +272,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     await expect(page.locator('.best b')).toHaveText(bestText);
     expect(await readHistory(page)).toHaveLength(1);
 
-    await page.goto('/prototype.html?view=best');
+    await page.goto(legacyViewUrl('best'));
     await expect(page.locator('.sheet .row').nth(1).locator('b')).toHaveText(bestText);
   });
 
@@ -280,7 +281,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install();
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     // Cycle 1: manual cancel
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
@@ -318,7 +319,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -342,7 +343,7 @@ test.describe('Game State & Cancellation Regression Suite', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();

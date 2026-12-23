@@ -1,62 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
-
-interface RouteCheck {
-  name: string;
-  url: string;
-  waitForReady: (page: Page) => Promise<void>;
-}
-
-const routes: RouteCheck[] = [
-  {
-    name: 'home',
-    url: '/',
-    waitForReady: async (page) => {
-      await expect(
-        page.getByRole('heading', { level: 1, name: /Chạm tới 100% nhé\?/ })
-      ).toBeVisible();
-    },
-  },
-  {
-    name: 'circle',
-    url: '/prototype.html?view=0',
-    waitForReady: async (page) => {
-      await expect(page.locator('canvas')).toBeVisible();
-      await expect(page.getByText('Vẽ một nét quanh chấm giữa rồi nhả tay.')).toBeVisible();
-    },
-  },
-  {
-    name: 'center',
-    url: '/prototype.html?view=1',
-    waitForReady: async (page) => {
-      await expect(page.locator('canvas')).toBeVisible();
-      await expect(page.getByText('Chạm vào vị trí bạn cho là tâm hình tròn.')).toBeVisible();
-    },
-  },
-  {
-    name: 'timer',
-    url: '/prototype.html?view=2',
-    waitForReady: async (page) => {
-      await expect(page.getByRole('button', { name: 'Bắt đầu' })).toBeVisible();
-    },
-  },
-  {
-    name: 'best',
-    url: '/prototype.html?view=best',
-    waitForReady: async (page) => {
-      await expect(page.getByRole('heading', { level: 1, name: 'Kỷ lục của bạn' })).toBeVisible();
-    },
-  },
-  {
-    name: 'leaderboard',
-    url: '/prototype.html?view=rank',
-    waitForReady: async (page) => {
-      await expect(page.getByRole('heading', { level: 1, name: 'Bảng xếp hạng' })).toBeVisible();
-    },
-  },
-];
+import { expect, test } from '@playwright/test';
+import { PRODUCTION_ROUTES } from './helpers/routes';
 
 test.describe('Runtime diagnostics', () => {
-  test('UI-10: zero pageerror and zero console.error across key routes', async ({ page }) => {
+  test('UI-10: zero pageerror and zero console.error across production routes', async ({
+    page,
+  }) => {
     const pageErrors: string[] = [];
     const consoleErrors: string[] = [];
 
@@ -70,9 +18,13 @@ test.describe('Runtime diagnostics', () => {
       }
     });
 
-    for (const route of routes) {
+    for (const route of PRODUCTION_ROUTES) {
       await page.goto(route.url);
       await route.waitForReady(page);
+
+      // Verify zero production links to prototype.html or dev harnesses
+      await expect(page.locator('a[href*="prototype.html"]')).toHaveCount(0);
+      await expect(page.getByTestId('harness-controls')).toHaveCount(0);
     }
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join(' | ')}`).toEqual([]);
@@ -98,7 +50,7 @@ test.describe('Runtime diagnostics', () => {
       }
     });
 
-    for (const route of routes) {
+    for (const route of PRODUCTION_ROUTES) {
       await page.goto(route.url);
       await route.waitForReady(page);
     }
@@ -107,11 +59,11 @@ test.describe('Runtime diagnostics', () => {
 
     expect(
       unexpectedFailures,
-      `Unexpected failed requests: ${JSON.stringify(unexpectedFailures)}`
+      `Unexpected failed requests: ${JSON.stringify(unexpectedFailures)}`,
     ).toEqual([]);
     expect(
       errorResponses,
-      `HTTP >= 400 responses: ${JSON.stringify(errorResponses)}`
+      `HTTP >= 400 responses: ${JSON.stringify(errorResponses)}`,
     ).toEqual([]);
   });
 });

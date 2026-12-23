@@ -15,7 +15,7 @@ import {
 } from '../core/engine/index.ts';
 import type { GameResultSeed, InputType } from '../core/results/index.ts';
 import {
-  createStorageAdapter,
+  getSharedAppStorageSession,
   type StorageAdapter,
 } from '../core/storage/index.ts';
 
@@ -87,7 +87,14 @@ export function useGameEngine(options: UseGameEngineOptions): UseGameEngineResul
 
   useEffect(() => {
     let cancelled = false;
-    const resolvedStorage = storage ?? createStorageAdapter();
+    let resolvedStorage: StorageAdapter;
+    if (storage) {
+      resolvedStorage = storage;
+    } else {
+      const sharedSession = getSharedAppStorageSession();
+      sharedSession.ensureInitialized();
+      resolvedStorage = sharedSession.getAdapter();
+    }
     const resolvedClock = clock ?? createSystemClock();
     const initialController = controllerFactory ? controllerFactory() : null;
 

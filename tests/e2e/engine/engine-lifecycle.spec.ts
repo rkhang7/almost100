@@ -82,6 +82,7 @@ test.describe('GameEngine & GameShell Lifecycle E2E', () => {
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
     await page.goto(HARNESS_URL);
+    await expect(page.getByTestId('active-status-label')).toHaveText('Sẵn sàng');
 
     await tapOrClickLocator(page, isMobile, page.getByTestId('harness-complete-tie-looser'));
     await expect(page.getByTestId('result-score')).toHaveText('99,99%');
@@ -111,7 +112,7 @@ test.describe('GameEngine & GameShell Lifecycle E2E', () => {
     await expect(page.getByTestId('cancelled-detail')).toContainText(
       'Kết quả lượt này không được ghi nhận.',
     );
-    await expect(page.getByRole('button', { name: 'Sao chép kết quả' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Thách bạn' })).toHaveCount(0);
 
     await saveP302Screenshot(page, testInfo, 'engine-cancelled');
 

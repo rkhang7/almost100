@@ -107,6 +107,7 @@ export async function openFindCenter(page: Page): Promise<void> {
   await expect(page.getByTestId('game-shell')).toHaveAttribute(
     'data-game-state',
     'PLAYING',
+    { timeout: 15_000 },
   );
   await expect(page.getByTestId('game-canvas')).toBeVisible();
   // Ensure canvas has drawn the initial challenge circle

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import styles from './GameShell.module.css';
 
 export interface GameHeaderProps {
@@ -9,10 +10,10 @@ export interface GameHeaderProps {
 export function GameHeader({ onExit }: GameHeaderProps) {
   return (
     <header className={styles.header}>
-      <a href="/" className={styles.brand} aria-label="Về trang chủ Almost100">
+      <Link href="/" className={styles.brand} aria-label="Về trang chủ Almost100">
         <i className={styles.logo} aria-hidden="true" />
         <span>Almost100</span>
-      </a>
+      </Link>
       {onExit ? (
         <button
           type="button"
@@ -23,9 +24,9 @@ export function GameHeader({ onExit }: GameHeaderProps) {
           Thoát
         </button>
       ) : (
-        <a href="/" className={styles.exitBtn} aria-label="Thoát trò chơi">
+        <Link href="/" className={styles.exitBtn} aria-label="Thoát trò chơi">
           Thoát
-        </a>
+        </Link>
       )}
     </header>
   );

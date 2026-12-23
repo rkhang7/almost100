@@ -396,6 +396,14 @@
   font: inherit;
 }
 
+.clipboardSuccess {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--purple);
+  overflow-wrap: anywhere;
+}
+
 .storageNotice {
   width: 100%;
   margin-top: 10px;

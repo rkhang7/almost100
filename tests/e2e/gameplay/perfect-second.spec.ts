@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   isMobileProject,
+  legacyViewUrl,
   parseViScore,
   readHistory,
   saveEvidenceScreenshot,
@@ -13,7 +14,7 @@ test.describe('G03 — Perfect Second', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     const startBtn = page.getByRole('button', { name: 'Bắt đầu' });
     await expect(startBtn).toBeVisible();
@@ -29,7 +30,7 @@ test.describe('G03 — Perfect Second', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     const stopBtn = page.getByRole('button', { name: 'Dừng' });
@@ -55,7 +56,7 @@ test.describe('G03 — Perfect Second', () => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install({ time: 1_700_000_000_000 });
     await page.clock.pauseAt(1_700_000_000_000);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     const stopBtn = page.getByRole('button', { name: 'Dừng' });
@@ -80,7 +81,7 @@ test.describe('G03 — Perfect Second', () => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install({ time: 1_700_000_000_000 });
     await page.clock.pauseAt(1_700_000_000_000);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     const stopBtn = page.getByRole('button', { name: 'Dừng' });
@@ -103,7 +104,7 @@ test.describe('G03 — Perfect Second', () => {
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install();
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await page.clock.fastForward(10_200);
@@ -125,7 +126,7 @@ test.describe('G03 — Perfect Second', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await expect(page.getByRole('button', { name: 'Dừng' })).toBeVisible();
@@ -147,7 +148,7 @@ test.describe('G03 — Perfect Second', () => {
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install();
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await page.clock.fastForward(10_100);

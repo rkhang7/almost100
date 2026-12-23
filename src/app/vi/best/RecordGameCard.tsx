@@ -1,0 +1,78 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { getGamePath } from '../../../lib/gameNavigation.ts';
+import type {
+  RecordGameViewModel,
+  RecordGroupViewModel,
+} from '../../../lib/records.ts';
+import { PersonalBestSummary } from './PersonalBestSummary.tsx';
+import styles from './PersonalRecords.module.css';
+import { RecentHistoryList } from './RecentHistoryList.tsx';
+import { RecordGroupSelector } from './RecordGroupSelector.tsx';
+
+export interface RecordGameCardProps {
+  readonly gameVm: RecordGameViewModel;
+  readonly onRequestClearGroup: (groupVm: RecordGroupViewModel) => void;
+}
+
+export function RecordGameCard({
+  gameVm,
+  onRequestClearGroup,
+}: RecordGameCardProps) {
+  const { game, groups } = gameVm;
+  const [selectedKey, setSelectedKey] = useState<string>(
+    groups[0]?.key ?? '',
+  );
+
+  useEffect(() => {
+    if (groups.length === 0) {
+      return;
+    }
+    if (!groups.some((item) => item.key === selectedKey)) {
+      setSelectedKey(groups[0].key);
+    }
+  }, [groups, selectedKey]);
+
+  const activeGroup =
+    groups.find((item) => item.key === selectedKey) ?? groups[0] ?? null;
+
+  if (!activeGroup) {
+    return null;
+  }
+
+  return (
+    <article
+      className={styles.gameCard}
+      data-testid={`record-game-card-${game.id}`}
+    >
+      <div className={styles.gameCardHeader}>
+        <h2
+          className={styles.gameTitleBadge}
+          style={{ background: game.accentColor }}
+        >
+          {game.title}
+        </h2>
+        <Link href={getGamePath(game.slug)} className={styles.primaryBtnLink}>
+          Chơi lại
+        </Link>
+      </div>
+
+      <RecordGroupSelector
+        gameId={game.id}
+        groups={groups}
+        selectedKey={activeGroup.key}
+        onSelect={setSelectedKey}
+      />
+
+      <PersonalBestSummary
+        gameId={game.id}
+        groupVm={activeGroup}
+        onRequestClearGroup={onRequestClearGroup}
+      />
+
+      <RecentHistoryList gameId={game.id} history={activeGroup.history} />
+    </article>
+  );
+}

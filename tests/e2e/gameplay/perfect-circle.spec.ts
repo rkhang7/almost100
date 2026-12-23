@@ -3,6 +3,7 @@ import {
   drawStroke,
   generateCirclePoints,
   isMobileProject,
+  legacyViewUrl,
   parseViScore,
   readHistory,
   saveEvidenceScreenshot,
@@ -12,7 +13,7 @@ import {
 test.describe('G01 — Perfect Circle', () => {
   test('G01-01: valid circle produces score and retry button', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -39,7 +40,7 @@ test.describe('G01 — Perfect Circle', () => {
 
   test('G01-02: straight line is rejected', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -62,7 +63,7 @@ test.describe('G01 — Perfect Circle', () => {
 
   test('G01-03: 180-degree arc is rejected', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -85,7 +86,7 @@ test.describe('G01 — Perfect Circle', () => {
 
   test('G01-04: circle with too small radius is rejected', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -108,7 +109,7 @@ test.describe('G01 — Perfect Circle', () => {
 
   test('G01-05: two consecutive loops in one stroke are rejected', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -131,7 +132,7 @@ test.describe('G01 — Perfect Circle', () => {
 
   test('G01-06: clockwise circle produces valid score', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -152,7 +153,7 @@ test.describe('G01 — Perfect Circle', () => {
 
   test('G01-07: counter-clockwise circle produces valid score', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -173,7 +174,7 @@ test.describe('G01 — Perfect Circle', () => {
 
   test('G01-08: clicking Thử lại resets canvas and state', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -202,7 +203,7 @@ test.describe('G01 — Perfect Circle', () => {
 
   test('G01-09: completing valid round saves personal best', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();

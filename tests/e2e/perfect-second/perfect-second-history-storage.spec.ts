@@ -148,7 +148,7 @@ test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
 
   test('PS-E2E-19: copy challenge writes Vietnamese share text without localhost and handles clipboard fallback', async ({
     page,
-    context,
+    browser,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
 
@@ -173,7 +173,7 @@ test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
     await openPerfectSecondWithClock(page);
     await playTimedRound(page, testInfo, 10_037);
 
-    const copyBtn = page.getByRole('button', { name: 'Sao chép kết quả' });
+    const copyBtn = page.getByRole('button', { name: 'Thách bạn' });
     await tapOrClickLocator(page, isMobile, copyBtn);
     await expect(page.getByRole('button', { name: 'Đã sao chép' })).toBeVisible();
 
@@ -193,8 +193,13 @@ test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
 
     await saveP303Screenshot(page, testInfo, 'timer-copy-success');
 
-    // 2) Clipboard rejection fallback verification
-    const page2 = await context.newPage();
+    // 2) Clipboard rejection fallback verification in isolated context
+    const ctx2 = await browser.newContext(
+      isMobile
+        ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+        : { viewport: { width: 1366, height: 768 } },
+    );
+    const page2 = await ctx2.newPage();
     await page2.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
         configurable: true,
@@ -207,11 +212,11 @@ test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
     await openPerfectSecondWithClock(page2);
     await playTimedRound(page2, testInfo, 9_963);
 
-    const copyBtn2 = page2.getByRole('button', { name: 'Sao chép kết quả' });
+    const copyBtn2 = page2.getByRole('button', { name: 'Thách bạn' });
     await tapOrClickLocator(page2, isMobile, copyBtn2);
     await expect(page2.getByTestId('clipboard-fallback')).toBeVisible();
-    await expect(copyBtn2).toHaveText('Sao chép kết quả');
-    await page2.close();
+    await expect(copyBtn2).toHaveText('Thách bạn');
+    await ctx2.close();
   });
 
   test('PS-E2E-20: production build does not expose dev test harness route', async ({

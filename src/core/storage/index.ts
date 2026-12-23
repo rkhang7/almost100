@@ -61,6 +61,13 @@ export {
   LocalStorageAdapter,
   type LocalStorageAdapterOptions,
 } from './LocalStorageAdapter.ts';
+export {
+  AppStorageSession,
+  getSharedAppStorageSession,
+  resetSharedAppStorageSessionForTests,
+  type AppStorageListener,
+  type AppStorageSessionOptions,
+} from './AppStorageSession.ts';
 
 /**
  * Creates a `StorageAdapter` backed by persistent storage when available,

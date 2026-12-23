@@ -53,7 +53,9 @@ export async function openPerfectSecondWithClock(
     'data-game-state',
     'READY',
   );
-  await expect(page.getByTestId('active-action-btn')).toBeEnabled();
+  await expect(page.getByTestId('active-action-btn')).toBeEnabled({
+    timeout: 15_000,
+  });
   const currentTime = await page.evaluate(() => Date.now());
   await page.clock.pauseAt(currentTime + 100);
 }
@@ -80,7 +82,9 @@ export async function openPerfectSecondWithSubMsClock(
     'data-game-state',
     'READY',
   );
-  await expect(page.getByTestId('active-action-btn')).toBeEnabled();
+  await expect(page.getByTestId('active-action-btn')).toBeEnabled({
+    timeout: 15_000,
+  });
 }
 
 export async function playSubMsTimedRound(

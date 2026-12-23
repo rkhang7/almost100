@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
+import type { GameDefinition } from '../../core/engine/index.ts';
 import type { GameResult, RecordDecision } from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
+import { GameNavigation } from '../site/GameNavigation.tsx';
 import styles from './GameShell.module.css';
 
 export interface ResultPanelProps {
@@ -14,6 +17,7 @@ export interface ResultPanelProps {
   readonly showRawErrorDescription?: boolean;
   readonly copyButtonLabel?: string;
   readonly shortFeedback?: string | null;
+  readonly nextGame?: GameDefinition | null;
   readonly onRetry: () => void;
   readonly onGoHome?: () => void;
   readonly copyTextBuilder?: (result: GameResult, formattedScore: string) => string;
@@ -39,8 +43,9 @@ export function ResultPanel({
   decision,
   rawErrorDescription,
   showRawErrorDescription = true,
-  copyButtonLabel = 'Sao chép kết quả',
+  copyButtonLabel = 'Thách bạn',
   shortFeedback,
+  nextGame = null,
   onRetry,
   onGoHome,
   copyTextBuilder,
@@ -177,11 +182,24 @@ export function ResultPanel({
             Trang chủ
           </button>
         ) : (
-          <a href="/" className={styles.actionLink}>
+          <Link href="/" className={styles.actionLink}>
             Trang chủ
-          </a>
+          </Link>
         )}
       </div>
+
+      {copyState === 'copied' ? (
+        <p
+          className={styles.clipboardSuccess}
+          role="status"
+          aria-live="polite"
+          data-testid="clipboard-success"
+        >
+          Đã sao chép thử thách! Gửi cho bạn bè ngay nhé.
+        </p>
+      ) : null}
+
+      <GameNavigation nextGame={nextGame} />
 
       {copyState === 'failed' ? (
         <div

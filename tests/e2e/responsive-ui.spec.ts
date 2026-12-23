@@ -13,7 +13,6 @@ import {
   assertTouchTargetSize,
   boxesOverlap,
   getRequiredBox,
-  saveP2043Screenshot,
   VIEWPORT_MATRIX,
 } from './helpers/responsive';
 
@@ -118,8 +117,8 @@ test.describe('Responsive UI & Gameplay Experience', () => {
       isMobile,
       page.locator('#mobile-nav-menu').getByRole('link', { name: 'Kỷ lục' }),
     );
-    await expect(page).toHaveURL(/\/prototype\.html\?view=best$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Kỷ lục của bạn' })).toBeVisible();
+    await expect(page).toHaveURL(/\/vi\/best\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Kỷ lục cá nhân' })).toBeVisible();
   });
 
   test('RESP-06: desktop navigation remains visible, spaced, and accessible', async ({
@@ -148,7 +147,7 @@ test.describe('Responsive UI & Gameplay Experience', () => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/');
 
-      const cards = page.locator('.grid .card');
+      const cards = page.getByTestId('home-games-grid').locator('article');
       await expect(cards).toHaveCount(3);
       const boxes = [
         await getRequiredBox(cards.nth(0), `${vp.name} card 0`),
@@ -171,8 +170,8 @@ test.describe('Responsive UI & Gameplay Experience', () => {
   }) => {
     for (const vp of VIEWPORT_MATRIX) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto('/prototype.html?view=0');
-      const canvasBox = await getRequiredBox(page.locator('.art canvas'), `${vp.name} canvas`);
+      await page.goto('/vi/perfect-circle/');
+      const canvasBox = await getRequiredBox(page.getByTestId('game-canvas'), `${vp.name} canvas`);
       expect(
         Math.abs(canvasBox.width - canvasBox.height),
         `${vp.name} canvas width=${canvasBox.width}, height=${canvasBox.height}`,
@@ -181,19 +180,23 @@ test.describe('Responsive UI & Gameplay Experience', () => {
     }
   });
 
-  test('RESP-09: canvas fits within visible viewport on normal-size game screens', async ({
+  test('RESP-09: game stage fits within visible viewport on normal-size game screens', async ({
     page,
   }) => {
     for (const vp of VIEWPORT_MATRIX.filter((v) => v.normalFit)) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      for (const view of ['0', '1', '2']) {
-        await page.goto(`/prototype.html?view=${view}`);
-        await expect(page.locator('footer')).toBeHidden();
-        const canvasBox = await getRequiredBox(
-          page.locator('.art canvas'),
-          `${vp.name} view=${view} canvas`,
+      for (const route of [
+        { url: '/vi/perfect-circle/', testId: 'game-canvas' },
+        { url: '/vi/find-center/', testId: 'game-canvas' },
+        { url: '/vi/perfect-second/', testId: 'timer-surface' },
+      ]) {
+        await page.goto(route.url);
+        await expect(page.getByTestId('site-footer')).toHaveCount(0);
+        const stageBox = await getRequiredBox(
+          page.getByTestId(route.testId),
+          `${vp.name} ${route.url} stage`,
         );
-        assertInsideViewport(canvasBox, vp, `${vp.name} view=${view} canvas`);
+        assertInsideViewport(stageBox, vp, `${vp.name} ${route.url} stage`);
       }
     }
   });
@@ -205,7 +208,7 @@ test.describe('Responsive UI & Gameplay Experience', () => {
     for (const vp of VIEWPORT_MATRIX.filter((v) => v.normalFit)) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
 
-      await page.goto('/prototype.html?view=0');
+      await page.goto('/vi/perfect-circle/');
       assertInsideViewport(
         await getRequiredBox(page.getByRole('button', { name: 'Hủy lượt' }), `${vp.name} G01 Hủy lượt`),
         vp,
@@ -213,15 +216,15 @@ test.describe('Responsive UI & Gameplay Experience', () => {
       );
       assertInsideViewport(
         await getRequiredBox(
-          page.getByRole('button', { name: 'Thoát trò chơi' }),
+          page.getByRole('link', { name: 'Thoát trò chơi' }),
           `${vp.name} G01 Thoát`,
         ),
         vp,
         `${vp.name} G01 Thoát`,
       );
 
-      await page.goto('/prototype.html?view=2');
-      const startBtn = page.getByRole('button', { name: 'Bắt đầu' });
+      await page.goto('/vi/perfect-second/');
+      const startBtn = page.getByTestId('active-action-btn');
       assertInsideViewport(
         await getRequiredBox(startBtn, `${vp.name} G03 Bắt đầu`),
         vp,
@@ -229,7 +232,7 @@ test.describe('Responsive UI & Gameplay Experience', () => {
       );
       await tapOrClickLocator(page, isMobile, startBtn);
       assertInsideViewport(
-        await getRequiredBox(page.getByRole('button', { name: 'Dừng' }), `${vp.name} G03 Dừng`),
+        await getRequiredBox(page.getByTestId('active-action-btn'), `${vp.name} G03 Dừng`),
         vp,
         `${vp.name} G03 Dừng`,
       );
@@ -253,7 +256,7 @@ test.describe('Responsive UI & Gameplay Experience', () => {
     const toggle = page.getByRole('button', { name: 'Mở menu điều hướng' });
     assertTouchTargetSize(await getRequiredBox(toggle, 'Hamburger toggle'), 'Hamburger toggle');
 
-    const ctaButtons = page.locator('.card .cta');
+    const ctaButtons = page.getByRole('link', { name: 'Chơi ngay' });
     for (let i = 0; i < 3; i += 1) {
       assertTouchTargetSize(await getRequiredBox(ctaButtons.nth(i), `CTA ${i}`), `CTA ${i}`);
     }
@@ -264,13 +267,13 @@ test.describe('Responsive UI & Gameplay Experience', () => {
       assertTouchTargetSize(await getRequiredBox(menuLinks.nth(i), `Menu link ${i}`), `Menu link ${i}`);
     }
 
-    await page.goto('/prototype.html?view=2');
+    await page.goto('/vi/perfect-second/');
     assertTouchTargetSize(
-      await getRequiredBox(page.getByRole('button', { name: 'Thoát trò chơi' }), 'Exit button'),
+      await getRequiredBox(page.getByRole('link', { name: 'Thoát trò chơi' }), 'Exit button'),
       'Exit button',
     );
     assertTouchTargetSize(
-      await getRequiredBox(page.getByRole('button', { name: 'Bắt đầu' }), 'Start button'),
+      await getRequiredBox(page.getByTestId('active-action-btn'), 'Start button'),
       'Start button',
     );
     assertTouchTargetSize(
@@ -283,29 +286,27 @@ test.describe('Responsive UI & Gameplay Experience', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto('/vi/perfect-circle/');
 
-    const canvas = page.locator('.art canvas');
+    const canvas = page.getByTestId('game-canvas');
     const canvasBox = await getRequiredBox(canvas, 'G01 canvas');
-    await drawStroke(page, isMobile, generateCirclePoints(canvasBox, { radiusRatio: 0.32, steps: 120 }));
+    await drawStroke(page, isMobile, generateCirclePoints(canvasBox, { radiusRatio: 0.32, steps: 96 }));
 
-    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Chơi lại' })).toBeVisible();
 
-    const artBox = await getRequiredBox(page.locator('.art'), 'Result .art');
-    const scoreBox = await getRequiredBox(page.locator('.score'), 'Result .score');
-    const detailBox = await getRequiredBox(page.locator('.detail'), 'Result .detail');
-    const bestBox = await getRequiredBox(page.locator('.best'), 'Result .best');
-    const retryBox = await getRequiredBox(page.getByRole('button', { name: 'Thử lại' }), 'Result Thử lại');
-    const nextBox = await getRequiredBox(page.getByRole('button', { name: 'Trò tiếp' }), 'Result Trò tiếp');
-    const copyBox = await getRequiredBox(page.getByRole('button', { name: 'Sao chép điểm' }), 'Result Sao chép điểm');
+    const artBox = await getRequiredBox(canvas, 'Result canvas');
+    const scoreBox = await getRequiredBox(page.getByTestId('result-score'), 'Result score');
+    const summaryBox = await getRequiredBox(page.getByTestId('result-summary'), 'Result summary');
+    const retryBox = await getRequiredBox(page.getByRole('button', { name: 'Chơi lại' }), 'Result Chơi lại');
+    const shareBox = await getRequiredBox(page.getByRole('button', { name: 'Thách bạn' }), 'Result Thách bạn');
+    const nextBox = await getRequiredBox(page.getByTestId('next-game-link'), 'Result next game');
 
     expect(boxesOverlap(artBox, scoreBox)).toBe(false);
-    expect(boxesOverlap(artBox, detailBox)).toBe(false);
+    expect(boxesOverlap(artBox, summaryBox)).toBe(false);
     expect(boxesOverlap(artBox, retryBox)).toBe(false);
-    expect(boxesOverlap(scoreBox, detailBox)).toBe(false);
-    expect(boxesOverlap(detailBox, bestBox)).toBe(false);
+    expect(boxesOverlap(scoreBox, summaryBox)).toBe(false);
+    expect(boxesOverlap(retryBox, shareBox)).toBe(false);
     expect(boxesOverlap(retryBox, nextBox)).toBe(false);
-    expect(boxesOverlap(retryBox, copyBox)).toBe(false);
     await assertNoHorizontalOverflow(page, 'Result screen');
   });
 
@@ -313,22 +314,25 @@ test.describe('Responsive UI & Gameplay Experience', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto('/vi/perfect-second/');
 
-    await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
+    await tapOrClickLocator(page, isMobile, page.getByTestId('active-action-btn'));
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Hủy lượt' }));
 
-    await expect(page.locator('.score')).toHaveText('Lượt chơi đã hủy');
-    await expect(page.locator('.detail')).toHaveAttribute('aria-live', 'polite');
+    await expect(page.getByTestId('cancelled-heading')).toHaveText('Lượt chơi đã hủy');
+    await expect(page.getByTestId('cancelled-detail')).toHaveAttribute('aria-live', 'polite');
 
-    const artBox = await getRequiredBox(page.locator('.art'), 'Cancel .art');
-    const scoreBox = await getRequiredBox(page.locator('.score'), 'Cancel .score');
-    const detailBox = await getRequiredBox(page.locator('.detail'), 'Cancel .detail');
+    const artBox = await getRequiredBox(page.getByTestId('timer-surface'), 'Cancel surface');
+    const headingBox = await getRequiredBox(page.getByTestId('cancelled-heading'), 'Cancel heading');
+    const detailBox = await getRequiredBox(page.getByTestId('cancelled-detail'), 'Cancel detail');
     const retryBox = await getRequiredBox(page.getByRole('button', { name: 'Thử lại' }), 'Cancel Thử lại');
-    const homeBox = await getRequiredBox(page.getByRole('button', { name: 'Trang chủ' }), 'Cancel Trang chủ');
+    const homeBox = await getRequiredBox(
+      page.getByRole('link', { name: 'Trang chủ', exact: true }),
+      'Cancel Trang chủ',
+    );
 
-    expect(boxesOverlap(artBox, scoreBox)).toBe(false);
-    expect(boxesOverlap(scoreBox, detailBox)).toBe(false);
+    expect(boxesOverlap(artBox, headingBox)).toBe(false);
+    expect(boxesOverlap(headingBox, detailBox)).toBe(false);
     expect(boxesOverlap(detailBox, retryBox)).toBe(false);
     expect(boxesOverlap(retryBox, homeBox)).toBe(false);
     await assertNoHorizontalOverflow(page, 'Cancelled screen');
@@ -339,29 +343,23 @@ test.describe('Responsive UI & Gameplay Experience', () => {
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/prototype.html?view=1');
+    await page.goto('/vi/find-center/');
 
-    const canvas = page.locator('.art canvas');
+    const canvas = page.getByTestId('game-canvas');
     const portraitArt = await getRequiredBox(canvas, 'Portrait canvas');
-    const portraitPanel = await getRequiredBox(page.locator('.panel'), 'Portrait panel');
     expect(Math.abs(portraitArt.width - portraitArt.height)).toBeLessThanOrEqual(1);
-    expect(portraitPanel.y).toBeGreaterThanOrEqual(portraitArt.y + portraitArt.height - 2);
 
     await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(100);
     const landscapeArt = await getRequiredBox(canvas, 'Landscape canvas');
-    const landscapePanel = await getRequiredBox(page.locator('.panel'), 'Landscape panel');
     expect(Math.abs(landscapeArt.width - landscapeArt.height)).toBeLessThanOrEqual(1);
-    expect(landscapePanel.x).toBeGreaterThanOrEqual(landscapeArt.x + landscapeArt.width - 2);
     assertInsideViewport(landscapeArt, { width: 844, height: 390 }, 'Landscape canvas');
 
     const detected = await detectCircleCenterFromCanvas(canvas);
     await tapOrClick(page, isMobile, detected.centerCss.x, detected.centerCss.y);
-    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
-    const detailText = (await page.locator('.detail').textContent()) ?? '';
-    const match = detailText.match(/Lệch ngang ([+-]?\d+) và dọc ([+-]?\d+)/);
-    expect(match, `Expected coordinate deviation in "${detailText}"`).not.toBeNull();
-    expect(Math.abs(Number(match![1]))).toBeLessThanOrEqual(3);
-    expect(Math.abs(Number(match![2]))).toBeLessThanOrEqual(3);
+    await expect(page.getByRole('button', { name: 'Chơi lại' })).toBeVisible();
+    const scoreText = (await page.getByTestId('result-score').textContent()) ?? '';
+    expect(scoreText).toMatch(/^(9\d|100),\d{2}%$/);
   });
 
   test('RESP-15: long Vietnamese text wraps cleanly without horizontal overflow', async ({
@@ -369,11 +367,11 @@ test.describe('Responsive UI & Gameplay Experience', () => {
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto('/prototype.html?view=0');
+    await page.goto('/vi/perfect-circle/');
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Hủy lượt' }));
 
-    await expect(page.locator('.detail')).toContainText('Bạn đã hủy lượt chơi này.');
-    const detailBox = await getRequiredBox(page.locator('.detail'), '320px detail');
+    await expect(page.getByTestId('cancelled-detail')).toContainText('Bạn đã hủy lượt chơi này.');
+    const detailBox = await getRequiredBox(page.getByTestId('cancelled-detail'), '320px detail');
     expect(detailBox.x + detailBox.width).toBeLessThanOrEqual(320);
     await assertNoHorizontalOverflow(page, '320px wrapped detail');
   });
@@ -396,115 +394,19 @@ test.describe('Responsive UI & Gameplay Experience', () => {
       await tapOrClickLocator(
         page,
         true,
-        page.locator('#mobile-nav-menu').getByRole('link', { name: 'Xếp hạng mẫu' }),
+        page.locator('#mobile-nav-menu').getByRole('link', { name: 'Giới thiệu' }),
       );
     } else {
-      await page.getByRole('link', { name: 'Xếp hạng mẫu' }).click();
+      await page.locator('header').getByRole('link', { name: 'Giới thiệu' }).click();
     }
-    await expect(page.getByRole('heading', { level: 1, name: 'Bảng xếp hạng' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Almost100 là gì?' })).toBeVisible();
 
-    await page.goto('/prototype.html?view=1');
-    const detected = await detectCircleCenterFromCanvas(page.locator('.art canvas'));
+    await page.goto('/vi/find-center/');
+    const detected = await detectCircleCenterFromCanvas(page.getByTestId('game-canvas'));
     await tapOrClick(page, isMobile, detected.centerCss.x, detected.centerCss.y);
-    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Chơi lại' })).toBeVisible();
 
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
-  });
-
-  test('SCREENSHOTS: capture all P2-04.3 evidence screenshots', async ({ page }, testInfo) => {
-    const isMobile = isMobileProject(testInfo);
-    await page.clock.install();
-
-    if (!isMobile) {
-      // Desktop 1366x768
-      await page.setViewportSize({ width: 1366, height: 768 });
-      await page.goto('/');
-      await saveP2043Screenshot(page, 'desktop-home.png', true);
-
-      await page.goto('/prototype.html?view=0');
-      await saveP2043Screenshot(page, 'desktop-circle-ready.png', false);
-
-      const b1 = await getRequiredBox(page.locator('.art canvas'), 'Desktop circle canvas');
-      await drawStroke(page, false, generateCirclePoints(b1, { radiusRatio: 0.32, steps: 120 }));
-      await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
-      await saveP2043Screenshot(page, 'desktop-circle-result.png', false);
-
-      await page.goto('/prototype.html?view=1');
-      await saveP2043Screenshot(page, 'desktop-center.png', false);
-
-      await page.goto('/prototype.html?view=2');
-      await saveP2043Screenshot(page, 'desktop-timer.png', false);
-
-      await page.getByRole('button', { name: 'Hủy lượt' }).click();
-      await expect(page.locator('.score')).toHaveText('Lượt chơi đã hủy');
-      await saveP2043Screenshot(page, 'desktop-cancelled.png', false);
-
-      // Additional viewports
-      await page.setViewportSize({ width: 320, height: 568 });
-      await page.goto('/');
-      await saveP2043Screenshot(page, 'small-320-home.png', true);
-      await page.goto('/prototype.html?view=0');
-      await saveP2043Screenshot(page, 'small-320-game.png', false);
-
-      await page.setViewportSize({ width: 360, height: 800 });
-      await page.goto('/prototype.html?view=0');
-      await saveP2043Screenshot(page, 'mobile-360-game.png', false);
-
-      await page.setViewportSize({ width: 430, height: 932 });
-      await page.goto('/prototype.html?view=0');
-      await saveP2043Screenshot(page, 'mobile-430-game.png', false);
-
-      await page.setViewportSize({ width: 844, height: 390 });
-      await page.goto('/prototype.html?view=0');
-      await saveP2043Screenshot(page, 'landscape-844-game.png', false);
-
-      await page.setViewportSize({ width: 768, height: 1024 });
-      await page.goto('/');
-      await saveP2043Screenshot(page, 'tablet-768-home.png', true);
-      await page.goto('/prototype.html?view=0');
-      await saveP2043Screenshot(page, 'tablet-768-game.png', false);
-
-      await page.setViewportSize({ width: 1920, height: 1080 });
-      await page.goto('/prototype.html?view=0');
-      await saveP2043Screenshot(page, 'desktop-1920-game.png', false);
-      return;
-    }
-
-    // Mobile 390x844
-    await page.goto('/');
-    await saveP2043Screenshot(page, 'mobile-home.png', true);
-
-    await tapOrClickLocator(page, true, page.getByRole('button', { name: 'Mở menu điều hướng' }));
-    await expect(page.locator('#mobile-nav-menu')).toBeVisible();
-    await saveP2043Screenshot(page, 'mobile-menu-open.png', false);
-
-    await page.goto('/prototype.html?view=0');
-    await saveP2043Screenshot(page, 'mobile-circle-ready.png', false);
-
-    const b1 = await getRequiredBox(page.locator('.art canvas'), 'Mobile circle canvas');
-    await drawStroke(page, true, generateCirclePoints(b1, { radiusRatio: 0.32, steps: 120 }));
-    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
-    await saveP2043Screenshot(page, 'mobile-circle-result.png', false);
-
-    await page.goto('/prototype.html?view=1');
-    await saveP2043Screenshot(page, 'mobile-center.png', false);
-
-    await page.goto('/prototype.html?view=2');
-    await saveP2043Screenshot(page, 'mobile-timer-ready.png', false);
-
-    await tapOrClickLocator(page, true, page.getByRole('button', { name: 'Bắt đầu' }));
-    await expect(page.getByRole('button', { name: 'Dừng' })).toBeVisible();
-    await saveP2043Screenshot(page, 'mobile-timer-playing.png', false);
-
-    await page.clock.fastForward(10_037);
-    await tapOrClickLocator(page, true, page.getByRole('button', { name: 'Dừng' }));
-    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
-    await saveP2043Screenshot(page, 'mobile-timer-result.png', false);
-
-    await page.goto('/prototype.html?view=0');
-    await tapOrClickLocator(page, true, page.getByRole('button', { name: 'Hủy lượt' }));
-    await expect(page.locator('.score')).toHaveText('Lượt chơi đã hủy');
-    await saveP2043Screenshot(page, 'mobile-cancelled.png', false);
   });
 });

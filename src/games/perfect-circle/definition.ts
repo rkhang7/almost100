@@ -4,7 +4,7 @@ export const PERFECT_CIRCLE_DEFINITION: GameDefinition = Object.freeze({
   id: 'perfect-circle',
   slug: 'perfect-circle',
   title: 'Vẽ vòng tròn',
-  description: 'Bạn có thể vẽ một vòng tròn hoàn hảo?',
+  description: 'Một nét thôi. Bạn có thể vẽ tròn đến đâu?',
   rulesVersion: 1,
   scoringVersion: 1,
   difficulty: 'standard',

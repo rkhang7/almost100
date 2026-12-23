@@ -173,7 +173,7 @@ test.describe('Find the Center Input, Safeguards & Cancellation E2E', () => {
     await expect(page.getByTestId('cancelled-detail')).toContainText(
       'Kết quả lượt này không được ghi nhận.',
     );
-    await expect(page.getByRole('button', { name: 'Sao chép kết quả' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Thách bạn' })).toHaveCount(0);
 
     await saveP304Screenshot(page, testInfo, 'center-cancelled');
 

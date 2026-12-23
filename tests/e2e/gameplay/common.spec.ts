@@ -4,6 +4,7 @@ import {
   drawStroke,
   generateCirclePoints,
   isMobileProject,
+  legacyViewUrl,
   parseViScore,
   readHistory,
   saveP2041Screenshot,
@@ -17,7 +18,7 @@ test.describe('Common Gameplay Checks', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Hủy lượt' }));
@@ -34,7 +35,7 @@ test.describe('Common Gameplay Checks', () => {
 
   test('COMMON-02: lower score does not overwrite personal best', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -60,7 +61,7 @@ test.describe('Common Gameplay Checks', () => {
 
   test('COMMON-03: personal best persists after page reload', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -77,7 +78,7 @@ test.describe('Common Gameplay Checks', () => {
 
   test('COMMON-04: personal bests are independent per game', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -86,7 +87,7 @@ test.describe('Common Gameplay Checks', () => {
     await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
     const centerBest = (await page.locator('.best b').textContent()) ?? '';
 
-    await page.goto('/prototype.html?view=best');
+    await page.goto(legacyViewUrl('best'));
     const rows = page.locator('.sheet .row');
     await expect(rows).toHaveCount(3);
     await expect(rows.nth(0).locator('b')).toHaveText('—');
@@ -98,7 +99,7 @@ test.describe('Common Gameplay Checks', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await expect(page.getByRole('button', { name: 'Dừng' })).toBeVisible();
@@ -128,7 +129,7 @@ test.describe('Common Gameplay Checks', () => {
     await page.clock.install();
 
     // G01
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
     const c1 = page.locator('.art canvas');
     const b1 = await c1.boundingBox();
     expect(b1).not.toBeNull();
@@ -144,7 +145,7 @@ test.describe('Common Gameplay Checks', () => {
     parseViScore(s1);
 
     // G02
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
     const c2 = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(c2);
     await tapOrClick(page, isMobile, detected.centerCss.x + 5, detected.centerCss.y - 5);
@@ -155,7 +156,7 @@ test.describe('Common Gameplay Checks', () => {
     parseViScore(s2);
 
     // G03
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await page.clock.fastForward(10_050);
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Dừng' }));
@@ -183,7 +184,7 @@ test.describe('Common Gameplay Checks', () => {
     await page.clock.install();
 
     // Play G01
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
     const b1 = await page.locator('.art canvas').boundingBox();
     expect(b1).not.toBeNull();
     await drawStroke(
@@ -194,13 +195,13 @@ test.describe('Common Gameplay Checks', () => {
     await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
 
     // Play G02
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
     const detected = await detectCircleCenterFromCanvas(page.locator('.art canvas'));
     await tapOrClick(page, isMobile, detected.centerCss.x, detected.centerCss.y);
     await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
 
     // Play G03
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await page.clock.fastForward(10_000);
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Dừng' }));

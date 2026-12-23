@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   detectCircleCenterFromCanvas,
   isMobileProject,
+  legacyViewUrl,
   parseViScore,
   readHistory,
   saveEvidenceScreenshot,
@@ -12,7 +13,7 @@ import {
 test.describe('G02 — Find The Center', () => {
   test('G02-01: selecting a point inside the circle shows result', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -27,7 +28,7 @@ test.describe('G02 — Find The Center', () => {
 
   test('G02-02: selecting near actual circle center yields high score', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -42,7 +43,7 @@ test.describe('G02 — Find The Center', () => {
 
   test('G02-03: selecting far from actual center yields lower score', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -65,7 +66,7 @@ test.describe('G02 — Find The Center', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -81,7 +82,7 @@ test.describe('G02 — Find The Center', () => {
 
   test('G02-05: clicking Thử lại resets game state', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -101,7 +102,7 @@ test.describe('G02 — Find The Center', () => {
 
   test('G02-06: completing round saves personal best', async ({ page }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -124,7 +125,7 @@ test.describe('G02 — Find The Center', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);

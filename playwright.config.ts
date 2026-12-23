@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+const npmCommand = process.platform === 'win32' ? 'npm.exe' : 'npm';
+
 export default defineConfig({
   testDir: './tests/e2e',
   workers: 1,
@@ -36,10 +38,18 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'npm.exe run dev -- --hostname 127.0.0.1 --port 3100',
-    url: 'http://127.0.0.1:3100',
-    timeout: 120_000,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `${npmCommand} run dev -- --hostname 127.0.0.1 --port 3100`,
+      url: 'http://127.0.0.1:3100',
+      timeout: 120_000,
+      reuseExistingServer: false,
+    },
+    {
+      command: 'node tests/fixtures/legacy/server.mjs',
+      url: 'http://127.0.0.1:3101/prototype.html',
+      timeout: 30_000,
+      reuseExistingServer: false,
+    },
+  ],
 });

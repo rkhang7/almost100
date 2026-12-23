@@ -4,7 +4,7 @@ export const FIND_CENTER_DEFINITION: GameDefinition = Object.freeze({
   id: 'find-center',
   slug: 'find-center',
   title: 'Tìm tâm',
-  description: 'Dùng mắt ước lượng và chạm đúng tâm của hình tròn.',
+  description: 'Đôi mắt của bạn chính xác đến mức nào?',
   rulesVersion: 1,
   scoringVersion: 1,
   difficulty: 'standard',

@@ -3,8 +3,14 @@ import path from 'node:path';
 import { expect, type CDPSession, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 export const HISTORY_STORAGE_KEY = 'almost100.playful.v1';
+export const LEGACY_FIXTURE_ORIGIN =
+  process.env.LEGACY_FIXTURE_ORIGIN ?? 'http://127.0.0.1:3101';
 export const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots/p2-03');
 export const P2041_SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots/p2-04-1');
+
+export function legacyViewUrl(view: string): string {
+  return `${LEGACY_FIXTURE_ORIGIN}/prototype.html?view=${view}`;
+}
 
 export interface Point {
   x: number;

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { CancelReason } from '../../core/engine/index.ts';
 import styles from './GameShell.module.css';
 
@@ -45,9 +46,9 @@ export function CancelledPanel({
             Trang chủ
           </button>
         ) : (
-          <a href="/" className={styles.actionLink}>
+          <Link href="/" className={styles.actionLink}>
             Trang chủ
-          </a>
+          </Link>
         )}
       </div>
     </>

@@ -14,6 +14,7 @@ import type {
 } from '../../core/engine/index.ts';
 import type { GameResult } from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
+import { getNextGame } from '../../lib/gameNavigation.ts';
 import { CanvasSurface } from './CanvasSurface.tsx';
 import { CancelledPanel } from './CancelledPanel.tsx';
 import { GameHeader } from './GameHeader.tsx';
@@ -85,6 +86,7 @@ export function GameShell({
     snapshot;
 
   const state = session.state;
+  const nextGame = getNextGame(definition.id);
   const activePrompt =
     controller?.getActivePrompt?.(snapshot) ?? definition.description;
   const activeActionLabel = controller?.getActiveActionLabel?.(snapshot) ?? null;
@@ -129,6 +131,7 @@ export function GameShell({
                 copyTextBuilder={resultCopyTextBuilder}
                 copyButtonLabel={resultCopyButtonLabel}
                 shortFeedback={resultShortFeedback}
+                nextGame={nextGame}
                 showRawErrorDescription={showRawErrorDescription}
                 recordDetail={resultRecordDetail}
                 extraContent={resultExtraContent}

@@ -134,7 +134,7 @@ test.describe('Find the Center History, Records, Storage & Copy E2E', () => {
 
   test('FC-E2E-19: copy challenge writes truthful Vietnamese share text without localhost and handles clipboard fallback', async ({
     page,
-    context,
+    browser,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
     const [challenge] = await installDeterministicSeedSequence(page, [[95, 96]]);
@@ -159,7 +159,7 @@ test.describe('Find the Center History, Records, Storage & Copy E2E', () => {
     await openFindCenter(page);
     await submitKeyboardSelection(page, challenge.centerX + 1, challenge.centerY);
 
-    const copyBtn = page.getByRole('button', { name: 'Sao chép kết quả' });
+    const copyBtn = page.getByRole('button', { name: 'Thách bạn' });
     await tapOrClickLocator(page, isMobile, copyBtn);
     await expect(page.getByRole('button', { name: 'Đã sao chép' })).toBeVisible();
 
@@ -174,8 +174,13 @@ test.describe('Find the Center History, Records, Storage & Copy E2E', () => {
 
     await saveP304Screenshot(page, testInfo, 'center-copy-success');
 
-    // Clipboard failure fallback
-    const page2 = await context.newPage();
+    // Clipboard failure fallback in isolated context
+    const ctx2 = await browser.newContext(
+      isMobile
+        ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+        : { viewport: { width: 1366, height: 768 } },
+    );
+    const page2 = await ctx2.newPage();
     await installDeterministicSeedSequence(page2, [[95, 96]]);
     await page2.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
@@ -186,12 +191,11 @@ test.describe('Find the Center History, Records, Storage & Copy E2E', () => {
       });
     });
 
-    await page2.goto(GAME_ROUTE);
-    await expect(page2.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'PLAYING');
+    await openFindCenter(page2);
     await submitKeyboardSelection(page2, challenge.centerX + 3, challenge.centerY + 4);
-    await tapOrClickLocator(page2, isMobile, page2.getByRole('button', { name: 'Sao chép kết quả' }));
+    await tapOrClickLocator(page2, isMobile, page2.getByRole('button', { name: 'Thách bạn' }));
     await expect(page2.getByTestId('clipboard-fallback')).toBeVisible();
-    await page2.close();
+    await ctx2.close();
   });
 
   test('FC-E2E-20: production UI exposes no test harness controls or hidden answer coordinates', async ({

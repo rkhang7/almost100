@@ -7,6 +7,7 @@ import {
   generateCirclePoints,
   getScreenshotPrefix,
   isMobileProject,
+  legacyViewUrl,
   parseViScore,
   tapOrClick,
   tapOrClickLocator,
@@ -35,7 +36,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -65,7 +66,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
 
     const canvas = page.locator('.art canvas');
     const box = await canvas.boundingBox();
@@ -98,7 +99,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
 
     const canvas = page.locator('.art canvas');
     const detected = await detectCircleCenterFromCanvas(canvas);
@@ -129,7 +130,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install({ time: 1_700_000_000_000 });
     await page.clock.pauseAt(1_700_000_000_000);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     const stopBtn = page.getByRole('button', { name: 'Dừng' });
@@ -152,7 +153,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install({ time: 1_700_000_000_000 });
     await page.clock.pauseAt(1_700_000_000_000);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     const stopBtn = page.getByRole('button', { name: 'Dừng' });
@@ -175,7 +176,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install({ time: 1_700_000_000_000 });
     await page.clock.pauseAt(1_700_000_000_000);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     const stopBtn = page.getByRole('button', { name: 'Dừng' });
@@ -212,7 +213,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     };
 
     // G01
-    await page.goto('/prototype.html?view=0');
+    await page.goto(legacyViewUrl('0'));
     const b1 = await page.locator('.art canvas').boundingBox();
     expect(b1).not.toBeNull();
     await drawStroke(
@@ -224,14 +225,14 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     await assertCleanResult();
 
     // G02
-    await page.goto('/prototype.html?view=1');
+    await page.goto(legacyViewUrl('1'));
     const detected = await detectCircleCenterFromCanvas(page.locator('.art canvas'));
     await tapOrClick(page, isMobile, detected.centerCss.x + 8, detected.centerCss.y + 8);
     await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
     await assertCleanResult();
 
     // G03
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await page.clock.fastForward(10_037);
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Dừng' }));
@@ -246,7 +247,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     const isMobile = isMobileProject(testInfo);
     await page.clock.install({ time: 1_700_000_000_000 });
     await page.clock.pauseAt(1_700_000_000_000);
-    await page.goto('/prototype.html?view=2');
+    await page.goto(legacyViewUrl('2'));
 
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Bắt đầu' }));
     await page.clock.fastForward(10_037);
@@ -259,7 +260,7 @@ test.describe('Precision & Score Display (BUG-02)', () => {
     await page.reload();
     await expect(page.locator('.best b')).toHaveText('99,63%');
 
-    await page.goto('/prototype.html?view=best');
+    await page.goto(legacyViewUrl('best'));
     const rows = page.locator('.sheet .row');
     await expect(rows).toHaveCount(3);
     await expect(rows.nth(2).locator('b')).toHaveText('99,63%');

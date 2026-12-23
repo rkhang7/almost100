@@ -1,8 +1,14 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import styles from '../site/SiteNavigation.module.css';
 
-export function MobileMenu() {
+export interface MobileMenuProps {
+  readonly currentPath?: string;
+}
+
+export function MobileMenu({ currentPath = '/' }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -20,7 +26,11 @@ export function MobileMenu() {
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
-      if (containerRef.current && target instanceof Node && !containerRef.current.contains(target)) {
+      if (
+        containerRef.current &&
+        target instanceof Node &&
+        !containerRef.current.contains(target)
+      ) {
         setOpen(false);
       }
     };
@@ -34,18 +44,30 @@ export function MobileMenu() {
     };
   }, [open]);
 
+  const isBest = currentPath === '/vi/best/';
+  const isAbout = currentPath === '/vi/about/';
+
   return (
-    <div className="mobile-nav" ref={containerRef}>
+    <div className={`${styles.mobileNav} mobile-nav`} ref={containerRef}>
       <button
         ref={buttonRef}
         type="button"
-        className="menu-toggle"
+        className={styles.menuToggle}
         aria-expanded={open}
         aria-controls="mobile-nav-menu"
         aria-label={open ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+        <svg
+          aria-hidden="true"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        >
           {open ? (
             <>
               <path d="M6 6L18 18" />
@@ -61,13 +83,27 @@ export function MobileMenu() {
         </svg>
       </button>
       {open ? (
-        <nav id="mobile-nav-menu" className="mobile-menu" aria-label="Điều hướng di động">
-          <a href="prototype.html?view=best" onClick={() => setOpen(false)}>
+        <nav
+          id="mobile-nav-menu"
+          className={styles.mobileMenu}
+          aria-label="Điều hướng di động"
+        >
+          <Link
+            href="/vi/best/"
+            aria-current={isBest ? 'page' : undefined}
+            className={isBest ? styles.mobileMenuActive : styles.mobileMenuLink}
+            onClick={() => setOpen(false)}
+          >
             Kỷ lục
-          </a>
-          <a href="prototype.html?view=rank" onClick={() => setOpen(false)}>
-            Xếp hạng mẫu
-          </a>
+          </Link>
+          <Link
+            href="/vi/about/"
+            aria-current={isAbout ? 'page' : undefined}
+            className={isAbout ? styles.mobileMenuActive : styles.mobileMenuLink}
+            onClick={() => setOpen(false)}
+          >
+            Giới thiệu
+          </Link>
         </nav>
       ) : null}
     </div>

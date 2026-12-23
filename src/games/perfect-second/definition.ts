@@ -4,7 +4,7 @@ export const PERFECT_SECOND_DEFINITION: GameDefinition = Object.freeze({
   id: 'perfect-second',
   slug: 'perfect-second',
   title: 'Đếm 10 giây',
-  description: 'Tự đếm trong đầu rồi dừng đồng hồ ở đúng 10 giây.',
+  description: 'Không nhìn đồng hồ. Bạn có thể dừng đúng lúc?',
   rulesVersion: 1,
   scoringVersion: 1,
   difficulty: 'standard',
