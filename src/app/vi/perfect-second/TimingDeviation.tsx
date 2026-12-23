@@ -7,14 +7,12 @@ export interface TimingDeviationProps {
   readonly formattedElapsed: string;
   readonly formattedDeviation: string;
   readonly direction: TimingDirection;
-  readonly feedbackText: string;
 }
 
 export function TimingDeviation({
   formattedElapsed,
   formattedDeviation,
   direction,
-  feedbackText,
 }: TimingDeviationProps) {
   const badgeClass =
     direction === 'exact'
@@ -41,9 +39,6 @@ export function TimingDeviation({
           <span>{formattedDeviation}</span>
         </span>
       </div>
-      <p className={styles.dynamicFeedback} data-testid="dynamic-feedback">
-        {feedbackText}
-      </p>
     </div>
   );
 }

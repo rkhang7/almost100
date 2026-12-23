@@ -1,0 +1,202 @@
+'use client';
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { CanvasSurface, GameShell } from '../../../components/game/index.ts';
+import {
+  PERFECT_CIRCLE_DEFINITION,
+  buildPerfectCircleShareText,
+  computePerfectCircleRecordImprovement,
+  createPerfectCircleController,
+  extractPerfectCircleMetadata,
+  extractValidRecentCircleAttempts,
+  getInvalidStrokeMessage,
+  getShareablePerfectCircleUrl,
+  type PerfectCircleController,
+} from '../../../games/perfect-circle/index.ts';
+import { useGameEngine } from '../../../hooks/useGameEngine.ts';
+import { CircleDeviationDetail } from './CircleDeviationDetail.tsx';
+import { CircleResult } from './CircleResult.tsx';
+import styles from './PerfectCircleGame.module.css';
+import { RecentCircleAttempts } from './RecentCircleAttempts.tsx';
+
+export function PerfectCircleGame() {
+  const controllerRef = useRef<PerfectCircleController | null>(null);
+  const [, setUiRevision] = useState(0);
+
+  const controllerFactory = useCallback(() => {
+    const ctrl = createPerfectCircleController();
+    controllerRef.current = ctrl;
+    return ctrl;
+  }, []);
+
+  const { engine, snapshot, controller, retry, cancel } = useGameEngine({
+    definition: PERFECT_CIRCLE_DEFINITION,
+    controllerFactory,
+  });
+
+  const activeController =
+    (controller as PerfectCircleController | null) ?? controllerRef.current;
+
+  useEffect(() => {
+    if (!activeController) {
+      return;
+    }
+    return activeController.subscribeUI(() => {
+      setUiRevision((rev) => rev + 1);
+    });
+  }, [activeController]);
+
+  // Align initial READY input group on coarse-pointer mobile devices post-hydration.
+  useEffect(() => {
+    if (!engine || typeof window === 'undefined') {
+      return;
+    }
+    const isCoarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    const current = engine.getSnapshot();
+    if (
+      isCoarse &&
+      current.session.state === 'READY' &&
+      current.session.roundId <= 2 &&
+      current.session.inputType === 'mouse'
+    ) {
+      engine.setInputType('touch');
+    }
+  }, [engine]);
+
+  const { session, previousBest, lastSaveOutcome } = snapshot;
+  const state = session.state;
+
+  const uiState = activeController?.getUIState(snapshot) ?? {
+    isDrawing: false,
+    lastInvalidReason: null,
+    lastEvaluation: null,
+  };
+
+  const completedMeta = useMemo(() => {
+    if (state !== 'COMPLETED' || session.result === null) {
+      return null;
+    }
+    return extractPerfectCircleMetadata(session.result);
+  }, [state, session.result]);
+
+  const recordImprovementDetail = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      lastSaveOutcome?.decision.reason !== 'improved'
+    ) {
+      return null;
+    }
+    return computePerfectCircleRecordImprovement(session.result, previousBest);
+  }, [state, session.result, lastSaveOutcome, previousBest]);
+
+  const recentAttempts = useMemo(() => {
+    if (!engine) {
+      return [];
+    }
+    const history = engine.getHistory();
+    return extractValidRecentCircleAttempts(history);
+    // Re-evaluate whenever snapshot changes (completion, input switch, retry)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, snapshot]);
+
+  const shareTextBuilder = useCallback(
+    (result: NonNullable<typeof session.result>) => {
+      const origin =
+        typeof window !== 'undefined' ? window.location.origin : null;
+      const shareUrl = getShareablePerfectCircleUrl(origin);
+      return buildPerfectCircleShareText(result, shareUrl);
+    },
+    [],
+  );
+
+  const activeStatusLabel =
+    state === 'PLAYING' ? '•••' : state === 'READY' ? '1 nét' : undefined;
+
+  const evalData = uiState.lastEvaluation;
+
+  const activeFeedbackMessage =
+    state === 'READY' && uiState.lastInvalidReason !== null
+      ? getInvalidStrokeMessage(uiState.lastInvalidReason)
+      : session.feedbackMessage;
+
+  return (
+    <GameShell
+      definition={PERFECT_CIRCLE_DEFINITION}
+      engine={engine}
+      snapshot={snapshot}
+      controller={controller}
+      activeStatusLabel={activeStatusLabel}
+      activeFeedbackMessage={activeFeedbackMessage}
+      onRetry={() => {
+        void retry();
+      }}
+      onCancel={(reason) => {
+        cancel(reason);
+      }}
+      resultCopyTextBuilder={shareTextBuilder}
+      resultCopyButtonLabel="Thách bạn"
+      resultShortFeedback={
+        evalData?.feedbackText ?? session.result?.summaryText ?? null
+      }
+      showRawErrorDescription={false}
+      resultRecordDetail={recordImprovementDetail}
+      isPerfectCelebration={
+        state === 'COMPLETED' && session.result?.isPerfect === true
+      }
+      resultExtraContent={
+        completedMeta ? (
+          <>
+            <CircleResult
+              isPerfect={session.result?.isPerfect === true}
+              hasClosureGap={completedMeta.closureGap > 0}
+              adviceText={evalData?.adviceText ?? null}
+              worstDeviationText={evalData?.worstDeviationText ?? null}
+              closureGapText={evalData?.closureGapText ?? null}
+            />
+            <CircleDeviationDetail
+              meta={completedMeta}
+              scoreFormatted={evalData?.formattedScore ?? null}
+            />
+          </>
+        ) : null
+      }
+      stageSlot={
+        <div className={styles.boardStage}>
+          <CanvasSurface
+            engine={engine}
+            snapshot={snapshot}
+            definition={PERFECT_CIRCLE_DEFINITION}
+            surfaceBackground="#fffdf6"
+            useCoalescedEvents={true}
+            ariaLabel="Bảng vẽ vòng tròn. Nhấn giữ bằng chuột, cảm ứng hoặc bút rồi vẽ một vòng quanh chấm giữa."
+          />
+        </div>
+      }
+      extraPanelContent={
+        <>
+          {state === 'READY' || state === 'PLAYING' ? (
+            <>
+              <p className={styles.questionLead}>
+                Bạn có thể vẽ một vòng tròn hoàn hảo?
+              </p>
+              <p className={styles.pointerHint}>
+                Trò chơi này cần thao tác vẽ bằng chuột, cảm ứng hoặc bút; các
+                nút điều hướng và Chơi lại vẫn dùng được bằng bàn phím.
+              </p>
+            </>
+          ) : null}
+          {recentAttempts.length > 0 ? (
+            <RecentCircleAttempts attempts={recentAttempts} />
+          ) : null}
+        </>
+      }
+    />
+  );
+}

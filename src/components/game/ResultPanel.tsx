@@ -11,6 +11,9 @@ export interface ResultPanelProps {
   readonly best: GameResult | null;
   readonly decision: RecordDecision | null;
   readonly rawErrorDescription: string | null;
+  readonly showRawErrorDescription?: boolean;
+  readonly copyButtonLabel?: string;
+  readonly shortFeedback?: string | null;
   readonly onRetry: () => void;
   readonly onGoHome?: () => void;
   readonly copyTextBuilder?: (result: GameResult, formattedScore: string) => string;
@@ -35,6 +38,9 @@ export function ResultPanel({
   best,
   decision,
   rawErrorDescription,
+  showRawErrorDescription = true,
+  copyButtonLabel = 'Sao chép kết quả',
+  shortFeedback,
   onRetry,
   onGoHome,
   copyTextBuilder,
@@ -86,44 +92,55 @@ export function ResultPanel({
         {formattedScore}
       </div>
 
-      {isPerfectCelebration && result.isPerfect ? (
-        <div
-          className={`${styles.recordBadge} ${styles.recordBadgePerfect}`}
-          data-testid="perfect-celebration"
-        >
-          Hoàn hảo 100,00%!
-        </div>
-      ) : null}
+      <p className={styles.detail} aria-live="polite" data-testid="result-summary">
+        {shortFeedback ?? result.summaryText}
+      </p>
 
-      {isFirstRecord ? (
-        <div
-          className={styles.recordBadge}
-          data-testid="record-status"
-          data-record-reason="first-record"
-        >
-          Kỷ lục đầu tiên
-        </div>
-      ) : null}
+      <div className={styles.recordRow} data-testid="record-indication">
+        {isPerfectCelebration && result.isPerfect ? (
+          <div
+            className={`${styles.recordBadge} ${styles.recordBadgePerfect}`}
+            data-testid="perfect-celebration"
+          >
+            Hoàn hảo 100,00%!
+          </div>
+        ) : null}
 
-      {isImprovedRecord ? (
-        <div
-          className={`${styles.recordBadge} ${styles.recordBadgeNew}`}
-          data-testid="record-status"
-          data-record-reason="improved"
-        >
-          Kỷ lục mới!
-        </div>
-      ) : null}
+        {isFirstRecord ? (
+          <div
+            className={styles.recordBadge}
+            data-testid="record-status"
+            data-record-reason="first-record"
+          >
+            Kỷ lục đầu tiên
+          </div>
+        ) : null}
 
-      {isEqualRecord ? (
-        <div
-          className={`${styles.recordBadge} ${styles.recordBadgeEqual}`}
-          data-testid="record-status"
-          data-record-reason="equal"
-        >
-          Bằng kỷ lục cá nhân
+        {isImprovedRecord ? (
+          <div
+            className={`${styles.recordBadge} ${styles.recordBadgeNew}`}
+            data-testid="record-status"
+            data-record-reason="improved"
+          >
+            Kỷ lục mới!
+          </div>
+        ) : null}
+
+        {isEqualRecord ? (
+          <div
+            className={`${styles.recordBadge} ${styles.recordBadgeEqual}`}
+            data-testid="record-status"
+            data-record-reason="equal"
+          >
+            Bằng kỷ lục cá nhân
+          </div>
+        ) : null}
+
+        <div className={styles.bestCompact} data-testid="personal-best-row">
+          <span>Kỷ lục cá nhân</span>
+          <strong data-testid="personal-best-value">{displayedBest}</strong>
         </div>
-      ) : null}
+      </div>
 
       {recordDetail ? (
         <p className={styles.recordDetail} data-testid="record-improvement">
@@ -131,39 +148,32 @@ export function ResultPanel({
         </p>
       ) : null}
 
-      <p className={styles.detail} aria-live="polite" data-testid="result-summary">
-        {result.summaryText}
-      </p>
-
-      {rawErrorDescription ? (
-        <p className={styles.rawErrorText} data-testid="raw-error-description">
-          {rawErrorDescription}
-        </p>
-      ) : null}
-
-      {extraContent}
-
-      <div className={styles.best} data-testid="personal-best-row">
-        <span>Kỷ lục cá nhân</span>
-        <strong data-testid="personal-best-value">{displayedBest}</strong>
-      </div>
-
-      <div className={styles.actions}>
-        <button type="button" className={styles.primaryBtn} onClick={onRetry}>
+      <div className={styles.actions} data-testid="result-actions">
+        <button
+          type="button"
+          className={styles.primaryBtn}
+          data-testid="retry-btn"
+          onClick={onRetry}
+        >
           Chơi lại
         </button>
         <button
           type="button"
           className={styles.secondaryBtn}
+          data-testid="copy-result-btn"
           disabled={copyState === 'copying'}
           onClick={() => {
             void handleCopy();
           }}
         >
-          {copyState === 'copied' ? 'Đã sao chép' : 'Sao chép kết quả'}
+          {copyState === 'copied' ? 'Đã sao chép' : copyButtonLabel}
         </button>
         {onGoHome ? (
-          <button type="button" className={styles.secondaryBtn} onClick={onGoHome}>
+          <button
+            type="button"
+            className={styles.secondaryBtn}
+            onClick={onGoHome}
+          >
             Trang chủ
           </button>
         ) : (
@@ -193,6 +203,14 @@ export function ResultPanel({
           />
         </div>
       ) : null}
+
+      {showRawErrorDescription && rawErrorDescription ? (
+        <p className={styles.rawErrorText} data-testid="raw-error-description">
+          {rawErrorDescription}
+        </p>
+      ) : null}
+
+      {extraContent}
     </>
   );
 }

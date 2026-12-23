@@ -372,6 +372,8 @@ export function PerfectSecondGame() {
         cancel(reason);
       }}
       resultCopyTextBuilder={shareTextBuilder}
+      resultShortFeedback={completedTiming?.feedbackText ?? null}
+      showRawErrorDescription={false}
       resultRecordDetail={recordImprovementDetail}
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
@@ -382,7 +384,6 @@ export function PerfectSecondGame() {
             formattedElapsed={completedTiming.formattedElapsed}
             formattedDeviation={completedTiming.formattedDeviation}
             direction={completedTiming.direction}
-            feedbackText={completedTiming.feedbackText}
           />
         ) : null
       }

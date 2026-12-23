@@ -40,11 +40,15 @@ export interface GameShellProps {
   ) => void;
   readonly activeActionAriaLabel?: string;
   readonly activeStatusLabel?: string;
+  readonly activeFeedbackMessage?: string | null;
   readonly stageSlot?: ReactNode;
   readonly resultCopyTextBuilder?: (
     result: GameResult,
     formattedScore: string,
   ) => string;
+  readonly resultCopyButtonLabel?: string;
+  readonly resultShortFeedback?: string | null;
+  readonly showRawErrorDescription?: boolean;
   readonly resultRecordDetail?: string | null;
   readonly resultExtraContent?: ReactNode;
   readonly isPerfectCelebration?: boolean;
@@ -65,8 +69,12 @@ export function GameShell({
   onActiveActionClick,
   activeActionAriaLabel,
   activeStatusLabel,
+  activeFeedbackMessage,
   stageSlot,
   resultCopyTextBuilder,
+  resultCopyButtonLabel,
+  resultShortFeedback,
+  showRawErrorDescription,
   resultRecordDetail,
   resultExtraContent,
   isPerfectCelebration,
@@ -119,6 +127,9 @@ export function GameShell({
                 onRetry={onRetry}
                 onGoHome={onGoHome}
                 copyTextBuilder={resultCopyTextBuilder}
+                copyButtonLabel={resultCopyButtonLabel}
+                shortFeedback={resultShortFeedback}
+                showRawErrorDescription={showRawErrorDescription}
                 recordDetail={resultRecordDetail}
                 extraContent={resultExtraContent}
                 isPerfectCelebration={isPerfectCelebration}
@@ -135,13 +146,13 @@ export function GameShell({
                   {resolvedStatusLabel}
                 </div>
 
-                {session.feedbackMessage ? (
+                {(activeFeedbackMessage ?? session.feedbackMessage) ? (
                   <p
                     className={styles.feedbackText}
                     aria-live="polite"
                     data-testid="active-feedback"
                   >
-                    {session.feedbackMessage}
+                    {activeFeedbackMessage ?? session.feedbackMessage}
                   </p>
                 ) : null}
 

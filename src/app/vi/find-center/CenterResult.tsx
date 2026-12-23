@@ -8,17 +8,17 @@ import styles from './FindCenterGame.module.css';
 
 export interface CenterResultProps {
   readonly formattedError: string;
+  readonly radius: number;
   readonly axisLabels: AxisDeviationLabels;
   readonly direction: DeviationDirection;
-  readonly feedbackText: string;
   readonly isPerfect: boolean;
 }
 
 export function CenterResult({
   formattedError,
+  radius,
   axisLabels,
   direction,
-  feedbackText,
   isPerfect,
 }: CenterResultProps) {
   return (
@@ -66,11 +66,13 @@ export function CenterResult({
             {axisLabels.verticalText}
           </span>
         </div>
+        <div className={styles.deviationCell}>
+          <span className={styles.deviationLabel}>Bán kính</span>
+          <span className={styles.deviationValue} data-testid="center-radius-value">
+            {radius} đơn vị
+          </span>
+        </div>
       </div>
-
-      <p className={styles.dynamicFeedback} data-testid="dynamic-feedback">
-        {feedbackText}
-      </p>
     </div>
   );
 }

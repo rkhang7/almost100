@@ -153,6 +153,8 @@ export function FindCenterGame() {
     const feedbackText = getFindCenterFeedback(
       session.result.rawError,
       meta.radius,
+      meta.dx,
+      meta.dy,
     );
     const showZoom =
       session.result.rawError > 0 &&
@@ -221,6 +223,8 @@ export function FindCenterGame() {
         cancel(reason);
       }}
       resultCopyTextBuilder={shareTextBuilder}
+      resultShortFeedback={completedDetails?.feedbackText ?? null}
+      showRawErrorDescription={false}
       resultRecordDetail={recordImprovementDetail}
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
@@ -230,16 +234,15 @@ export function FindCenterGame() {
           <>
             <CenterResult
               formattedError={completedDetails.formattedError}
+              radius={completedDetails.meta.radius}
               axisLabels={completedDetails.axisLabels}
               direction={completedDetails.direction}
-              feedbackText={completedDetails.feedbackText}
               isPerfect={session.result?.isPerfect === true}
             />
             {completedDetails.showZoom ? (
               <CenterZoomDetail
                 meta={completedDetails.meta}
                 formattedError={completedDetails.formattedError}
-                axisLabels={completedDetails.axisLabels}
               />
             ) : null}
           </>
@@ -273,7 +276,7 @@ export function FindCenterGame() {
                 Bạn có thể tìm chính xác tâm hình tròn?
               </p>
               <p className={styles.keyboardHint}>
-                Có thể nhấn vào bảng chơi rồi dùng phím mũi tên để chỉnh 1 đơn vị
+                Dùng phím Tab để chọn bảng chơi, phím mũi tên để chỉnh 1 đơn vị
                 và Enter để xác nhận.
               </p>
             </>

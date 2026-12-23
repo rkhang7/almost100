@@ -92,6 +92,7 @@ export interface InputAdapterOptions {
   readonly ignoreRepeatKeys?: boolean;
   readonly repeatAllowedKeys?: readonly string[];
   readonly capturePointer?: boolean;
+  readonly useCoalescedEvents?: boolean;
   readonly keyboardTarget?: EventTarget | null;
   readonly preventDefaultKeys?: readonly string[];
   readonly shouldHandleKeyDown?: (event: KeyboardEvent) => boolean;

@@ -90,6 +90,7 @@ export function attachCanvasInputAdapter(
   const ignoreRepeatKeys = options.ignoreRepeatKeys !== false;
   const repeatAllowedKeys = new Set(options.repeatAllowedKeys ?? []);
   const capturePointer = options.capturePointer !== false;
+  const useCoalescedEvents = options.useCoalescedEvents === true;
   const keyboardTarget =
     options.keyboardTarget !== undefined
       ? options.keyboardTarget
@@ -190,6 +191,39 @@ export function attachCanvasInputAdapter(
     const pointerEvent = event as PointerEvent;
     if (pointerEvent.pointerId !== activePointerId) {
       return;
+    }
+    if (
+      useCoalescedEvents &&
+      typeof pointerEvent.getCoalescedEvents === 'function'
+    ) {
+      let coalesced: readonly PointerEvent[] = [];
+      try {
+        coalesced = pointerEvent.getCoalescedEvents();
+      } catch {
+        coalesced = [];
+      }
+      if (Array.isArray(coalesced) && coalesced.length > 0) {
+        let emitted = false;
+        for (const subEvent of coalesced) {
+          if (detached || activePointerId === null) {
+            return;
+          }
+          if (
+            subEvent.pointerId !== undefined &&
+            subEvent.pointerId !== activePointerId
+          ) {
+            continue;
+          }
+          const mappedSub = mapPointerEvent(subEvent);
+          if (mappedSub !== null) {
+            emitted = true;
+            handlers.onPointerMove?.(mappedSub);
+          }
+        }
+        if (emitted) {
+          return;
+        }
+      }
     }
     const mapped = mapPointerEvent(pointerEvent);
     if (mapped === null) {

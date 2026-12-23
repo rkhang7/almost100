@@ -21,6 +21,7 @@ export interface CanvasSurfaceProps {
   readonly ariaLabel?: string;
   readonly surfaceBackground?: string;
   readonly tabIndex?: number;
+  readonly useCoalescedEvents?: boolean;
   readonly onCanvasFocus?: () => void;
   readonly shouldHandleKeyDown?: (event: KeyboardEvent) => boolean;
   readonly repeatAllowedKeys?: readonly string[];
@@ -34,6 +35,7 @@ export function CanvasSurface({
   ariaLabel,
   surfaceBackground,
   tabIndex,
+  useCoalescedEvents,
   onCanvasFocus,
   shouldHandleKeyDown,
   repeatAllowedKeys,
@@ -159,6 +161,7 @@ export function CanvasSurface({
       {
         logicalSize: definition.logicalSize,
         aspectMode: definition.aspectMode ?? 'contain',
+        useCoalescedEvents,
         ignoreRepeatKeys: true,
         repeatAllowedKeys,
         preventDefaultKeys: preventDefaultKeys ?? [
@@ -207,7 +210,7 @@ export function CanvasSurface({
         window.removeEventListener('resize', syncMetrics);
       }
     };
-  }, [engine, definition]);
+  }, [engine, definition, useCoalescedEvents]);
 
   useEffect(() => {
     const state = snapshot.session.state;

@@ -1,0 +1,82 @@
+export { PERFECT_CIRCLE_DEFINITION } from './definition.ts';
+export {
+  ANGULAR_BOUNDARY_EPSILON_DEG,
+  PERFECT_CIRCLE_CENTER,
+  PERFECT_CIRCLE_CENTER_X,
+  PERFECT_CIRCLE_CENTER_Y,
+  PERFECT_CIRCLE_LOGICAL_SIZE,
+  PERFECT_CIRCLE_MAX_NET_ANGLE_DEG,
+  PERFECT_CIRCLE_MAX_RADIUS,
+  PERFECT_CIRCLE_MAX_SAMPLES,
+  PERFECT_CIRCLE_MAX_STEP_ANGLE_DEG,
+  PERFECT_CIRCLE_MAX_TOTAL_MOVEMENT_DEG,
+  PERFECT_CIRCLE_MIN_DISTINCT_POINTS,
+  PERFECT_CIRCLE_MIN_NET_ANGLE_DEG,
+  PERFECT_CIRCLE_MIN_RADIUS,
+  computeDistance,
+  computeSquaredDistance,
+  computeSquaredRadius,
+  computeStableSignedRadialDeviation,
+  getCircleSector,
+  isFinitePoint,
+  isInsideBoard,
+  normalizeAngleDeg,
+  normalizeZero,
+  segmentCrossesCenter,
+  signedAngularDifferenceDeg,
+  type CircleSector,
+  type StrokePoint,
+} from './geometry.ts';
+export {
+  computeAngularBinsAndRms,
+  countGloballyDistinctPoints,
+  deduplicateConsecutivePoints,
+  getAngularBinIndex,
+  type AngularBinResult,
+  type AngularBinSample,
+} from './sampling.ts';
+export {
+  validatePerfectCircleStroke,
+  type InvalidStrokeReason,
+  type InvalidStrokeValidation,
+  type StrokeValidationResult,
+  type ValidStrokeValidation,
+} from './validation.ts';
+export {
+  formatCircleUnits,
+  formatClosureGapMessage,
+  formatWorstDeviationMessage,
+  getInvalidStrokeMessage,
+  getPerfectCircleAdvice,
+  getPerfectCircleFeedback,
+} from './feedback.ts';
+export {
+  CLOSURE_WEIGHT,
+  PERFECT_CIRCLE_GAME_ID,
+  PERFECT_CIRCLE_MAX_RECENT_ATTEMPTS,
+  PERFECT_CIRCLE_UNIT,
+  RMS_WEIGHT,
+  buildPerfectCircleShareText,
+  computePerfectCircleRecordImprovement,
+  computePerfectCircleScore,
+  evaluatePerfectCircleStroke,
+  extractPerfectCircleMetadata,
+  extractValidRecentCircleAttempts,
+  getShareablePerfectCircleUrl,
+  type PerfectCircleAttemptRecord,
+  type PerfectCircleEvaluation,
+  type PerfectCircleMetadata,
+  type PerfectCircleScoreBreakdown,
+  type PerfectCircleStrokeOutcome,
+} from './rules.ts';
+export {
+  renderPerfectCircleBoard,
+  type Canvas2DLike,
+  type PerfectCircleRenderParams,
+} from './renderer.ts';
+export {
+  PerfectCircleController,
+  createPerfectCircleController,
+  type PerfectCircleControllerOptions,
+  type PerfectCircleUIState,
+} from './PerfectCircleController.ts';

@@ -3,7 +3,12 @@
  * using raw grid-unit error for tight accuracy and normalized error (rawError / radius)
  * for larger deviations across varying circle radii.
  */
-export function getFindCenterFeedback(rawError: number, radius: number): string {
+export function getFindCenterFeedback(
+  rawError: number,
+  radius: number,
+  dx?: number,
+  dy?: number,
+): string {
   if (
     typeof rawError !== 'number' ||
     !Number.isFinite(rawError) ||
@@ -19,6 +24,12 @@ export function getFindCenterFeedback(rawError: number, radius: number): string 
     return 'Bạn đã tìm đúng tâm tuyệt đối!';
   }
   if (rawError === 1) {
+    if (typeof dx === 'number' && typeof dy === 'number') {
+      if (dx === 1 && dy === 0) return 'Chỉ lệch 1 đơn vị sang phải!';
+      if (dx === -1 && dy === 0) return 'Chỉ lệch 1 đơn vị sang trái!';
+      if (dx === 0 && dy === -1) return 'Chỉ lệch 1 đơn vị lên trên!';
+      if (dx === 0 && dy === 1) return 'Chỉ lệch 1 đơn vị xuống dưới!';
+    }
     return 'Chỉ lệch đúng 1 đơn vị!';
   }
   if (rawError <= 3) {

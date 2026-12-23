@@ -223,12 +223,9 @@ export function evaluateFindCenterSelection(
   const formattedError = `${formatGridDistance(rawError)} đơn vị`;
   const direction = getDeviationDirection(dx, dy);
   const axisLabels = formatAxisDeviation(dx, dy);
-  const feedbackText = getFindCenterFeedback(rawError, challenge.radius);
+  const feedbackText = getFindCenterFeedback(rawError, challenge.radius, dx, dy);
 
-  const summaryText =
-    rawError === 0
-      ? 'Độ lệch 0 đơn vị · Đúng tâm tuyệt đối trên lưới 1.000 × 1.000.'
-      : `Độ lệch ${formattedError} (${axisLabels.horizontalText}, ${axisLabels.verticalText}).`;
+  const summaryText = feedbackText;
 
   const rawErrorDescription = `Sai số thô: ${formattedError} / bán kính ${integerFmt.format(challenge.radius)} đơn vị`;
 

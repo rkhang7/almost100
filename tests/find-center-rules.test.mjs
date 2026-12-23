@@ -291,6 +291,10 @@ test('FC-RULES-12: supports all 8 directional combinations and exact non-contrad
 test('FC-RULES-13: feedback thresholds cover exact, 1-unit, <=3, <=10, and normalized radii bands', () => {
   assert.equal(getFindCenterFeedback(0, 250), 'Bạn đã tìm đúng tâm tuyệt đối!');
   assert.equal(getFindCenterFeedback(1, 250), 'Chỉ lệch đúng 1 đơn vị!');
+  assert.equal(getFindCenterFeedback(1, 250, 1, 0), 'Chỉ lệch 1 đơn vị sang phải!');
+  assert.equal(getFindCenterFeedback(1, 250, -1, 0), 'Chỉ lệch 1 đơn vị sang trái!');
+  assert.equal(getFindCenterFeedback(1, 250, 0, -1), 'Chỉ lệch 1 đơn vị lên trên!');
+  assert.equal(getFindCenterFeedback(1, 250, 0, 1), 'Chỉ lệch 1 đơn vị xuống dưới!');
   assert.equal(getFindCenterFeedback(3, 250), 'Suýt nữa thì hoàn hảo!');
   assert.equal(getFindCenterFeedback(10, 250), 'Mắt bạn khá chuẩn đấy!');
 

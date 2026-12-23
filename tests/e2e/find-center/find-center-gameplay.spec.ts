@@ -170,7 +170,7 @@ test.describe('Find the Center Gameplay E2E', () => {
     await expect(page.getByTestId('center-error-distance')).toHaveText('0 đơn vị');
     await expect(page.getByTestId('center-dx-label')).toHaveText('0 đơn vị');
     await expect(page.getByTestId('center-dy-label')).toHaveText('0 đơn vị');
-    await expect(page.getByTestId('dynamic-feedback')).toHaveText(
+    await expect(page.getByTestId('result-summary')).toHaveText(
       'Bạn đã tìm đúng tâm tuyệt đối!',
     );
     await expect(page.getByTestId('center-zoom-detail')).toHaveCount(0);
@@ -189,7 +189,7 @@ test.describe('Find the Center Gameplay E2E', () => {
     await expect(page.getByTestId('center-error-distance')).toHaveText('1 đơn vị');
     await expect(page.getByTestId('center-dx-label')).toHaveText('1 đơn vị Sang phải');
     await expect(page.getByTestId('center-dy-label')).toHaveText('0 đơn vị (đúng trục dọc)');
-    await expect(page.getByTestId('dynamic-feedback')).toHaveText('Chỉ lệch đúng 1 đơn vị!');
+    await expect(page.getByTestId('result-summary')).toHaveText('Chỉ lệch 1 đơn vị sang phải!');
     await expect(page.getByTestId('center-zoom-detail')).toBeVisible();
 
     await saveP304Screenshot(page, testInfo, 'center-one-unit');
@@ -210,7 +210,7 @@ test.describe('Find the Center Gameplay E2E', () => {
     await expect(page.getByTestId('center-error-distance')).toHaveText('5 đơn vị');
     await expect(page.getByTestId('center-dx-label')).toHaveText('3 đơn vị Sang phải');
     await expect(page.getByTestId('center-dy-label')).toHaveText('4 đơn vị Xuống dưới');
-    await expect(page.getByTestId('dynamic-feedback')).toHaveText('Mắt bạn khá chuẩn đấy!');
+    await expect(page.getByTestId('result-summary')).toHaveText('Mắt bạn khá chuẩn đấy!');
     await expect(page.getByTestId('center-zoom-detail')).toBeVisible();
 
     await saveP304Screenshot(page, testInfo, 'center-near-perfect');
@@ -246,7 +246,7 @@ test.describe('Find the Center Gameplay E2E', () => {
 
     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'COMPLETED');
     await expect(page.getByTestId('result-score')).toHaveText('0,00%');
-    await expect(page.getByTestId('dynamic-feedback')).toHaveText('Lần này hơi xa tâm rồi!');
+    await expect(page.getByTestId('result-summary')).toHaveText('Lần này hơi xa tâm rồi!');
     await expect(page.getByTestId('center-zoom-detail')).toHaveCount(0);
 
     await saveP304Screenshot(page, testInfo, 'center-outside-circle');
@@ -276,6 +276,18 @@ test.describe('Find the Center Gameplay E2E', () => {
 
     // Confirm circle geometry updated cleanly to c2 when c1 != c2
     if (c1.centerX !== c2.centerX || c1.centerY !== c2.centerY || c1.radius !== c2.radius) {
+      await page.waitForFunction(() => {
+        const cv = document.querySelector('[data-testid="game-canvas"]') as HTMLCanvasElement | null;
+        if (!cv || cv.width === 0 || cv.height === 0) return false;
+        const ctx = cv.getContext('2d');
+        if (!ctx) return false;
+        const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
+        for (let i = 3; i < data.length; i += 400) {
+          if (data[i] > 20) return true;
+        }
+        return false;
+      });
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const detected2 = await detectCircleCenterFromCanvas(page.getByTestId('game-canvas'));
       const box = await page.getByTestId('game-canvas').boundingBox();
       const detectedLogicalX = Math.round(((detected2.centerCss.x - box!.x) / box!.width) * 1000);

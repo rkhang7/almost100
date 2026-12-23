@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import {
   renderFindCenterZoomDetail,
-  type AxisDeviationLabels,
   type FindCenterMetadata,
 } from '../../../games/find-center/index.ts';
 import styles from './FindCenterGame.module.css';
@@ -11,7 +10,6 @@ import styles from './FindCenterGame.module.css';
 export interface CenterZoomDetailProps {
   readonly meta: FindCenterMetadata;
   readonly formattedError: string;
-  readonly axisLabels: AxisDeviationLabels;
 }
 
 const ZOOM_CANVAS_CSS_SIZE = 128;
@@ -19,7 +17,6 @@ const ZOOM_CANVAS_CSS_SIZE = 128;
 export function CenterZoomDetail({
   meta,
   formattedError,
-  axisLabels,
 }: CenterZoomDetailProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -79,13 +76,13 @@ export function CenterZoomDetail({
         </div>
         <div className={styles.zoomDetails}>
           <p>
-            <strong>Độ lệch:</strong> {formattedError}
+            <strong>Tâm thật:</strong> ({meta.centerX}, {meta.centerY})
           </p>
           <p>
-            <strong>Ngang:</strong> {axisLabels.horizontalText}
+            <strong>Bạn chọn:</strong> ({meta.selectedX}, {meta.selectedY})
           </p>
           <p>
-            <strong>Dọc:</strong> {axisLabels.verticalText}
+            <strong>Lưới:</strong> 1.000 × 1.000
           </p>
         </div>
       </div>

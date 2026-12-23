@@ -84,7 +84,7 @@ test.describe('Perfect Second Gameplay E2E', () => {
     await expect(page.getByTestId('measured-elapsed')).toHaveText('9,963 s');
     await expect(page.getByTestId('deviation-badge')).toContainText('Sớm 37 ms');
     await expect(page.getByTestId('deviation-badge')).toHaveAttribute('data-direction', 'early');
-    await expect(page.getByTestId('dynamic-feedback')).toHaveText('Suýt nữa thì hoàn hảo!');
+    await expect(page.getByTestId('result-summary')).toHaveText('Suýt nữa thì hoàn hảo!');
 
     await saveP303Screenshot(page, testInfo, 'timer-early');
   });
@@ -99,7 +99,7 @@ test.describe('Perfect Second Gameplay E2E', () => {
     await expect(page.getByTestId('measured-elapsed')).toHaveText('10,037 s');
     await expect(page.getByTestId('deviation-badge')).toContainText('Muộn 37 ms');
     await expect(page.getByTestId('deviation-badge')).toHaveAttribute('data-direction', 'late');
-    await expect(page.getByTestId('dynamic-feedback')).toHaveText('Suýt nữa thì hoàn hảo!');
+    await expect(page.getByTestId('result-summary')).toHaveText('Suýt nữa thì hoàn hảo!');
 
     await saveP303Screenshot(page, testInfo, 'timer-late');
   });
@@ -113,7 +113,7 @@ test.describe('Perfect Second Gameplay E2E', () => {
     await expect(page.getByTestId('result-score')).toHaveText('99,99%');
     await expect(page.getByTestId('measured-elapsed')).toHaveText('≈ 10,000 s');
     await expect(page.getByTestId('deviation-badge')).toContainText('Sớm 0,1 ms');
-    await expect(page.getByTestId('dynamic-feedback')).toHaveText(
+    await expect(page.getByTestId('result-summary')).toHaveText(
       'Chỉ thiếu chưa đầy 1 mili giây!',
     );
 
@@ -130,7 +130,7 @@ test.describe('Perfect Second Gameplay E2E', () => {
     await expect(page.getByTestId('result-score')).toHaveText('100,00%');
     await expect(page.getByTestId('measured-elapsed')).toHaveText('10,000 s');
     await expect(page.getByTestId('deviation-badge')).toContainText('Chính xác 10 giây.');
-    await expect(page.getByTestId('dynamic-feedback')).toHaveText('Hoàn hảo tuyệt đối!');
+    await expect(page.getByTestId('result-summary')).toHaveText('Hoàn hảo tuyệt đối!');
     await expect(page.getByTestId('perfect-celebration')).toBeVisible();
 
     await saveP303Screenshot(page, testInfo, 'timer-perfect');
