@@ -1,0 +1,39 @@
+/**
+ * Computes a truthful, encouraging Vietnamese feedback message for Find the Center
+ * using raw grid-unit error for tight accuracy and normalized error (rawError / radius)
+ * for larger deviations across varying circle radii.
+ */
+export function getFindCenterFeedback(rawError: number, radius: number): string {
+  if (
+    typeof rawError !== 'number' ||
+    !Number.isFinite(rawError) ||
+    rawError < 0
+  ) {
+    throw new RangeError('rawError must be a finite number >= 0');
+  }
+  if (typeof radius !== 'number' || !Number.isFinite(radius) || radius <= 0) {
+    throw new RangeError('radius must be a finite number > 0');
+  }
+
+  if (rawError === 0) {
+    return 'Bạn đã tìm đúng tâm tuyệt đối!';
+  }
+  if (rawError === 1) {
+    return 'Chỉ lệch đúng 1 đơn vị!';
+  }
+  if (rawError <= 3) {
+    return 'Suýt nữa thì hoàn hảo!';
+  }
+  if (rawError <= 10) {
+    return 'Mắt bạn khá chuẩn đấy!';
+  }
+
+  const normalizedError = rawError / radius;
+  if (normalizedError <= 0.1) {
+    return 'Gần trúng tâm rồi!';
+  }
+  if (normalizedError <= 0.25) {
+    return 'Thử căn lại một chút nhé!';
+  }
+  return 'Lần này hơi xa tâm rồi!';
+}

@@ -1,0 +1,48 @@
+'use client';
+
+import type { FindCenterAttemptRecord } from '../../../games/find-center/index.ts';
+import styles from './FindCenterGame.module.css';
+
+export interface RecentCenterAttemptsProps {
+  readonly attempts: readonly FindCenterAttemptRecord[];
+}
+
+export function RecentCenterAttempts({ attempts }: RecentCenterAttemptsProps) {
+  if (attempts.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      className={styles.recentSection}
+      aria-labelledby="recent-center-attempts-heading"
+      data-testid="recent-attempts"
+    >
+      <h2 id="recent-center-attempts-heading" className={styles.recentHeading}>
+        3 lượt gần nhất
+      </h2>
+      <ol className={styles.recentList}>
+        {attempts.map((attempt, index) => (
+          <li
+            key={`${attempt.result.playedAt}-${index}`}
+            className={styles.recentItem}
+            data-testid="recent-attempt-item"
+            data-direction={attempt.direction}
+          >
+            <div className={styles.recentPrimary}>
+              <span className={styles.recentError}>
+                Độ lệch {attempt.formattedError} · R {attempt.meta.radius}
+              </span>
+              <span className={styles.recentDirection}>
+                {attempt.axisLabels.summaryDirection}
+              </span>
+            </div>
+            <span className={styles.recentScore}>
+              {attempt.formattedScore}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

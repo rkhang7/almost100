@@ -19,6 +19,12 @@ export interface CanvasSurfaceProps {
   readonly snapshot: GameEngineSnapshot;
   readonly definition: GameDefinition;
   readonly ariaLabel?: string;
+  readonly surfaceBackground?: string;
+  readonly tabIndex?: number;
+  readonly onCanvasFocus?: () => void;
+  readonly shouldHandleKeyDown?: (event: KeyboardEvent) => boolean;
+  readonly repeatAllowedKeys?: readonly string[];
+  readonly preventDefaultKeys?: readonly string[];
 }
 
 export function CanvasSurface({
@@ -26,6 +32,12 @@ export function CanvasSurface({
   snapshot,
   definition,
   ariaLabel,
+  surfaceBackground,
+  tabIndex,
+  onCanvasFocus,
+  shouldHandleKeyDown,
+  repeatAllowedKeys,
+  preventDefaultKeys,
 }: CanvasSurfaceProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const metricsRef = useRef<CanvasBackingMetrics | null>(null);
@@ -34,6 +46,8 @@ export function CanvasSurface({
   );
   const snapshotRef = useRef(snapshot);
   snapshotRef.current = snapshot;
+  const shouldHandleKeyDownRef = useRef(shouldHandleKeyDown);
+  shouldHandleKeyDownRef.current = shouldHandleKeyDown;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -146,7 +160,18 @@ export function CanvasSurface({
         logicalSize: definition.logicalSize,
         aspectMode: definition.aspectMode ?? 'contain',
         ignoreRepeatKeys: true,
-        preventDefaultKeys: [' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'],
+        repeatAllowedKeys,
+        preventDefaultKeys: preventDefaultKeys ?? [
+          ' ',
+          'ArrowUp',
+          'ArrowDown',
+          'ArrowLeft',
+          'ArrowRight',
+        ],
+        shouldHandleKeyDown: (event) =>
+          shouldHandleKeyDownRef.current
+            ? shouldHandleKeyDownRef.current(event)
+            : true,
       },
     );
     inputSessionRef.current = inputSession;
@@ -195,15 +220,17 @@ export function CanvasSurface({
   return (
     <div
       className={styles.art}
-      style={{ background: definition.accentColor }}
+      style={{ background: surfaceBackground ?? definition.accentColor }}
       data-testid="game-stage-surface"
     >
       <canvas
         ref={canvasRef}
         className={styles.canvas}
         role="img"
+        tabIndex={tabIndex}
         aria-label={ariaLabel ?? `Vùng chơi ${definition.title}`}
         data-testid="game-canvas"
+        onFocus={onCanvasFocus}
       />
     </div>
   );

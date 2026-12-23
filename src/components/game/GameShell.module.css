@@ -126,6 +126,11 @@
   cursor: crosshair;
 }
 
+.canvas:focus-visible {
+  outline: 4px solid #2970ef;
+  outline-offset: -4px;
+}
+
 .panel {
   display: flex;
   flex-direction: column;

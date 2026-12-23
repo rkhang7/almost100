@@ -90,7 +90,9 @@ export interface InputAdapterOptions {
   readonly logicalSize: LogicalDimensions;
   readonly aspectMode?: CoordinateAspectMode;
   readonly ignoreRepeatKeys?: boolean;
+  readonly repeatAllowedKeys?: readonly string[];
   readonly capturePointer?: boolean;
   readonly keyboardTarget?: EventTarget | null;
   readonly preventDefaultKeys?: readonly string[];
+  readonly shouldHandleKeyDown?: (event: KeyboardEvent) => boolean;
 }

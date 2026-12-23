@@ -1,4 +1,5 @@
 import { deepFreeze, type GameDefinition, type GameImplementationStatus } from '../core/engine/index.ts';
+import { FIND_CENTER_DEFINITION } from './find-center/definition.ts';
 import type { GameLookupResult, GameRegistry } from './game.types.ts';
 import { PERFECT_SECOND_DEFINITION } from './perfect-second/definition.ts';
 
@@ -171,8 +172,8 @@ export function createGameRegistry(
 
 /**
  * Authoritative metadata definitions for the initial 3 Almost100 games.
- * `perfect-second` is migrated; `perfect-circle` and `find-center` remain via
- * `public/prototype.html` until P3-04..P3-06.
+ * `find-center` and `perfect-second` are migrated; `perfect-circle` remains via
+ * `public/prototype.html` until P3-05..P3-06.
  */
 export const CORE_GAME_DEFINITIONS: readonly GameDefinition[] = Object.freeze([
   {
@@ -194,25 +195,7 @@ export const CORE_GAME_DEFINITIONS: readonly GameDefinition[] = Object.freeze([
     implementationStatus: 'prototype',
     prototypeUrl: 'prototype.html?view=0',
   },
-  {
-    id: 'find-center',
-    slug: 'find-center',
-    title: 'Tìm tâm',
-    description: 'Dùng mắt ước lượng và chạm đúng tâm của hình tròn.',
-    rulesVersion: 1,
-    scoringVersion: 1,
-    difficulty: 'standard',
-    unit: 'grid-unit',
-    initialState: 'PLAYING',
-    accentColor: '#b2f5c8',
-    supportedInputTypes: ['mouse', 'touch', 'pen', 'keyboard'],
-    defaultInputType: 'mouse',
-    logicalSize: { width: 900, height: 900 },
-    aspectMode: 'contain',
-    legacyIndex: 1,
-    implementationStatus: 'prototype',
-    prototypeUrl: 'prototype.html?view=1',
-  },
+  FIND_CENTER_DEFINITION,
   PERFECT_SECOND_DEFINITION,
 ]);
 

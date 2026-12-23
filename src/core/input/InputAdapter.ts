@@ -88,6 +88,7 @@ export function attachCanvasInputAdapter(
   let logicalSize: LogicalDimensions = options.logicalSize;
   let aspectMode: CoordinateAspectMode = options.aspectMode ?? 'contain';
   const ignoreRepeatKeys = options.ignoreRepeatKeys !== false;
+  const repeatAllowedKeys = new Set(options.repeatAllowedKeys ?? []);
   const capturePointer = options.capturePointer !== false;
   const keyboardTarget =
     options.keyboardTarget !== undefined
@@ -96,6 +97,7 @@ export function attachCanvasInputAdapter(
         ? window
         : null;
   const preventDefaultKeys = new Set(options.preventDefaultKeys ?? []);
+  const shouldHandleKeyDown = options.shouldHandleKeyDown;
 
   let activePointerId: number | null = null;
   let activeInputType: InputType = 'unknown';
@@ -256,7 +258,14 @@ export function attachCanvasInputAdapter(
     if (isEditableEventTarget(keyEvent.target)) {
       return;
     }
-    if (ignoreRepeatKeys && keyEvent.repeat) {
+    if (shouldHandleKeyDown && !shouldHandleKeyDown(keyEvent)) {
+      return;
+    }
+    if (
+      ignoreRepeatKeys &&
+      keyEvent.repeat &&
+      !repeatAllowedKeys.has(keyEvent.key)
+    ) {
       return;
     }
     if (

@@ -177,15 +177,35 @@ export function extractPerfectSecondMetadata(
     return null;
   }
 
-  const expectedDelta = elapsedMs - targetMs;
-  if (Math.abs(expectedDelta - deltaMs) > 1e-6) {
+  const expectedDelta = normalizeZero(elapsedMs - targetMs);
+  const isZeroExpected = expectedDelta === 0;
+  const isZeroDelta = deltaMs === 0;
+  const isZeroRawError = result.rawError === 0;
+
+  // Reject any contradictory zero / perfect-score claims without epsilon tolerance.
+  if (
+    isZeroExpected !== isZeroDelta ||
+    isZeroExpected !== isZeroRawError ||
+    result.isPerfect !== isZeroExpected
+  ) {
     return null;
   }
-  if (Math.abs(Math.abs(deltaMs) - result.rawError) > 1e-6) {
-    return null;
-  }
-  if ((deltaMs === 0) !== (result.rawError === 0)) {
-    return null;
+
+  if (!isZeroExpected) {
+    if (Math.sign(expectedDelta) !== Math.sign(deltaMs)) {
+      return null;
+    }
+
+    // Allow only tiny IEEE-754 cancellation noise (~few ULPs around 10,000 ms)
+    // for legitimate fractional inputs while rejecting contradictory deltas.
+    const ulpTolerance =
+      Number.EPSILON * Math.max(1, elapsedMs, targetMs) * 8;
+    if (Math.abs(expectedDelta - deltaMs) > ulpTolerance) {
+      return null;
+    }
+    if (Math.abs(deltaMs) !== result.rawError) {
+      return null;
+    }
   }
 
   return Object.freeze({
@@ -343,15 +363,24 @@ export function buildPerfectSecondShareText(
 ): string {
   const formattedScore = formatScoreResult(result);
   const meta = extractPerfectSecondMetadata(result);
-  const deltaMs = meta?.deltaMs ?? result.rawError;
 
   let deviationLine: string;
-  if (deltaMs === 0) {
-    deviationLine = 'Tôi đã dừng chính xác 10 giây!';
-  } else if (deltaMs < 0) {
-    deviationLine = `Tôi chỉ sớm ${formatMilliseconds(Math.abs(deltaMs))}.`;
+  if (meta !== null) {
+    if (meta.deltaMs === 0) {
+      deviationLine = 'Tôi đã dừng chính xác 10 giây!';
+    } else if (meta.deltaMs < 0) {
+      deviationLine = `Tôi chỉ sớm ${formatMilliseconds(Math.abs(meta.deltaMs))}.`;
+    } else {
+      deviationLine = `Tôi chỉ muộn ${formatMilliseconds(Math.abs(meta.deltaMs))}.`;
+    }
+  } else if (
+    typeof result.rawError === 'number' &&
+    Number.isFinite(result.rawError) &&
+    result.rawError > 0
+  ) {
+    deviationLine = `Tôi lệch ${formatMilliseconds(result.rawError)}.`;
   } else {
-    deviationLine = `Tôi chỉ muộn ${formatMilliseconds(Math.abs(deltaMs))}.`;
+    deviationLine = 'Chưa xác minh được độ lệch thời gian.';
   }
 
   const lines = [

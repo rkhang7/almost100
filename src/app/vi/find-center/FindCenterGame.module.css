@@ -1,0 +1,320 @@
+.boardStage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.magnifier {
+  position: absolute;
+  pointer-events: none;
+  z-index: 25;
+  border: var(--edge);
+  border-radius: 50%;
+  box-shadow: 4px 5px var(--ink);
+  overflow: hidden;
+  background: #fffdf6;
+}
+
+.magnifierCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.questionLead {
+  margin: 0;
+  font-size: clamp(16px, 1.55vw, 19px);
+  font-weight: bold;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.keyboardHint {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.resultCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: #fffdf6;
+  text-align: left;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendMarkerTrue,
+.legendMarkerSelected,
+.legendMarkerPerfect {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.legendMarkerTrue {
+  width: 14px;
+  height: 14px;
+  background: #15803d;
+  border: 2px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.legendMarkerSelected {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 3.5px solid var(--purple);
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--purple);
+}
+
+.legendMarkerPerfect {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff4af;
+  border: 3px solid #15803d;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.deviationGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.deviationCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1.5px solid #d5cce2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.deviationLabel {
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  opacity: 0.78;
+}
+
+.deviationValue {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.dynamicFeedback {
+  margin: 0;
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--purple);
+  overflow-wrap: anywhere;
+}
+
+.zoomCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: #fffdf6;
+  text-align: left;
+}
+
+.zoomHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.zoomTitle {
+  margin: 0;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.zoomBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--mint);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.zoomBody {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.zoomCanvasWrap {
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fffdf6;
+}
+
+.zoomCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.zoomDetails {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.zoomDetails p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.recentSection {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: #fffdf6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.recentHeading {
+  margin: 0;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.recentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recentItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border: 1.5px solid #d5cce2;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13.5px;
+}
+
+.recentPrimary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recentError {
+  font-weight: bold;
+  color: var(--ink);
+}
+
+.recentDirection {
+  font-size: 12.5px;
+  opacity: 0.84;
+}
+
+.recentScore {
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 14px;
+  color: var(--purple);
+}
+
+@media (max-width: 768px) {
+  .boardStage {
+    justify-content: center;
+  }
+
+  .questionLead,
+  .keyboardHint {
+    text-align: center;
+  }
+
+  .deviationGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .resultCard,
+  .zoomCard,
+  .recentSection {
+    padding: 10px;
+  }
+
+  .zoomCanvasWrap {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boardStage *,
+  .resultCard *,
+  .zoomCard * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
