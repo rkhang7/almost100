@@ -385,6 +385,7 @@ test('VIS-UNIT-20: overlay reset state restores default clean inspection state',
   const reset = computeOverlayResetState();
   assert.equal(reset.showOverlays, true);
   assert.equal(reset.magnifierOpen, false);
+  assert.equal(reset.zoomMode, 'auto');
   assert.equal(reset.zoomLevel, CIRCLE_MAGNIFIER_DEFAULT_ZOOM);
   assert.equal(reset.expandedOpen, false);
 

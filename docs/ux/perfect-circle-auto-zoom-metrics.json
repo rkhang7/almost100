@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-12-24T13:16:33.066Z",
+  "summary": {
+    "totalRows": 7,
+    "retryFullyVisibleDefaultCount": 7,
+    "bothPointsVisibleInAutoCount": 7,
+    "backingMatchesDprCount": 7,
+    "autoBtnMeets44pxCount": 7,
+    "horizontalOverflowCount": 0
+  },
+  "zoomStress": {
+    "switches": 50,
+    "totalElapsedMs": 1651,
+    "avgMsPerSwitch": 33.02,
+    "canvasCountBefore": 2,
+    "canvasCountAfter": 2,
+    "noDomAccumulation": true
+  },
+  "rows": [
+    {
+      "viewport": "320x568",
+      "dpr": 2,
+      "retryFullyVisibleDefault": true,
+      "horizontalOverflowDefault": false,
+      "horizontalOverflowMagnifierOpen": false,
+      "magCssW": 144,
+      "magBackingW": 288,
+      "backingMatchesDpr": true,
+      "autoBtnMeets44px": true,
+      "autoLabel": "Tự động · 1,2×",
+      "bothPointsVisibleInAuto": true
+    },
+    {
+      "viewport": "360x800",
+      "dpr": 3,
+      "retryFullyVisibleDefault": true,
+      "horizontalOverflowDefault": false,
+      "horizontalOverflowMagnifierOpen": false,
+      "magCssW": 144,
+      "magBackingW": 432,
+      "backingMatchesDpr": true,
+      "autoBtnMeets44px": true,
+      "autoLabel": "Tự động · 1,2×",
+      "bothPointsVisibleInAuto": true
+    },
+    {
+      "viewport": "390x844",
+      "dpr": 3,
+      "retryFullyVisibleDefault": true,
+      "horizontalOverflowDefault": false,
+      "horizontalOverflowMagnifierOpen": false,
+      "magCssW": 156,
+      "magBackingW": 468,
+      "backingMatchesDpr": true,
+      "autoBtnMeets44px": true,
+      "autoLabel": "Tự động · 1,2×",
+      "bothPointsVisibleInAuto": true
+    },
+    {
+      "viewport": "412x915",
+      "dpr": 2,
+      "retryFullyVisibleDefault": true,
+      "horizontalOverflowDefault": false,
+      "horizontalOverflowMagnifierOpen": false,
+      "magCssW": 156,
+      "magBackingW": 312,
+      "backingMatchesDpr": true,
+      "autoBtnMeets44px": true,
+      "autoLabel": "Tự động · 1,2×",
+      "bothPointsVisibleInAuto": true
+    },
+    {
+      "viewport": "768x1024",
+      "dpr": 2,
+      "retryFullyVisibleDefault": true,
+      "horizontalOverflowDefault": false,
+      "horizontalOverflowMagnifierOpen": false,
+      "magCssW": 156,
+      "magBackingW": 312,
+      "backingMatchesDpr": true,
+      "autoBtnMeets44px": true,
+      "autoLabel": "Tự động · 1,2×",
+      "bothPointsVisibleInAuto": true
+    },
+    {
+      "viewport": "1366x768",
+      "dpr": 1,
+      "retryFullyVisibleDefault": true,
+      "horizontalOverflowDefault": false,
+      "horizontalOverflowMagnifierOpen": false,
+      "magCssW": 176,
+      "magBackingW": 176,
+      "backingMatchesDpr": true,
+      "autoBtnMeets44px": true,
+      "autoLabel": "Tự động · 1,2×",
+      "bothPointsVisibleInAuto": true
+    },
+    {
+      "viewport": "1920x1080",
+      "dpr": 1,
+      "retryFullyVisibleDefault": true,
+      "horizontalOverflowDefault": false,
+      "horizontalOverflowMagnifierOpen": false,
+      "magCssW": 176,
+      "magBackingW": 176,
+      "backingMatchesDpr": true,
+      "autoBtnMeets44px": true,
+      "autoLabel": "Tự động · 1,2×",
+      "bothPointsVisibleInAuto": true
+    }
+  ]
+}

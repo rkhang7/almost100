@@ -135,9 +135,13 @@ test.describe('G01 Perfect Circle Visual Analysis (P4-02.4A)', () => {
     expect(await countCanvasColorPixels(page, 'game-canvas', 'green')).toBeGreaterThan(15);
     await saveAfterScreenshot(page, testInfo, 'near-perfect', true);
 
-    // VIS-07, VIS-08, VIS-09: Open magnifier & switch zoom 2x -> 8x -> 32x, verifying real canvas redraws
+    // VIS-07, VIS-08, VIS-09: Open magnifier (default Auto mode), then switch manual 8x -> 2x -> 32x
     await clickControl(page, testInfo, 'circle-magnifier-toggle');
     await expect(page.getByTestId('circle-magnifier-panel')).toBeVisible();
+    await expect(page.getByTestId('circle-zoom-auto')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('circle-magnifier-zoom-label')).toContainText('Tự động');
+
+    await clickControl(page, testInfo, 'circle-zoom-8x');
     await expect(page.getByTestId('circle-magnifier-zoom-label')).toContainText('8×');
     await waitOneFrame(page);
     const img8x = await getCanvasPixelDigest(page, 'circle-magnifier-canvas');

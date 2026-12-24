@@ -6,30 +6,30 @@ import {
   buildCircleVisualFocus,
   computeMagnifierViewport,
   formatCircleUnits,
+  formatMagnifierZoomLabel,
   renderPerfectCircleMagnifier,
-  type CircleZoomLevel,
+  type CircleZoomMode,
   type PerfectCircleEvaluation,
 } from '../../../games/perfect-circle/index.ts';
 import styles from './PerfectCircleGame.module.css';
 
 export interface CircleMagnifierPanelProps {
   readonly evaluation: PerfectCircleEvaluation;
-  readonly zoomLevel: CircleZoomLevel;
-  readonly onChangeZoom: (zoom: CircleZoomLevel) => void;
+  readonly zoomMode: CircleZoomMode;
+  readonly onChangeZoomMode: (mode: CircleZoomMode) => void;
   readonly showOverlays: boolean;
 }
 
 const DEFAULT_CANVAS_CSS_SIZE = 180;
 
 /**
- * High-DPI vector precision magnifier focused on the authoritative worst
- * deviation (or closure gap when radial error is zero). Redraws only when
- * relevant state or container dimensions change — no continuous animation loop.
+ * High-DPI vector precision magnifier supporting Auto framing (default) and
+ * manual zoom levels (2×–32×). Redraws only when state or size changes.
  */
 export function CircleMagnifierPanel({
   evaluation,
-  zoomLevel,
-  onChangeZoom,
+  zoomMode,
+  onChangeZoomMode,
   showOverlays,
 }: CircleMagnifierPanelProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -78,6 +78,20 @@ export function CircleMagnifierPanel({
     };
   }, []);
 
+  const actualPoint =
+    visualFocus.kind === 'worst-deviation' && visualFocus.annotation !== null
+      ? visualFocus.annotation.projection.actualPoint
+      : visualFocus.kind === 'closure-gap' && evaluation.points.length >= 2
+        ? evaluation.points[0]
+        : null;
+
+  const referencePoint =
+    visualFocus.kind === 'worst-deviation' && visualFocus.annotation !== null
+      ? visualFocus.annotation.projection.referencePoint
+      : visualFocus.kind === 'closure-gap' && evaluation.points.length >= 2
+        ? evaluation.points[evaluation.points.length - 1]
+        : null;
+
   const absFocusDeviation =
     visualFocus.kind === 'worst-deviation' && visualFocus.annotation !== null
       ? visualFocus.annotation.projection.absDeviation
@@ -89,13 +103,15 @@ export function CircleMagnifierPanel({
     () =>
       computeMagnifierViewport({
         focusPoint: visualFocus.focusPoint,
+        actualPoint,
+        referencePoint,
         cssWidth: cssSize,
         cssHeight: cssSize,
-        zoom: zoomLevel,
+        mode: zoomMode,
         dpr,
         absDeviation: absFocusDeviation,
       }),
-    [visualFocus.focusPoint, cssSize, zoomLevel, dpr, absFocusDeviation],
+    [visualFocus.focusPoint, actualPoint, referencePoint, cssSize, zoomMode, dpr, absFocusDeviation],
   );
 
   useEffect(() => {
@@ -144,6 +160,10 @@ export function CircleMagnifierPanel({
     );
   }
 
+  const zoomLabel = viewport
+    ? formatMagnifierZoomLabel(zoomMode, viewport.effectiveZoom)
+    : formatMagnifierZoomLabel(zoomMode, 8);
+
   return (
     <section
       className={styles.magnifierPanel}
@@ -155,7 +175,7 @@ export function CircleMagnifierPanel({
           Cận cảnh sai lệch
         </h2>
         <span className={styles.magnifierZoomBadge} data-testid="circle-magnifier-zoom-label">
-          Đang phóng đại: {zoomLevel}×
+          {zoomLabel}
         </span>
       </div>
 
@@ -164,8 +184,17 @@ export function CircleMagnifierPanel({
         role="group"
         aria-label="Chọn mức phóng đại"
       >
+        <button
+          type="button"
+          className={`${styles.zoomBtn} ${zoomMode === 'auto' ? styles.zoomBtnActive : ''}`}
+          aria-pressed={zoomMode === 'auto'}
+          data-testid="circle-zoom-auto"
+          onClick={() => onChangeZoomMode('auto')}
+        >
+          Tự động
+        </button>
         {CIRCLE_MAGNIFIER_ZOOM_LEVELS.map((level) => {
-          const active = level === zoomLevel;
+          const active = zoomMode === level;
           return (
             <button
               key={level}
@@ -173,7 +202,7 @@ export function CircleMagnifierPanel({
               className={`${styles.zoomBtn} ${active ? styles.zoomBtnActive : ''}`}
               aria-pressed={active}
               data-testid={`circle-zoom-${level}x`}
-              onClick={() => onChangeZoom(level)}
+              onClick={() => onChangeZoomMode(level)}
             >
               {level}×
             </button>
@@ -187,7 +216,7 @@ export function CircleMagnifierPanel({
             ref={canvasRef}
             className={styles.magnifierCanvas}
             role="img"
-            aria-label={`Ảnh phóng đại ${zoomLevel} lần tại ${visualFocus.summaryLabel}`}
+            aria-label={`Ảnh phóng đại ${zoomLabel} tại ${visualFocus.summaryLabel}`}
             data-testid="circle-magnifier-canvas"
           />
         </div>
@@ -215,11 +244,34 @@ export function CircleMagnifierPanel({
               Khe hở hai đầu: {formatCircleUnits(visualFocus.gapLength)} đơn vị.
             </p>
           ) : null}
-          {viewport && !viewport.isDeviationDistinguishable ? (
+
+          {viewport?.visibilityStatus === 'reference-offscreen' ||
+          viewport?.visibilityStatus === 'actual-offscreen' ? (
+            <div className={styles.magnifierTinyNote} data-testid="circle-magnifier-offscreen-note">
+              <p style={{ margin: '0 0 6px' }}>
+                Điểm chuẩn nằm ngoài vùng phóng đại. Chọn Tự động để xem cả hai điểm.
+              </p>
+              <button
+                type="button"
+                className={styles.inspectBtn}
+                data-testid="circle-zoom-return-auto"
+                onClick={() => onChangeZoomMode('auto')}
+              >
+                Về Tự động
+              </button>
+            </div>
+          ) : null}
+
+          {viewport?.visibilityStatus === 'max-zoom-too-small' ? (
+            <p className={styles.magnifierTinyNote} data-testid="circle-magnifier-tiny-note">
+              Đã đạt giới hạn phóng đại an toàn. Sai lệch quá nhỏ để phân biệt ở mức phóng đại này.
+            </p>
+          ) : viewport?.visibilityStatus === 'too-small' ? (
             <p className={styles.magnifierTinyNote} data-testid="circle-magnifier-tiny-note">
               Sai lệch quá nhỏ để phân biệt ở mức phóng đại này.
             </p>
           ) : null}
+
           {!showOverlays ? (
             <p className={styles.magnifierHint}>
               Đang ẩn lớp gợi ý — bấm &ldquo;Hiện gợi ý&rdquo; để đối chiếu vòng chuẩn.

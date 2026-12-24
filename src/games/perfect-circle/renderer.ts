@@ -7,6 +7,7 @@ import {
 import type { PerfectCircleEvaluation } from './rules.ts';
 import {
   buildCircleVisualFocus,
+  chooseMagnifierGridStep,
   mapLogicalToMagnifierCss,
   type CircleMagnifierViewport,
   type CircleVisualFocus,
@@ -320,19 +321,87 @@ export function renderPerfectCircleBoard(
   ctx.restore();
 }
 
-function chooseGridStepLogical(logicalSpan: number): number {
-  if (logicalSpan >= 90) return 20;
-  if (logicalSpan >= 45) return 10;
-  if (logicalSpan >= 20) return 5;
-  if (logicalSpan >= 10) return 2;
-  return 1;
+/**
+ * Draws a bounded, numerically stable reference arc directly in local CSS coordinates
+ * when the scaled circle radius is very large (> 4096 px) to avoid Skia huge-arc artifacts.
+ */
+function drawBoundedReferenceArc(
+  ctx: Canvas2DLike,
+  center: StrokePoint,
+  radius: number,
+  viewport: CircleMagnifierViewport,
+): void {
+  const halfDiagLogical = (viewport.logicalSpan * Math.SQRT2) / 2 + 2;
+  const baseAngle = Math.atan2(viewport.centerY - center.y, viewport.centerX - center.x);
+  const angularHalfSpan = Math.min(Math.PI, halfDiagLogical / Math.max(1, radius));
+  const segments = 48;
+
+  ctx.beginPath();
+  for (let i = 0; i <= segments; i += 1) {
+    const t = i / segments;
+    const angle = baseAngle - angularHalfSpan + t * angularHalfSpan * 2;
+    const lx = center.x + Math.cos(angle) * radius;
+    const ly = center.y + Math.sin(angle) * radius;
+    const mapped = mapLogicalToMagnifierCss({ x: lx, y: ly }, viewport);
+    if (!mapped) continue;
+    if (i === 0) {
+      ctx.moveTo(mapped.x, mapped.y);
+    } else {
+      ctx.lineTo(mapped.x, mapped.y);
+    }
+  }
+  ctx.strokeStyle = COLOR_REFERENCE;
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+}
+
+/**
+ * Draws a subtle dashed directional indicator clipped to the viewport border when
+ * manual zoom intentionally excludes the reference point.
+ */
+function drawOffscreenEdgeIndicator(
+  ctx: Canvas2DLike,
+  fromCss: StrokePoint,
+  towardCss: StrokePoint,
+  cssSize: number,
+): void {
+  const dx = towardCss.x - fromCss.x;
+  const dy = towardCss.y - fromCss.y;
+  if (dx === 0 && dy === 0) return;
+
+  const pad = 10;
+  let tMin = Infinity;
+  if (dx > 0) tMin = Math.min(tMin, (cssSize - pad - fromCss.x) / dx);
+  if (dx < 0) tMin = Math.min(tMin, (pad - fromCss.x) / dx);
+  if (dy > 0) tMin = Math.min(tMin, (cssSize - pad - fromCss.y) / dy);
+  if (dy < 0) tMin = Math.min(tMin, (pad - fromCss.y) / dy);
+  if (!Number.isFinite(tMin) || tMin <= 0) return;
+
+  const ex = Math.max(pad, Math.min(cssSize - pad, fromCss.x + dx * tMin));
+  const ey = Math.max(pad, Math.min(cssSize - pad, fromCss.y + dy * tMin));
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len;
+  const uy = dy / len;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(ex, ey);
+  ctx.lineTo(ex - ux * 10 - uy * 6, ey - uy * 10 + ux * 6);
+  ctx.lineTo(ex - ux * 10 + uy * 6, ey - uy * 10 - ux * 6);
+  ctx.lineTo(ex, ey);
+  ctx.fillStyle = COLOR_WORST_MARKER;
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
 }
 
 /**
  * Pure vector precision magnifier renderer operating directly on CSS coordinates
  * (caller applies `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)`).
  * Constant screen-pixel stroke widths keep even sub-unit deviations distinguishable
- * at high zoom (2×–32×) without scaling a blurry bitmap or distorting coordinates.
+ * at high zoom (up to 16.384×) without scaling a blurry bitmap or distorting coordinates.
  */
 export function renderPerfectCircleMagnifier(
   ctx: Canvas2DLike,
@@ -371,20 +440,22 @@ export function renderPerfectCircleMagnifier(
     ctx.fill();
   }
 
-  // Subtle vector reference grid matching exact logical units
-  const step = chooseGridStepLogical(viewport.logicalSpan);
-  const minX = Math.floor((viewport.centerX - viewport.logicalSpan / 2) / step) * step;
-  const maxX = Math.ceil((viewport.centerX + viewport.logicalSpan / 2) / step) * step;
-  const minY = Math.floor((viewport.centerY - viewport.logicalSpan / 2) / step) * step;
-  const maxY = Math.ceil((viewport.centerY + viewport.logicalSpan / 2) / step) * step;
+  // Subtle vector reference grid with strictly bounded iterations (<= 32 per axis)
+  const step = chooseMagnifierGridStep(viewport.logicalSpan);
+  const startGridX = Math.floor((viewport.centerX - viewport.logicalSpan / 2) / step) * step;
+  const endGridX = Math.ceil((viewport.centerX + viewport.logicalSpan / 2) / step) * step;
+  const startGridY = Math.floor((viewport.centerY - viewport.logicalSpan / 2) / step) * step;
+  const endGridY = Math.ceil((viewport.centerY + viewport.logicalSpan / 2) / step) * step;
 
   ctx.beginPath();
-  for (let gx = minX; gx <= maxX; gx += step) {
+  let countX = 0;
+  for (let gx = startGridX; gx <= endGridX && countX < 32; gx += step, countX += 1) {
     const px = half + (gx - viewport.centerX) * viewport.pixelsPerLogicalUnit;
     ctx.moveTo(px, 0);
     ctx.lineTo(px, size);
   }
-  for (let gy = minY; gy <= maxY; gy += step) {
+  let countY = 0;
+  for (let gy = startGridY; gy <= endGridY && countY < 32; gy += step, countY += 1) {
     const py = half + (gy - viewport.centerY) * viewport.pixelsPerLogicalUnit;
     ctx.moveTo(0, py);
     ctx.lineTo(size, py);
@@ -411,13 +482,17 @@ export function renderPerfectCircleMagnifier(
   }
 
   if (showOverlays) {
-    // Exact fitted reference arc in vector space
+    // Exact fitted reference arc in vector space (bounded local arc at extreme zoom)
     const centerCss = mapLogicalToMagnifierCss(PERFECT_CIRCLE_CENTER, viewport);
     const radiusPx = evaluation.radius * viewport.pixelsPerLogicalUnit;
-    if (centerCss && Number.isFinite(radiusPx) && radiusPx > 0) {
+    if (Number.isFinite(radiusPx) && radiusPx > 0) {
       ctx.save();
       ctx.setLineDash([8, 6]);
-      drawCircle(ctx, centerCss.x, centerCss.y, radiusPx, undefined, COLOR_REFERENCE, 2.4);
+      if (radiusPx > 4096) {
+        drawBoundedReferenceArc(ctx, PERFECT_CIRCLE_CENTER, evaluation.radius, viewport);
+      } else if (centerCss) {
+        drawCircle(ctx, centerCss.x, centerCss.y, radiusPx, undefined, COLOR_REFERENCE, 2.4);
+      }
       ctx.restore();
     }
 
@@ -461,7 +536,11 @@ export function renderPerfectCircleMagnifier(
         ctx.stroke();
         ctx.restore();
 
-        drawCircle(ctx, refCss.x, refCss.y, 4.5, COLOR_REFERENCE, '#ffffff', 1.5);
+        if (viewport.referenceInViewport) {
+          drawCircle(ctx, refCss.x, refCss.y, 4.5, COLOR_REFERENCE, '#ffffff', 1.5);
+        } else {
+          drawOffscreenEdgeIndicator(ctx, actualCss, refCss, size);
+        }
       }
 
       if (actualCss) {

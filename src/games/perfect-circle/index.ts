@@ -82,15 +82,22 @@ export {
   type PerfectCircleRenderParams,
 } from './renderer.ts';
 export {
+  CIRCLE_MAGNIFIER_AUTO_TARGET_RATIO,
   CIRCLE_MAGNIFIER_BASE_SPAN,
+  CIRCLE_MAGNIFIER_DEFAULT_MODE,
   CIRCLE_MAGNIFIER_DEFAULT_ZOOM,
+  CIRCLE_MAGNIFIER_MARKER_PADDING_PX,
+  CIRCLE_MAGNIFIER_MAX_AUTO_ZOOM,
+  CIRCLE_MAGNIFIER_MIN_AUTO_ZOOM,
   CIRCLE_MAGNIFIER_ZOOM_LEVELS,
   MIN_DISTINGUISHABLE_DEVIATION_PX,
   NEAR_EDGE_MARGIN,
   buildCircleVisualFocus,
   buildWorstDeviationAnnotation,
+  chooseMagnifierGridStep,
   computeMagnifierViewport,
   computeOverlayResetState,
+  formatMagnifierZoomLabel,
   hasEqualMaxDeviations,
   mapLogicalToMagnifierCss,
   projectPointOntoReferenceCircle,
@@ -100,7 +107,9 @@ export {
   type CircleVisualFocus,
   type CircleWorstDeviationAnnotation,
   type CircleZoomLevel,
+  type CircleZoomMode,
   type DeviationKind,
+  type MagnifierVisibilityStatus,
 } from './visualAnalysis.ts';
 export {
   PerfectCircleController,

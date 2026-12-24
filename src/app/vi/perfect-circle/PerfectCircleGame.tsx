@@ -14,7 +14,7 @@ import {
 } from '../../../core/results/index.ts';
 import { formatPercentError, formatScoreResult } from '../../../core/scoring/index.ts';
 import {
-  CIRCLE_MAGNIFIER_DEFAULT_ZOOM,
+  CIRCLE_MAGNIFIER_DEFAULT_MODE,
   PERFECT_CIRCLE_DEFINITION,
   buildPerfectCircleShareText,
   computeOverlayResetState,
@@ -27,7 +27,7 @@ import {
   formatPerfectCircleComparison,
   getInvalidStrokeMessage,
   getShareablePerfectCircleUrl,
-  type CircleZoomLevel,
+  type CircleZoomMode,
   type PerfectCircleController,
 } from '../../../games/perfect-circle/index.ts';
 import { useGameEngine } from '../../../hooks/useGameEngine.ts';
@@ -44,8 +44,8 @@ export function PerfectCircleGame() {
   const expandTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [, setUiRevision] = useState(0);
   const [magnifierOpen, setMagnifierOpen] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState<CircleZoomLevel>(
-    CIRCLE_MAGNIFIER_DEFAULT_ZOOM,
+  const [zoomMode, setZoomMode] = useState<CircleZoomMode>(
+    CIRCLE_MAGNIFIER_DEFAULT_MODE,
   );
   const [expandedOpen, setExpandedOpen] = useState(false);
 
@@ -95,7 +95,7 @@ export function PerfectCircleGame() {
   const resetInspectionState = useCallback(() => {
     const clean = computeOverlayResetState();
     setMagnifierOpen(clean.magnifierOpen);
-    setZoomLevel(clean.zoomLevel);
+    setZoomMode(clean.zoomMode);
     setExpandedOpen(clean.expandedOpen);
     activeController?.setShowOverlays(clean.showOverlays);
   }, [activeController]);
@@ -104,7 +104,7 @@ export function PerfectCircleGame() {
   useEffect(() => {
     if (state !== 'COMPLETED') {
       setMagnifierOpen(false);
-      setZoomLevel(CIRCLE_MAGNIFIER_DEFAULT_ZOOM);
+      setZoomMode(CIRCLE_MAGNIFIER_DEFAULT_MODE);
       setExpandedOpen(false);
     }
   }, [state]);
@@ -262,8 +262,8 @@ export function PerfectCircleGame() {
               {evalData && magnifierOpen ? (
                 <CircleMagnifierPanel
                   evaluation={evalData}
-                  zoomLevel={zoomLevel}
-                  onChangeZoom={setZoomLevel}
+                  zoomMode={zoomMode}
+                  onChangeZoomMode={setZoomMode}
                   showOverlays={uiState.showOverlays}
                 />
               ) : null}
