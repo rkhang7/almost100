@@ -191,11 +191,8 @@ export function GameShell({
                   ) : null}
                   <button
                     type="button"
-                    className={
-                      activeActionLabel && hasActiveActionHandler
-                        ? styles.secondaryBtn
-                        : styles.primaryBtn
-                    }
+                    className={styles.secondaryBtn}
+                    data-testid="cancel-round-btn"
                     onClick={() => onCancel('USER_CANCELLED')}
                   >
                     Hủy lượt

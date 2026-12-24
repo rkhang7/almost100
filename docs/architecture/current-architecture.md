@@ -1,9 +1,9 @@
 # Kiến trúc Hiện tại của Almost100 (Phase 3 — P3-08 Closure)
 
 - **Dự án:** Almost100 (`almost100@0.2.0`)
-- **Giai đoạn:** Phase 3 — Final Architecture Audit & Closure (`P3-08`)
+- **Giai đoạn:** Phase 3 Closure (`P3-08`) + Phase 4 Gameplay Interaction & Input Safety (`P4-02.1`)
 - **Ngày cập nhật:** 2026-12-24
-- **Phạm vi:** Phản ánh kiến trúc mô-đun hoàn chỉnh của 3 trò chơi đầu, hệ thống lưu trữ V2 + di trú V1, static export `out/` gồm 6 route công khai, và hạ tầng kiểm thử dev + static production.
+- **Phạm vi:** Phản ánh kiến trúc mô-đun hoàn chỉnh của 3 trò chơi đầu, hệ thống lưu trữ V2 + di trú V1, static export `out/` gồm 6 route công khai, các quy tắc an toàn đầu vào & phân cấp nút hành động (`P4-02.1`), và hạ tầng kiểm thử dev + static production.
 
 ---
 
@@ -103,3 +103,19 @@ Almost100/
    - `scripts/static-server.mjs`: phục vụ cục bộ thư mục `out/` qua `127.0.0.1` bằng Node built-in (hỗ trợ ephemeral port, `index.html`, trailing slash, query string, chặn traversal/dotfile/`.env`/symlink).
    - `npm run test:static` kiểm chứng toàn diện chính thư mục `out/` qua HTTP tĩnh độc lập với `next dev`.
    - `npm run audit:static` đo dung lượng raw/gzip và thông số tải trang cục bộ ra `docs/testing/metrics/static-audit.json`.
+
+---
+
+## 3. Quy tắc Tương tác & An toàn Đầu vào (`P4-02.1`)
+
+1. **Phân cấp nút `Hủy lượt` trong `GameShell` (`ISSUE-P4-01`):**
+   - Nút `Hủy lượt` (`data-testid="cancel-round-btn"`) luôn sử dụng kiểu phụ `styles.secondaryBtn` (nền trắng `#fff`, chữ mực `#231a42`, vùng chạm tối thiểu `44×44 CSS px`) ở mọi trò chơi và mọi trạng thái (`READY` ở G01/G03, `PLAYING` ở G01/G02/G03).
+   - Kiểu nút tím chính `styles.primaryBtn` chỉ dành cho các hành động chính hợp lệ: `Bắt đầu`, `Dừng`, `Chơi lại` và `Thử lại`.
+
+2. **Chống kích hoạt đúp nhanh `< 150 ms` ở G03 Đếm 10 giây (`ISSUE-P4-02`):**
+   - Tại `src/games/perfect-second/rules.ts` và `PerfectSecondController.ts`, hằng số `MIN_STOP_INTERVAL_MS = 150` được áp dụng tại điểm điều phối duy nhất `PerfectSecondController.handleInputTrigger()` khi `state === 'PLAYING'`.
+   - Nếu lần kích hoạt dừng cùng phương thức nhập xảy ra với `elapsedMs = stopTime - startedAt < 150` (theo nguồn thời gian đơn điệu `GameClock.now()` / `performance.now()`), yêu cầu dừng bị bỏ qua (`return false`): bộ đếm tiếp tục từ `startedAt` gốc, không trừ `150 ms` khỏi kết quả cuối, không đặt `setTimeout` nhân tạo và không ghi kết quả hay cập nhật kỷ lục/lịch sử.
+   - Các lần dừng hợp lệ với `elapsedMs >= 150` được chấm nguyên vẹn theo công thức chuẩn (`targetMs = 10.000 ms`, `100,00%` chỉ khi `rawError === 0`).
+   - Đổi thiết bị nhập (`INPUT_CHANGED`), hủy lượt (`USER_CANCELLED`), ẩn tab (`TAB_HIDDEN`), mất tiêu điểm (`WINDOW_BLUR`), hủy pointer (`POINTER_CANCELLED`) và `controller.dispose()` vẫn có hiệu lực ngay cả trong khoảng `150 ms` đầu tiên.
+   - Mỗi lần `retry()` hoặc `prepare()` tạo `roundId` và mốc `startedAt` mới với cửa sổ bảo vệ `150 ms` độc lập.
+   - Bộ kiểm thử hồi quy tương ứng nằm tại `tests/perfect-second-input-guard.test.mjs` (`INPUT-01..15`) và `tests/e2e/interaction/` (`INT-01..18`).

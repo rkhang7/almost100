@@ -18,6 +18,7 @@ export const PERFECT_SECOND_TARGET_MS = 10_000;
 export const PERFECT_SECOND_SCALE_MS = 10_000;
 export const PERFECT_SECOND_UNIT = 'ms';
 export const PERFECT_SECOND_MAX_RECENT_ATTEMPTS = 3;
+export const MIN_STOP_INTERVAL_MS = 150;
 
 export type TimingDirection = 'early' | 'late' | 'exact';
 

@@ -8,6 +8,7 @@ import {
 } from '../../core/engine/index.ts';
 import type { GameResultSeed, InputType } from '../../core/results/index.ts';
 import {
+  MIN_STOP_INTERVAL_MS,
   PERFECT_SECOND_TARGET_MS,
   PERFECT_SECOND_UNIT,
   evaluatePerfectSecondTiming,
@@ -33,12 +34,16 @@ export class PerfectSecondController implements GameController {
   private readonly clock: GameClock;
   private activeRoundId: number | null = null;
   private activeInputType: InputType | null = null;
+  private disposed = false;
 
   public constructor(options: PerfectSecondControllerOptions = {}) {
     this.clock = options.clock ?? createSystemClock();
   }
 
   public prepare(ctx: GameModuleContext, _seed?: GameResultSeed): void {
+    if (this.disposed) {
+      return;
+    }
     this.activeRoundId = ctx.roundId;
     this.activeInputType = null;
   }
@@ -61,6 +66,9 @@ export class PerfectSecondController implements GameController {
   }
 
   public onActiveAction(ctx: GameModuleContext): void {
+    if (this.disposed) {
+      return;
+    }
     const snapshot = ctx.getSnapshot();
     const fallbackInput = SUPPORTED_ACTIVE_INPUTS.has(snapshot.session.inputType)
       ? snapshot.session.inputType
@@ -69,6 +77,9 @@ export class PerfectSecondController implements GameController {
   }
 
   public onKeyDown(event: GameKeyEvent, ctx: GameModuleContext): void {
+    if (this.disposed) {
+      return;
+    }
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
@@ -80,13 +91,14 @@ export class PerfectSecondController implements GameController {
 
   /**
    * Handles a start or stop trigger from a verified input modality.
-   * Captures the stop timestamp immediately before state/UI processing.
+   * Captures the stop timestamp immediately before state/UI processing,
+   * while ignoring accidental rapid stop activations below `MIN_STOP_INTERVAL_MS`.
    */
   public handleInputTrigger(
     ctx: GameModuleContext,
     inputType: InputType,
   ): boolean {
-    if (!SUPPORTED_ACTIVE_INPUTS.has(inputType)) {
+    if (this.disposed || !SUPPORTED_ACTIVE_INPUTS.has(inputType)) {
       return false;
     }
 
@@ -129,6 +141,11 @@ export class PerfectSecondController implements GameController {
         return false;
       }
 
+      const elapsedMs = stopTime - startTime;
+      if (!Number.isFinite(elapsedMs) || elapsedMs < MIN_STOP_INTERVAL_MS) {
+        return false;
+      }
+
       let evaluation;
       try {
         evaluation = evaluatePerfectSecondTiming(startTime, stopTime);
@@ -163,6 +180,7 @@ export class PerfectSecondController implements GameController {
   }
 
   public dispose(): void {
+    this.disposed = true;
     this.activeRoundId = null;
     this.activeInputType = null;
   }

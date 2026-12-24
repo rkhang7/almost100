@@ -6,6 +6,7 @@ export {
   type PerfectSecondControllerOptions,
 } from './PerfectSecondController.ts';
 export {
+  MIN_STOP_INTERVAL_MS,
   PERFECT_SECOND_GAME_ID,
   PERFECT_SECOND_MAX_RECENT_ATTEMPTS,
   PERFECT_SECOND_SCALE_MS,

@@ -7,6 +7,7 @@ import {
   STORAGE_KEY_V2,
 } from '../src/core/storage/index.ts';
 import {
+  MIN_STOP_INTERVAL_MS,
   PERFECT_SECOND_DEFINITION,
   createPerfectSecondController,
   detectPerfectSecondTrend,
@@ -211,21 +212,27 @@ test('PS-CTRL-06: repeated stop calls do not save duplicate records', async () =
   assert.equal(storage.getHistory(engine.getHistory('mouse')[0]).length, 1);
 });
 
-test('PS-CTRL-07: legitimate very early stop produces accurate measured result without debounce', async () => {
+test('PS-CTRL-07: ignores accidental sub-150ms stop and preserves full elapsed time at or above MIN_STOP_INTERVAL_MS', async () => {
   const clock = createFakeClock(1000);
   const { engine, controller } = createHarness({ clock });
   await engine.prepare();
 
+  assert.equal(MIN_STOP_INTERVAL_MS, 150);
   controller.handleInputTrigger(engine.getRoundContext(), 'mouse');
   clock.advance(50);
+  assert.equal(controller.handleInputTrigger(engine.getRoundContext(), 'mouse'), false);
+  assert.equal(engine.getSnapshot().session.state, 'PLAYING');
+  assert.equal(engine.getSnapshot().session.startedAt, 1000);
+
+  clock.advance(150);
   assert.equal(controller.handleInputTrigger(engine.getRoundContext(), 'mouse'), true);
 
   const snap = engine.getSnapshot();
   assert.equal(snap.session.state, 'COMPLETED');
-  assert.equal(snap.session.result?.meta?.elapsedMs, 50);
-  assert.equal(snap.session.result?.meta?.deltaMs, -9950);
-  assert.equal(snap.session.result?.rawError, 9950);
-  assert.ok(Math.abs((snap.session.result?.score ?? 0) - 0.5) < 1e-12);
+  assert.equal(snap.session.result?.meta?.elapsedMs, 200);
+  assert.equal(snap.session.result?.meta?.deltaMs, -9800);
+  assert.equal(snap.session.result?.rawError, 9800);
+  assert.ok(Math.abs((snap.session.result?.score ?? 0) - 2) < 1e-12);
 });
 
 test('PS-CTRL-08: rapid retry and stale round context callbacks are rejected safely', async () => {
