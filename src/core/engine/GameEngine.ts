@@ -1,5 +1,6 @@
 import {
   createGameResult,
+  selectPreviousValidAttempt,
   type GameResult,
   type GameResultSeed,
   type InputType,
@@ -79,6 +80,7 @@ export class GameEngine {
   private roundCounter = 1;
   private session: GameSession;
   private previousBest: GameResult | null = null;
+  private previousAttempt: GameResult | null = null;
   private lastSaveOutcome: SaveResultOutcome | null = null;
   private rawErrorDescription: string | null = null;
   private snapshot: GameEngineSnapshot;
@@ -122,6 +124,7 @@ export class GameEngine {
       session: this.session,
       best,
       previousBest: this.previousBest,
+      previousAttempt: this.previousAttempt,
       lastSaveOutcome: this.lastSaveOutcome,
       rawErrorDescription: this.rawErrorDescription,
       storageStatus: this.storage.getStorageStatus(),
@@ -262,6 +265,7 @@ export class GameEngine {
     const roundId = this.roundCounter;
 
     this.previousBest = null;
+    this.previousAttempt = null;
     this.lastSaveOutcome = null;
     this.rawErrorDescription = null;
     this.session = createRoundSession({
@@ -450,12 +454,16 @@ export class GameEngine {
       };
     }
 
-    const priorBest = this.storage.getBest(
-      this.getRecordGroupForInput(result.inputType),
-    );
+    const group = this.getRecordGroupForInput(result.inputType);
+    const priorBest = this.storage.getBest(group);
+    const priorHistory = this.storage.getHistory(group);
+    const priorAttempt = selectPreviousValidAttempt(result, priorHistory, {
+      alreadyPersisted: false,
+    });
     const saveOutcome = this.storage.saveResult(result);
 
     this.previousBest = priorBest;
+    this.previousAttempt = priorAttempt;
     this.lastSaveOutcome = saveOutcome;
     this.rawErrorDescription =
       typeof payload.rawErrorDescription === 'string' &&
@@ -494,6 +502,7 @@ export class GameEngine {
     const nextRoundId = this.roundCounter;
 
     this.previousBest = null;
+    this.previousAttempt = null;
     this.session = {
       ...this.session,
       roundId: nextRoundId,
@@ -523,6 +532,7 @@ export class GameEngine {
     const nextRoundId = this.roundCounter;
 
     this.previousBest = null;
+    this.previousAttempt = null;
     this.session = {
       ...this.session,
       roundId: nextRoundId,

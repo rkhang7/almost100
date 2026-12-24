@@ -1,13 +1,20 @@
 'use client';
 
-import type { PerfectCircleAttemptRecord } from '../../../games/perfect-circle/index.ts';
+import type {
+  PerfectCircleAttemptRecord,
+  PerfectCircleTrend,
+} from '../../../games/perfect-circle/index.ts';
 import styles from './PerfectCircleGame.module.css';
 
 export interface RecentCircleAttemptsProps {
   readonly attempts: readonly PerfectCircleAttemptRecord[];
+  readonly trend?: PerfectCircleTrend | null;
 }
 
-export function RecentCircleAttempts({ attempts }: RecentCircleAttemptsProps) {
+export function RecentCircleAttempts({
+  attempts,
+  trend = null,
+}: RecentCircleAttemptsProps) {
   if (attempts.length === 0) {
     return null;
   }
@@ -43,6 +50,16 @@ export function RecentCircleAttempts({ attempts }: RecentCircleAttemptsProps) {
           </li>
         ))}
       </ol>
+      {trend !== null ? (
+        <p
+          className={styles.trendNotice}
+          role="note"
+          data-testid="attempt-trend"
+          data-trend-kind={trend.kind}
+        >
+          {trend.message}
+        </p>
+      ) : null}
     </section>
   );
 }

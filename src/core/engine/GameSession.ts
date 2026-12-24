@@ -112,8 +112,12 @@ export function deepFreeze<T>(value: T): T {
   return value;
 }
 
-export type SnapshotInput = Omit<GameEngineSnapshot, 'previousBest'> & {
+export type SnapshotInput = Omit<
+  GameEngineSnapshot,
+  'previousBest' | 'previousAttempt'
+> & {
   readonly previousBest?: GameEngineSnapshot['previousBest'];
+  readonly previousAttempt?: GameEngineSnapshot['previousAttempt'];
 };
 
 /**
@@ -124,6 +128,7 @@ export function createFrozenSnapshot(snapshot: SnapshotInput): GameEngineSnapsho
     session: { ...snapshot.session },
     best: snapshot.best,
     previousBest: snapshot.previousBest ?? null,
+    previousAttempt: snapshot.previousAttempt ?? null,
     lastSaveOutcome: snapshot.lastSaveOutcome,
     rawErrorDescription: snapshot.rawErrorDescription,
     storageStatus: { ...snapshot.storageStatus },

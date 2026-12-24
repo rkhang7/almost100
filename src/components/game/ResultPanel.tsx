@@ -3,7 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { GameDefinition } from '../../core/engine/index.ts';
-import type { GameResult, RecordDecision } from '../../core/results/index.ts';
+import type {
+  ComparisonMessage,
+  GameResult,
+  RecordDecision,
+} from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
 import { GameNavigation } from '../site/GameNavigation.tsx';
 import styles from './GameShell.module.css';
@@ -26,6 +30,7 @@ export interface ResultPanelProps {
   readonly onGoHome?: () => void;
   readonly copyTextBuilder?: (result: GameResult, formattedScore: string) => string;
   readonly recordDetail?: string | null;
+  readonly previousAttemptComparison?: ComparisonMessage | null;
   readonly summaryContent?: ReactNode;
   readonly detailsContent?: ReactNode;
   readonly recentContent?: ReactNode;
@@ -55,6 +60,7 @@ export function ResultPanel({
   onGoHome,
   copyTextBuilder,
   recordDetail,
+  previousAttemptComparison = null,
   summaryContent,
   detailsContent,
   recentContent,
@@ -171,6 +177,25 @@ export function ResultPanel({
         {recordDetail ? (
           <p className={styles.recordDetail} data-testid="record-improvement">
             {recordDetail}
+          </p>
+        ) : null}
+
+        {previousAttemptComparison ? (
+          <p
+            className={`${styles.comparisonLine} ${
+              previousAttemptComparison.state === 'IMPROVED'
+                ? styles.comparisonImproved
+                : previousAttemptComparison.state === 'REGRESSED'
+                  ? styles.comparisonRegressed
+                  : styles.comparisonUnchanged
+            }`}
+            data-testid="previous-attempt-comparison"
+            data-comparison-state={previousAttemptComparison.state}
+          >
+            <span className={styles.comparisonSymbol} aria-hidden="true">
+              {previousAttemptComparison.symbol}
+            </span>{' '}
+            <span>{previousAttemptComparison.text}</span>
           </p>
         ) : null}
       </div>

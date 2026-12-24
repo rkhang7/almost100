@@ -282,6 +282,18 @@
   color: var(--purple);
 }
 
+.trendNotice {
+  margin: 2px 0 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: #fff4af;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 768px) {
   .questionLead,
   .pointerHint {

@@ -8,15 +8,21 @@ import {
   useState,
 } from 'react';
 import { CanvasSurface, GameShell } from '../../../components/game/index.ts';
+import {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+} from '../../../core/results/index.ts';
 import { formatPercentError } from '../../../core/scoring/index.ts';
 import {
   PERFECT_CIRCLE_DEFINITION,
   buildPerfectCircleShareText,
   computePerfectCircleRecordImprovement,
   createPerfectCircleController,
+  detectPerfectCircleTrend,
   extractPerfectCircleMetadata,
   extractValidRecentCircleAttempts,
   formatCircleUnits,
+  formatPerfectCircleComparison,
   getInvalidStrokeMessage,
   getShareablePerfectCircleUrl,
   type PerfectCircleController,
@@ -71,7 +77,7 @@ export function PerfectCircleGame() {
     }
   }, [engine]);
 
-  const { session, previousBest, lastSaveOutcome } = snapshot;
+  const { session, previousBest, previousAttempt, lastSaveOutcome } = snapshot;
   const state = session.state;
 
   const uiState = activeController?.getUIState(snapshot) ?? {
@@ -98,15 +104,45 @@ export function PerfectCircleGame() {
     return computePerfectCircleRecordImprovement(session.result, previousBest);
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
-  const recentAttempts = useMemo(() => {
+  const previousAttemptComparison = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      previousAttempt === null
+    ) {
+      return null;
+    }
+    if (
+      recordImprovementDetail !== null &&
+      previousBest !== null &&
+      areResultsCanonicallyEqual(previousAttempt, previousBest)
+    ) {
+      return null;
+    }
+    return formatPerfectCircleComparison(
+      comparePreviousAttempt(session.result, previousAttempt),
+    );
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+
+  const validHistoryForTrend = useMemo(() => {
     if (!engine) {
       return [];
     }
     const history = engine.getHistory();
-    return extractValidRecentCircleAttempts(history);
+    return extractValidRecentCircleAttempts(history, 4);
     // Re-evaluate whenever snapshot changes (completion, input switch, retry)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, snapshot]);
+
+  const recentAttempts = useMemo(
+    () => validHistoryForTrend.slice(0, 3),
+    [validHistoryForTrend],
+  );
+
+  const trend = useMemo(
+    () => detectPerfectCircleTrend(validHistoryForTrend),
+    [validHistoryForTrend],
+  );
 
   const shareTextBuilder = useCallback(
     (result: NonNullable<typeof session.result>) => {
@@ -149,6 +185,7 @@ export function PerfectCircleGame() {
       }
       showRawErrorDescription={false}
       resultRecordDetail={recordImprovementDetail}
+      resultPreviousAttemptComparison={previousAttemptComparison}
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
       }
@@ -181,7 +218,7 @@ export function PerfectCircleGame() {
       }
       resultRecentContent={
         state === 'COMPLETED' && recentAttempts.length > 0 ? (
-          <RecentCircleAttempts attempts={recentAttempts} />
+          <RecentCircleAttempts attempts={recentAttempts} trend={trend} />
         ) : null
       }
       stageSlot={
@@ -211,7 +248,7 @@ export function PerfectCircleGame() {
               </>
             ) : null}
             {recentAttempts.length > 0 ? (
-              <RecentCircleAttempts attempts={recentAttempts} />
+              <RecentCircleAttempts attempts={recentAttempts} trend={trend} />
             ) : null}
           </>
         ) : null

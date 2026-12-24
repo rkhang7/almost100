@@ -318,6 +318,40 @@
   overflow-wrap: anywhere;
 }
 
+.comparisonLine {
+  margin: 0;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: #fffdf6;
+  color: var(--ink);
+}
+
+.comparisonImproved {
+  background: #dffae8;
+}
+
+.comparisonRegressed {
+  background: #ffe8d9;
+}
+
+.comparisonUnchanged {
+  background: #eee9fa;
+}
+
+.comparisonSymbol {
+  font-weight: 900;
+  line-height: 1;
+}
+
 @keyframes perfectPop {
   0% {
     transform: scale(0.92);
@@ -601,6 +635,12 @@
     font-size: 13.5px;
   }
 
+  .comparisonLine {
+    font-size: 12.5px;
+    padding: 2px 8px;
+    justify-content: center;
+  }
+
   .cancelledTitle {
     font-size: clamp(24px, 6vw, 32px);
     margin: 4px 0;
@@ -646,9 +686,9 @@
   }
 
   .shell[data-game-state='COMPLETED'] .art {
-    width: min(calc(100vw - 32px), calc(100vh - 400px), 176px);
-    width: min(calc(100vw - 32px), calc(100dvh - 400px), 176px);
-    min-width: 148px;
+    width: min(calc(100vw - 32px), calc(100vh - 424px), 172px);
+    width: min(calc(100vw - 32px), calc(100dvh - 424px), 172px);
+    min-width: 132px;
     border-radius: 20px;
   }
 
@@ -679,6 +719,17 @@
   .shell[data-game-state='COMPLETED'] .bestCompact {
     padding: 2px 8px;
     font-size: 12px;
+  }
+
+  .shell[data-game-state='COMPLETED'] .recordDetail {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .shell[data-game-state='COMPLETED'] .comparisonLine {
+    font-size: 11.5px;
+    line-height: 1.15;
+    padding: 1px 7px;
   }
 
   .shell[data-game-state='COMPLETED'] .actions {
@@ -724,9 +775,9 @@
   }
 
   .shell[data-game-state='COMPLETED'] .art {
-    width: min(calc(100vw - 32px), calc(100vh - 405px), 168px);
-    width: min(calc(100vw - 32px), calc(100dvh - 405px), 168px);
-    min-width: 144px;
+    width: min(calc(100vw - 32px), calc(100vh - 428px), 160px);
+    width: min(calc(100vw - 32px), calc(100dvh - 428px), 160px);
+    min-width: 132px;
   }
 
   .title {

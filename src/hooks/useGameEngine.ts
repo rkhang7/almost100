@@ -53,6 +53,7 @@ function createPreMountSnapshot(
     }),
     best: null,
     previousBest: null,
+    previousAttempt: null,
     lastSaveOutcome: null,
     rawErrorDescription: null,
     storageStatus: {

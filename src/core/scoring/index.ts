@@ -2,6 +2,7 @@ export { calculateScore } from './ScoreCalculator.ts';
 export {
   formatScore,
   formatPercentError,
+  formatPercentagePoints,
   formatMilliseconds,
   formatSeconds,
   formatTimeDeviation,

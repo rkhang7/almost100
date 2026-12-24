@@ -78,6 +78,24 @@ export function formatPercentError(percentValue: number): string {
 }
 
 /**
+ * Formats a non-negative percentage-point magnitude using vi-VN conventions.
+ * Tiny positive values (< 0.01) return `'< 0,01'` instead of rounding down to `'0,00'`.
+ */
+export function formatPercentagePoints(pointsValue: number): string {
+  if (!isFiniteNumber(pointsValue) || pointsValue < 0) {
+    return INVALID_FALLBACK;
+  }
+  const normalized = normalizeZero(pointsValue);
+  if (normalized === 0) {
+    return '0,00';
+  }
+  if (normalized < 0.01) {
+    return '< 0,01';
+  }
+  return scoreFmt.format(normalized);
+}
+
+/**
  * Formats a non-negative millisecond duration/error using vi-VN conventions.
  */
 export function formatMilliseconds(msValue: number): string {

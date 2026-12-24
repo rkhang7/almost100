@@ -12,6 +12,7 @@ export interface CenterResultProps {
   readonly axisLabels: AxisDeviationLabels;
   readonly direction: DeviationDirection;
   readonly correctionHint: string | null;
+  readonly moveInstruction?: string | null;
   readonly isPerfect: boolean;
 }
 
@@ -21,6 +22,7 @@ export function CenterResult({
   axisLabels,
   direction,
   correctionHint,
+  moveInstruction = null,
   isPerfect,
 }: CenterResultProps) {
   return (
@@ -34,6 +36,11 @@ export function CenterResult({
           ? `Tâm thật trùng khớp tuyệt đối (bán kính ${radius} đơn vị).`
           : correctionHint}
       </p>
+      {!isPerfect && moveInstruction ? (
+        <p className={styles.moveInstruction} data-testid="center-move-instruction">
+          {moveInstruction}
+        </p>
+      ) : null}
 
       <div className={styles.deviationGrid}>
         <div className={styles.deviationCell}>
@@ -49,13 +56,13 @@ export function CenterResult({
           </span>
         </div>
         <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Theo chiều ngang</span>
+          <span className={styles.deviationLabel}>Điểm chọn lệch ngang</span>
           <span className={styles.deviationValue} data-testid="center-dx-label">
             {axisLabels.horizontalText}
           </span>
         </div>
         <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Theo chiều dọc</span>
+          <span className={styles.deviationLabel}>Điểm chọn lệch dọc</span>
           <span className={styles.deviationValue} data-testid="center-dy-label">
             {axisLabels.verticalText}
           </span>

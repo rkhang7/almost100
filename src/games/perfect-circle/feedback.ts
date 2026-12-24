@@ -1,4 +1,11 @@
+import {
+  compareGameResults,
+  type ComparisonMessage,
+  type PreviousAttemptComparison,
+} from '../../core/results/index.ts';
+import { formatPercentagePoints } from '../../core/scoring/index.ts';
 import type { CircleSector } from './geometry.ts';
+import type { PerfectCircleAttemptRecord } from './rules.ts';
 import type { AngularBinSample } from './sampling.ts';
 import type { InvalidStrokeReason } from './validation.ts';
 
@@ -166,4 +173,149 @@ const INVALID_STROKE_MESSAGES: Readonly<Record<InvalidStrokeReason, string>> = {
 
 export function getInvalidStrokeMessage(reason: InvalidStrokeReason): string {
   return INVALID_STROKE_MESSAGES[reason];
+}
+
+export type PerfectCircleTrendKind = 'improving-streak' | 'closure-gap-dominant';
+
+export interface PerfectCircleTrend {
+  readonly kind: PerfectCircleTrendKind;
+  readonly message: string;
+}
+
+/**
+ * Formats a truthful Vietnamese previous-attempt comparison message for G01
+ * using percentage points when displayed score changes, and safe non-tie
+ * wording when displayed percentages match but raw accuracy differs.
+ */
+export function formatPerfectCircleComparison(
+  comparison: PreviousAttemptComparison | null | undefined,
+): ComparisonMessage | null {
+  if (
+    !comparison ||
+    comparison.state === 'NO_PREVIOUS' ||
+    comparison.state === 'NOT_COMPARABLE' ||
+    !comparison.current ||
+    !comparison.previous
+  ) {
+    return null;
+  }
+
+  if (comparison.state === 'UNCHANGED') {
+    return Object.freeze({
+      state: 'UNCHANGED',
+      symbol: '=',
+      text: 'Độ chính xác bằng lượt trước.',
+      comparison,
+    });
+  }
+
+  if (comparison.state === 'IMPROVED') {
+    let text: string;
+    if (
+      comparison.scorePointsDelta !== null &&
+      comparison.scorePointsDelta > 0
+    ) {
+      text =
+        comparison.scorePointsDelta < 0.01
+          ? 'Tăng dưới 0,01 điểm phần trăm so với lượt trước.'
+          : `Tăng ${formatPercentagePoints(comparison.scorePointsDelta)} điểm phần trăm so với lượt trước.`;
+    } else if (comparison.displayedScoreTied) {
+      text = 'Độ chính xác nhỉnh hơn lượt trước.';
+    } else if (
+      comparison.sameScale &&
+      comparison.rawErrorDelta !== null &&
+      comparison.rawErrorDelta > 0
+    ) {
+      text =
+        comparison.rawErrorDelta < 0.01
+          ? 'Sai số giảm dưới 0,01 đơn vị so với lượt trước.'
+          : `Sai số giảm ${formatCircleUnits(comparison.rawErrorDelta)} đơn vị so với lượt trước.`;
+    } else {
+      text = 'Độ chính xác tốt hơn lượt trước.';
+    }
+    return Object.freeze({
+      state: 'IMPROVED',
+      symbol: '▲',
+      text,
+      comparison,
+    });
+  }
+
+  // REGRESSED
+  let text: string;
+  if (
+    comparison.scorePointsDelta !== null &&
+    comparison.scorePointsDelta < 0
+  ) {
+    const absDelta = Math.abs(comparison.scorePointsDelta);
+    text =
+      absDelta < 0.01
+        ? 'Giảm dưới 0,01 điểm phần trăm so với lượt trước.'
+        : `Giảm ${formatPercentagePoints(absDelta)} điểm phần trăm so với lượt trước.`;
+  } else if (comparison.displayedScoreTied) {
+    text = 'Sai số cao hơn nhẹ so với lượt trước.';
+  } else if (
+    comparison.sameScale &&
+    comparison.rawErrorDelta !== null &&
+    comparison.rawErrorDelta < 0
+  ) {
+    const absRaw = Math.abs(comparison.rawErrorDelta);
+    text =
+      absRaw < 0.01
+        ? 'Sai số tăng dưới 0,01 đơn vị so với lượt trước.'
+        : `Sai số tăng ${formatCircleUnits(absRaw)} đơn vị so với lượt trước.`;
+  } else {
+    text = 'Lượt này lệch hơn lượt trước.';
+  }
+
+  return Object.freeze({
+    state: 'REGRESSED',
+    symbol: '▼',
+    text,
+    comparison,
+  });
+}
+
+/**
+ * Detects at most one short recent-attempt trend for G01 from verified
+ * persisted metadata.
+ * - `improving-streak` requires 4 ordered compatible valid attempts (3 strict improvements).
+ * - `closure-gap-dominant` requires 3 ordered attempts where closure gap outweighs RMS.
+ */
+export function detectPerfectCircleTrend(
+  attempts: readonly PerfectCircleAttemptRecord[],
+): PerfectCircleTrend | null {
+  if (!Array.isArray(attempts) || attempts.length < 3) {
+    return null;
+  }
+
+  if (attempts.length >= 4) {
+    const [a0, a1, a2, a3] = attempts;
+    const isStrictStreak =
+      compareGameResults(a0.result, a1.result) === 'better' &&
+      compareGameResults(a1.result, a2.result) === 'better' &&
+      compareGameResults(a2.result, a3.result) === 'better';
+    if (isStrictStreak) {
+      return Object.freeze({
+        kind: 'improving-streak',
+        message: 'Bạn đang cải thiện độ tròn liên tiếp qua 3 lượt!',
+      });
+    }
+  }
+
+  const latest3 = attempts.slice(0, 3);
+  const allGapDominant = latest3.every(
+    (entry) =>
+      entry.meta.closureGap > 0 &&
+      0.2 * entry.meta.closureGap > 0.8 * entry.meta.rmsError,
+  );
+  if (allGapDominant) {
+    return Object.freeze({
+      kind: 'closure-gap-dominant',
+      message:
+        '3 lượt gần nhất khe hở hai đầu còn khá lớn. Thử khép nét chậm hơn ở điểm bắt đầu nhé!',
+    });
+  }
+
+  return null;
 }

@@ -1,13 +1,20 @@
 'use client';
 
-import type { FindCenterAttemptRecord } from '../../../games/find-center/index.ts';
+import type {
+  FindCenterAttemptRecord,
+  FindCenterTrend,
+} from '../../../games/find-center/index.ts';
 import styles from './FindCenterGame.module.css';
 
 export interface RecentCenterAttemptsProps {
   readonly attempts: readonly FindCenterAttemptRecord[];
+  readonly trend?: FindCenterTrend | null;
 }
 
-export function RecentCenterAttempts({ attempts }: RecentCenterAttemptsProps) {
+export function RecentCenterAttempts({
+  attempts,
+  trend = null,
+}: RecentCenterAttemptsProps) {
   if (attempts.length === 0) {
     return null;
   }
@@ -43,6 +50,16 @@ export function RecentCenterAttempts({ attempts }: RecentCenterAttemptsProps) {
           </li>
         ))}
       </ol>
+      {trend !== null ? (
+        <p
+          className={styles.trendNotice}
+          role="note"
+          data-testid="attempt-trend"
+          data-trend-kind={trend.kind}
+        >
+          {trend.message}
+        </p>
+      ) : null}
     </section>
   );
 }

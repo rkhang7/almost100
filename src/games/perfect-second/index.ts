@@ -1,5 +1,11 @@
 export { PERFECT_SECOND_DEFINITION } from './definition.ts';
-export { getPerfectSecondFeedback } from './feedback.ts';
+export {
+  detectPerfectSecondExtendedTrend,
+  formatPerfectSecondComparison,
+  getPerfectSecondFeedback,
+  type PerfectSecondExtendedTrend,
+  type PerfectSecondExtendedTrendKind,
+} from './feedback.ts';
 export {
   PerfectSecondController,
   createPerfectSecondController,

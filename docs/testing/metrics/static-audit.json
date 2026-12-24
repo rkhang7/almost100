@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T08:54:45.543Z",
+  "generatedAt": "2026-12-24T09:31:04.258Z",
   "disclaimer": "Local Chromium headless measurements against 127.0.0.1 static HTTP server. Not real-user Core Web Vitals or Lighthouse/PageSpeed scores.",
   "environment": {
     "platform": "win32",
@@ -12,43 +12,43 @@
   },
   "outInventory": {
     "totalFileCount": 73,
-    "totalRawBytes": 1449481,
-    "totalGzipBytes": 447214,
+    "totalRawBytes": 1466291,
+    "totalGzipBytes": 451838,
     "categories": {
       "html": {
         "count": 9,
         "rawBytes": 108022,
-        "gzipBytes": 29424,
+        "gzipBytes": 29411,
         "files": [
           {
             "path": "vi/about/index.html",
             "rawBytes": 23916,
-            "gzipBytes": 5640
+            "gzipBytes": 5638
           },
           {
             "path": "index.html",
             "rawBytes": 20586,
-            "gzipBytes": 4697
+            "gzipBytes": 4695
           },
           {
             "path": "vi/perfect-second/index.html",
             "rawBytes": 17573,
-            "gzipBytes": 4004
+            "gzipBytes": 4003
           },
           {
             "path": "vi/perfect-circle/index.html",
             "rawBytes": 9089,
-            "gzipBytes": 2974
+            "gzipBytes": 2969
           },
           {
             "path": "vi/best/index.html",
             "rawBytes": 9002,
-            "gzipBytes": 2933
+            "gzipBytes": 2929
           },
           {
             "path": "vi/find-center/index.html",
             "rawBytes": 8905,
-            "gzipBytes": 2873
+            "gzipBytes": 2874
           },
           {
             "path": "404/index.html",
@@ -69,13 +69,13 @@
       },
       "css": {
         "count": 3,
-        "rawBytes": 64905,
-        "gzipBytes": 12727,
+        "rawBytes": 66624,
+        "gzipBytes": 13159,
         "files": [
           {
-            "path": "_next/static/css/709c69f60728f749.css",
-            "rawBytes": 51469,
-            "gzipBytes": 8773
+            "path": "_next/static/css/a24b8b27beb4f709.css",
+            "rawBytes": 53188,
+            "gzipBytes": 9205
           },
           {
             "path": "_next/static/css/1f3cd3bb1c5fa877.css",
@@ -91,8 +91,8 @@
       },
       "js": {
         "count": 34,
-        "rawBytes": 1160167,
-        "gzipBytes": 362390,
+        "rawBytes": 1175258,
+        "gzipBytes": 366625,
         "files": [
           {
             "path": "_next/static/chunks/794-36dff00918b67b86.js",
@@ -120,64 +120,64 @@
             "gzipBytes": 39520
           },
           {
-            "path": "_next/static/chunks/146-a43059190cd51ca3.js",
-            "rawBytes": 53768,
-            "gzipBytes": 13914
+            "path": "_next/static/chunks/146-769b704347e14d09.js",
+            "rawBytes": 56974,
+            "gzipBytes": 14710
           },
           {
-            "path": "_next/static/chunks/app/vi/best/page-1836101d9bb8d33a.js",
-            "rawBytes": 33595,
-            "gzipBytes": 10306
+            "path": "_next/static/chunks/app/vi/best/page-fcf5f37bcf7d9096.js",
+            "rawBytes": 34785,
+            "gzipBytes": 10687
           },
           {
-            "path": "_next/static/chunks/910-8266928f1c9798c9.js",
-            "rawBytes": 21238,
+            "path": "_next/static/chunks/910-99418425297b207d.js",
+            "rawBytes": 22024,
+            "gzipBytes": 7405
+          },
+          {
+            "path": "_next/static/chunks/app/vi/perfect-circle/page-a7512941841ad263.js",
+            "rawBytes": 20443,
+            "gzipBytes": 6385
+          },
+          {
+            "path": "_next/static/chunks/app/vi/perfect-second/page-d77969ff3c693b0e.js",
+            "rawBytes": 20175,
             "gzipBytes": 7180
           },
           {
-            "path": "_next/static/chunks/app/vi/perfect-circle/page-e784d5c2deadd6c2.js",
-            "rawBytes": 19805,
-            "gzipBytes": 6188
+            "path": "_next/static/chunks/15-03813947ba7c5f43.js",
+            "rawBytes": 14844,
+            "gzipBytes": 5630
           },
           {
-            "path": "_next/static/chunks/app/vi/perfect-second/page-4da3eb38d1438483.js",
-            "rawBytes": 18613,
-            "gzipBytes": 6689
+            "path": "_next/static/chunks/979-552fcfb55b749581.js",
+            "rawBytes": 13641,
+            "gzipBytes": 4332
           },
           {
-            "path": "_next/static/chunks/979-0000bcc18998b562.js",
-            "rawBytes": 13534,
-            "gzipBytes": 4292
+            "path": "_next/static/chunks/app/vi/find-center/page-d1f49d3a73c2b1f6.js",
+            "rawBytes": 12767,
+            "gzipBytes": 4341
           },
           {
-            "path": "_next/static/chunks/15-955b5ed5688c75b1.js",
-            "rawBytes": 12560,
-            "gzipBytes": 4955
+            "path": "_next/static/chunks/347-09c17809cb2ec1a1.js",
+            "rawBytes": 11500,
+            "gzipBytes": 4092
           },
           {
-            "path": "_next/static/chunks/app/vi/find-center/page-b0c490bf432a2c18.js",
-            "rawBytes": 11905,
-            "gzipBytes": 4093
+            "path": "_next/static/chunks/766.65de254da1c4f116.js",
+            "rawBytes": 9345,
+            "gzipBytes": 3288
           },
           {
-            "path": "_next/static/chunks/766.a0583ffe12a91901.js",
-            "rawBytes": 9272,
-            "gzipBytes": 3260
-          },
-          {
-            "path": "_next/static/chunks/138-913ad3103cf877fa.js",
-            "rawBytes": 8387,
-            "gzipBytes": 3346
+            "path": "_next/static/chunks/224.2f2af2a6db07cacf.js",
+            "rawBytes": 8358,
+            "gzipBytes": 3409
           },
           {
             "path": "_next/static/chunks/500-4af1453abe7ff604.js",
             "rawBytes": 7726,
             "gzipBytes": 3277
-          },
-          {
-            "path": "_next/static/chunks/224.23f8b1faf7fd8c15.js",
-            "rawBytes": 7088,
-            "gzipBytes": 3001
           },
           {
             "path": "_next/static/chunks/app/vi/about/page-6041625351b46fc1.js",
@@ -195,7 +195,7 @@
             "gzipBytes": 1995
           },
           {
-            "path": "_next/static/chunks/webpack-77bfc55a2588bb8c.js",
+            "path": "_next/static/chunks/webpack-efae36a65fef323c.js",
             "rawBytes": 3613,
             "gzipBytes": 1874
           },
@@ -215,7 +215,7 @@
             "gzipBytes": 419
           },
           {
-            "path": "_next/static/EoHUZGPNxW1vEbJCH8qxn/_buildManifest.js",
+            "path": "_next/static/rpgeQB5ScwcKC4HlRXFji/_buildManifest.js",
             "rawBytes": 633,
             "gzipBytes": 269
           },
@@ -260,7 +260,7 @@
             "gzipBytes": 136
           },
           {
-            "path": "_next/static/EoHUZGPNxW1vEbJCH8qxn/_ssgManifest.js",
+            "path": "_next/static/rpgeQB5ScwcKC4HlRXFji/_ssgManifest.js",
             "rawBytes": 80,
             "gzipBytes": 64
           }
@@ -269,7 +269,7 @@
       "rscText": {
         "count": 27,
         "rawBytes": 116387,
-        "gzipBytes": 42673
+        "gzipBytes": 42643
       },
       "other": {
         "count": 0,
@@ -304,39 +304,39 @@
         "gzipBytes": 39520
       },
       {
-        "path": "_next/static/chunks/146-a43059190cd51ca3.js",
-        "rawBytes": 53768,
-        "gzipBytes": 13914
+        "path": "_next/static/chunks/146-769b704347e14d09.js",
+        "rawBytes": 56974,
+        "gzipBytes": 14710
       },
       {
-        "path": "_next/static/css/709c69f60728f749.css",
-        "rawBytes": 51469,
-        "gzipBytes": 8773
+        "path": "_next/static/css/a24b8b27beb4f709.css",
+        "rawBytes": 53188,
+        "gzipBytes": 9205
       },
       {
-        "path": "_next/static/chunks/app/vi/best/page-1836101d9bb8d33a.js",
-        "rawBytes": 33595,
-        "gzipBytes": 10306
+        "path": "_next/static/chunks/app/vi/best/page-fcf5f37bcf7d9096.js",
+        "rawBytes": 34785,
+        "gzipBytes": 10687
       },
       {
         "path": "vi/about/index.html",
         "rawBytes": 23916,
-        "gzipBytes": 5640
+        "gzipBytes": 5638
       },
       {
-        "path": "_next/static/chunks/910-8266928f1c9798c9.js",
-        "rawBytes": 21238,
-        "gzipBytes": 7180
+        "path": "_next/static/chunks/910-99418425297b207d.js",
+        "rawBytes": 22024,
+        "gzipBytes": 7405
       },
       {
         "path": "index.html",
         "rawBytes": 20586,
-        "gzipBytes": 4697
+        "gzipBytes": 4695
       },
       {
-        "path": "_next/static/chunks/app/vi/perfect-circle/page-e784d5c2deadd6c2.js",
-        "rawBytes": 19805,
-        "gzipBytes": 6188
+        "path": "_next/static/chunks/app/vi/perfect-circle/page-a7512941841ad263.js",
+        "rawBytes": 20443,
+        "gzipBytes": 6385
       }
     ]
   },
@@ -345,14 +345,14 @@
       "path": "/",
       "sampleRuns": 3,
       "requestCount": 10,
-      "totalTransferredBytes": 602850,
+      "totalTransferredBytes": 607775,
       "jsRequestPaths": [
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js",
+        "/_next/static/chunks/webpack-efae36a65fef323c.js",
         "/_next/static/chunks/4bd1b696-1cc0061d8db089f3.js",
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
         "/_next/static/chunks/app/page-51e2149b259351cd.js"
       ],
       "scriptTagPaths": [
@@ -360,39 +360,39 @@
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
         "/_next/static/chunks/app/page-51e2149b259351cd.js",
         "/_next/static/chunks/polyfills-42372ed130431b0a.js",
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js"
+        "/_next/static/chunks/webpack-efae36a65fef323c.js"
       ],
       "medians": {
-        "domContentLoadedMs": 40.2,
-        "loadEventMs": 68.8,
-        "firstPaintMs": 52,
-        "firstContentfulPaintMs": 52,
+        "domContentLoadedMs": 39.9,
+        "loadEventMs": 69.1,
+        "firstPaintMs": 48,
+        "firstContentfulPaintMs": 48,
         "longTaskCount": 0,
         "maxLongTaskMs": 0
       },
       "samples": {
         "domContentLoadedMs": [
-          45.9,
-          40.2,
-          14.9
+          47.2,
+          39.7,
+          39.9
         ],
         "loadEventMs": [
-          82.3,
-          68.8,
-          68.8
+          86.9,
+          66.9,
+          69.1
         ],
         "firstPaintMs": [
-          52,
+          56,
           48,
-          72
+          48
         ],
         "firstContentfulPaintMs": [
-          52,
+          56,
           48,
-          72
+          48
         ]
       },
       "externalRequestCount": 0,
@@ -405,17 +405,17 @@
       "path": "/vi/perfect-circle/",
       "sampleRuns": 3,
       "requestCount": 16,
-      "totalTransferredBytes": 676001,
+      "totalTransferredBytes": 684634,
       "jsRequestPaths": [
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js",
+        "/_next/static/chunks/webpack-efae36a65fef323c.js",
         "/_next/static/chunks/4bd1b696-1cc0061d8db089f3.js",
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
-        "/_next/static/chunks/910-8266928f1c9798c9.js",
-        "/_next/static/chunks/15-955b5ed5688c75b1.js",
-        "/_next/static/chunks/app/vi/perfect-circle/page-e784d5c2deadd6c2.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
+        "/_next/static/chunks/910-99418425297b207d.js",
+        "/_next/static/chunks/15-03813947ba7c5f43.js",
+        "/_next/static/chunks/app/vi/perfect-circle/page-a7512941841ad263.js",
         "/_next/static/chunks/app/page-51e2149b259351cd.js"
       ],
       "scriptTagPaths": [
@@ -423,41 +423,41 @@
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
-        "/_next/static/chunks/910-8266928f1c9798c9.js",
-        "/_next/static/chunks/15-955b5ed5688c75b1.js",
-        "/_next/static/chunks/app/vi/perfect-circle/page-e784d5c2deadd6c2.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
+        "/_next/static/chunks/910-99418425297b207d.js",
+        "/_next/static/chunks/15-03813947ba7c5f43.js",
+        "/_next/static/chunks/app/vi/perfect-circle/page-a7512941841ad263.js",
         "/_next/static/chunks/polyfills-42372ed130431b0a.js",
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js"
+        "/_next/static/chunks/webpack-efae36a65fef323c.js"
       ],
       "medians": {
-        "domContentLoadedMs": 17.5,
-        "loadEventMs": 68.2,
-        "firstPaintMs": 68,
-        "firstContentfulPaintMs": 68,
+        "domContentLoadedMs": 36.2,
+        "loadEventMs": 64,
+        "firstPaintMs": 40,
+        "firstContentfulPaintMs": 40,
         "longTaskCount": 0,
         "maxLongTaskMs": 0
       },
       "samples": {
         "domContentLoadedMs": [
-          17.5,
-          43.6,
-          15.9
+          36.1,
+          38.8,
+          36.2
         ],
         "loadEventMs": [
-          68.2,
-          74.8,
-          64.8
+          64,
+          66.7,
+          63.9
         ],
         "firstPaintMs": [
-          68,
-          48,
-          68
+          40,
+          44,
+          40
         ],
         "firstContentfulPaintMs": [
-          68,
-          48,
-          68
+          40,
+          44,
+          40
         ]
       },
       "externalRequestCount": 0,
@@ -470,18 +470,18 @@
       "path": "/vi/find-center/",
       "sampleRuns": 3,
       "requestCount": 17,
-      "totalTransferredBytes": 677278,
+      "totalTransferredBytes": 687071,
       "jsRequestPaths": [
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js",
+        "/_next/static/chunks/webpack-efae36a65fef323c.js",
         "/_next/static/chunks/4bd1b696-1cc0061d8db089f3.js",
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
-        "/_next/static/chunks/910-8266928f1c9798c9.js",
-        "/_next/static/chunks/138-913ad3103cf877fa.js",
-        "/_next/static/chunks/979-0000bcc18998b562.js",
-        "/_next/static/chunks/app/vi/find-center/page-b0c490bf432a2c18.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
+        "/_next/static/chunks/910-99418425297b207d.js",
+        "/_next/static/chunks/347-09c17809cb2ec1a1.js",
+        "/_next/static/chunks/979-552fcfb55b749581.js",
+        "/_next/static/chunks/app/vi/find-center/page-d1f49d3a73c2b1f6.js",
         "/_next/static/chunks/app/page-51e2149b259351cd.js"
       ],
       "scriptTagPaths": [
@@ -489,41 +489,41 @@
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
-        "/_next/static/chunks/910-8266928f1c9798c9.js",
-        "/_next/static/chunks/138-913ad3103cf877fa.js",
-        "/_next/static/chunks/979-0000bcc18998b562.js",
-        "/_next/static/chunks/app/vi/find-center/page-b0c490bf432a2c18.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
+        "/_next/static/chunks/910-99418425297b207d.js",
+        "/_next/static/chunks/347-09c17809cb2ec1a1.js",
+        "/_next/static/chunks/979-552fcfb55b749581.js",
+        "/_next/static/chunks/app/vi/find-center/page-d1f49d3a73c2b1f6.js",
         "/_next/static/chunks/polyfills-42372ed130431b0a.js",
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js"
+        "/_next/static/chunks/webpack-efae36a65fef323c.js"
       ],
       "medians": {
-        "domContentLoadedMs": 31.4,
-        "loadEventMs": 61.1,
-        "firstPaintMs": 36,
-        "firstContentfulPaintMs": 36,
+        "domContentLoadedMs": 33.1,
+        "loadEventMs": 60.5,
+        "firstPaintMs": 40,
+        "firstContentfulPaintMs": 40,
         "longTaskCount": 0,
         "maxLongTaskMs": 0
       },
       "samples": {
         "domContentLoadedMs": [
-          16.2,
-          33.3,
-          31.4
+          16.7,
+          33.9,
+          33.1
         ],
         "loadEventMs": [
-          61.1,
-          61.1,
-          60.1
+          60.5,
+          63.5,
+          60.4
         ],
         "firstPaintMs": [
           60,
-          36,
+          40,
           36
         ],
         "firstContentfulPaintMs": [
           60,
-          36,
+          40,
           36
         ]
       },
@@ -537,16 +537,16 @@
       "path": "/vi/perfect-second/",
       "sampleRuns": 3,
       "requestCount": 15,
-      "totalTransferredBytes": 670733,
+      "totalTransferredBytes": 678006,
       "jsRequestPaths": [
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js",
+        "/_next/static/chunks/webpack-efae36a65fef323c.js",
         "/_next/static/chunks/4bd1b696-1cc0061d8db089f3.js",
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
-        "/_next/static/chunks/910-8266928f1c9798c9.js",
-        "/_next/static/chunks/app/vi/perfect-second/page-4da3eb38d1438483.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
+        "/_next/static/chunks/910-99418425297b207d.js",
+        "/_next/static/chunks/app/vi/perfect-second/page-d77969ff3c693b0e.js",
         "/_next/static/chunks/app/page-51e2149b259351cd.js"
       ],
       "scriptTagPaths": [
@@ -554,15 +554,15 @@
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
-        "/_next/static/chunks/910-8266928f1c9798c9.js",
-        "/_next/static/chunks/app/vi/perfect-second/page-4da3eb38d1438483.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
+        "/_next/static/chunks/910-99418425297b207d.js",
+        "/_next/static/chunks/app/vi/perfect-second/page-d77969ff3c693b0e.js",
         "/_next/static/chunks/polyfills-42372ed130431b0a.js",
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js"
+        "/_next/static/chunks/webpack-efae36a65fef323c.js"
       ],
       "medians": {
-        "domContentLoadedMs": 33.8,
-        "loadEventMs": 63.3,
+        "domContentLoadedMs": 35.6,
+        "loadEventMs": 64.2,
         "firstPaintMs": 40,
         "firstContentfulPaintMs": 40,
         "longTaskCount": 0,
@@ -570,23 +570,23 @@
       },
       "samples": {
         "domContentLoadedMs": [
-          36.1,
-          15.8,
-          33.8
+          34.9,
+          36.9,
+          35.6
         ],
         "loadEventMs": [
-          63.6,
-          63.3,
-          61.3
+          64.2,
+          66.7,
+          63.8
         ],
         "firstPaintMs": [
           40,
-          64,
+          44,
           40
         ],
         "firstContentfulPaintMs": [
           40,
-          64,
+          44,
           40
         ]
       },
@@ -600,58 +600,58 @@
       "path": "/vi/best/",
       "sampleRuns": 3,
       "requestCount": 12,
-      "totalTransferredBytes": 640431,
+      "totalTransferredBytes": 651943,
       "jsRequestPaths": [
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js",
+        "/_next/static/chunks/webpack-efae36a65fef323c.js",
         "/_next/static/chunks/4bd1b696-1cc0061d8db089f3.js",
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
-        "/_next/static/chunks/15-955b5ed5688c75b1.js",
-        "/_next/static/chunks/138-913ad3103cf877fa.js",
-        "/_next/static/chunks/app/vi/best/page-1836101d9bb8d33a.js"
+        "/_next/static/chunks/146-769b704347e14d09.js",
+        "/_next/static/chunks/15-03813947ba7c5f43.js",
+        "/_next/static/chunks/347-09c17809cb2ec1a1.js",
+        "/_next/static/chunks/app/vi/best/page-fcf5f37bcf7d9096.js"
       ],
       "scriptTagPaths": [
         "/_next/static/chunks/4bd1b696-1cc0061d8db089f3.js",
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
-        "/_next/static/chunks/15-955b5ed5688c75b1.js",
-        "/_next/static/chunks/138-913ad3103cf877fa.js",
-        "/_next/static/chunks/app/vi/best/page-1836101d9bb8d33a.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
+        "/_next/static/chunks/15-03813947ba7c5f43.js",
+        "/_next/static/chunks/347-09c17809cb2ec1a1.js",
+        "/_next/static/chunks/app/vi/best/page-fcf5f37bcf7d9096.js",
         "/_next/static/chunks/polyfills-42372ed130431b0a.js",
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js"
+        "/_next/static/chunks/webpack-efae36a65fef323c.js"
       ],
       "medians": {
-        "domContentLoadedMs": 18.9,
-        "loadEventMs": 66.9,
-        "firstPaintMs": 68,
-        "firstContentfulPaintMs": 68,
+        "domContentLoadedMs": 36.1,
+        "loadEventMs": 67.6,
+        "firstPaintMs": 44,
+        "firstContentfulPaintMs": 44,
         "longTaskCount": 0,
         "maxLongTaskMs": 0
       },
       "samples": {
         "domContentLoadedMs": [
-          18.9,
-          37.4,
-          17.4
+          36.1,
+          17.9,
+          37.6
         ],
         "loadEventMs": [
           66.9,
-          67.7,
-          65.2
+          68.3,
+          67.6
         ],
         "firstPaintMs": [
+          40,
           68,
-          44,
-          68
+          44
         ],
         "firstContentfulPaintMs": [
+          40,
           68,
-          44,
-          68
+          44
         ]
       },
       "externalRequestCount": 0,
@@ -664,14 +664,14 @@
       "path": "/vi/about/",
       "sampleRuns": 3,
       "requestCount": 11,
-      "totalTransferredBytes": 610159,
+      "totalTransferredBytes": 615084,
       "jsRequestPaths": [
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js",
+        "/_next/static/chunks/webpack-efae36a65fef323c.js",
         "/_next/static/chunks/4bd1b696-1cc0061d8db089f3.js",
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
         "/_next/static/chunks/app/vi/about/page-6041625351b46fc1.js"
       ],
       "scriptTagPaths": [
@@ -679,39 +679,39 @@
         "/_next/static/chunks/794-36dff00918b67b86.js",
         "/_next/static/chunks/main-app-2ff50209c56faad3.js",
         "/_next/static/chunks/500-4af1453abe7ff604.js",
-        "/_next/static/chunks/146-a43059190cd51ca3.js",
+        "/_next/static/chunks/146-769b704347e14d09.js",
         "/_next/static/chunks/app/vi/about/page-6041625351b46fc1.js",
         "/_next/static/chunks/polyfills-42372ed130431b0a.js",
-        "/_next/static/chunks/webpack-77bfc55a2588bb8c.js"
+        "/_next/static/chunks/webpack-efae36a65fef323c.js"
       ],
       "medians": {
-        "domContentLoadedMs": 46.8,
-        "loadEventMs": 77.4,
-        "firstPaintMs": 60,
-        "firstContentfulPaintMs": 60,
+        "domContentLoadedMs": 51,
+        "loadEventMs": 81.9,
+        "firstPaintMs": 64,
+        "firstContentfulPaintMs": 64,
         "longTaskCount": 0,
         "maxLongTaskMs": 0
       },
       "samples": {
         "domContentLoadedMs": [
-          46.8,
-          14.8,
-          49.4
+          51,
+          18.7,
+          52.9
         ],
         "loadEventMs": [
-          77.4,
-          74.8,
-          78.3
+          79.8,
+          81.9,
+          83.3
         ],
         "firstPaintMs": [
-          56,
+          60,
           96,
-          60
+          64
         ],
         "firstContentfulPaintMs": [
-          56,
+          60,
           96,
-          60
+          64
         ]
       },
       "externalRequestCount": 0,

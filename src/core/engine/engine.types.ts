@@ -110,6 +110,7 @@ export interface GameEngineSnapshot {
   readonly session: GameSession;
   readonly best: GameResult | null;
   readonly previousBest: GameResult | null;
+  readonly previousAttempt: GameResult | null;
   readonly lastSaveOutcome: SaveResultOutcome | null;
   readonly rawErrorDescription: string | null;
   readonly storageStatus: StorageStatus;

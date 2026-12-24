@@ -9,17 +9,24 @@ import {
 } from 'react';
 import { CanvasSurface, GameShell } from '../../../components/game/index.ts';
 import {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+} from '../../../core/results/index.ts';
+import {
   FIND_CENTER_DEFINITION,
   buildFindCenterShareText,
   computeFindCenterRecordImprovement,
   createFindCenterController,
+  detectFindCenterTrend,
   extractFindCenterMetadata,
   extractValidRecentCenterAttempts,
   formatAxisDeviation,
+  formatFindCenterComparison,
   formatGridDistance,
   getDeviationDirection,
   getFindCenterCorrectionHint,
   getFindCenterFeedback,
+  getFindCenterMoveInstruction,
   getShareableFindCenterUrl,
   isValidCircleChallengeGeometry,
   type FindCenterController,
@@ -92,7 +99,7 @@ export function FindCenterGame() {
     }
   }, [engine]);
 
-  const { session, previousBest, lastSaveOutcome } = snapshot;
+  const { session, previousBest, previousAttempt, lastSaveOutcome } = snapshot;
   const state = session.state;
 
   const uiState = activeController?.getUIState(snapshot) ?? {
@@ -158,6 +165,7 @@ export function FindCenterGame() {
       meta.dy,
     );
     const correctionHint = getFindCenterCorrectionHint(meta.dx, meta.dy);
+    const moveInstruction = getFindCenterMoveInstruction(meta.dx, meta.dy);
     const showZoom =
       session.result.rawError > 0 &&
       session.result.rawError <= 15 &&
@@ -170,6 +178,7 @@ export function FindCenterGame() {
       formattedError,
       feedbackText,
       correctionHint,
+      moveInstruction,
       showZoom,
     };
   }, [state, session.result]);
@@ -185,15 +194,45 @@ export function FindCenterGame() {
     return computeFindCenterRecordImprovement(session.result, previousBest);
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
-  const recentAttempts = useMemo(() => {
+  const previousAttemptComparison = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      previousAttempt === null
+    ) {
+      return null;
+    }
+    if (
+      recordImprovementDetail !== null &&
+      previousBest !== null &&
+      areResultsCanonicallyEqual(previousAttempt, previousBest)
+    ) {
+      return null;
+    }
+    return formatFindCenterComparison(
+      comparePreviousAttempt(session.result, previousAttempt),
+    );
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+
+  const validHistoryForTrend = useMemo(() => {
     if (!engine) {
       return [];
     }
     const history = engine.getHistory();
-    return extractValidRecentCenterAttempts(history);
+    return extractValidRecentCenterAttempts(history, 4);
     // Re-evaluate whenever snapshot changes (completion, input switch, retry)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, snapshot]);
+
+  const recentAttempts = useMemo(
+    () => validHistoryForTrend.slice(0, 3),
+    [validHistoryForTrend],
+  );
+
+  const trend = useMemo(
+    () => detectFindCenterTrend(validHistoryForTrend),
+    [validHistoryForTrend],
+  );
 
   const shareTextBuilder = useCallback(
     (result: NonNullable<typeof session.result>) => {
@@ -229,6 +268,7 @@ export function FindCenterGame() {
       resultShortFeedback={completedDetails?.feedbackText ?? null}
       showRawErrorDescription={false}
       resultRecordDetail={recordImprovementDetail}
+      resultPreviousAttemptComparison={previousAttemptComparison}
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
       }
@@ -240,6 +280,7 @@ export function FindCenterGame() {
             axisLabels={completedDetails.axisLabels}
             direction={completedDetails.direction}
             correctionHint={completedDetails.correctionHint}
+            moveInstruction={completedDetails.moveInstruction}
             isPerfect={session.result?.isPerfect === true}
           />
         ) : null
@@ -254,7 +295,7 @@ export function FindCenterGame() {
       }
       resultRecentContent={
         state === 'COMPLETED' && recentAttempts.length > 0 ? (
-          <RecentCenterAttempts attempts={recentAttempts} />
+          <RecentCenterAttempts attempts={recentAttempts} trend={trend} />
         ) : null
       }
       stageSlot={
@@ -292,7 +333,7 @@ export function FindCenterGame() {
               </>
             ) : null}
             {recentAttempts.length > 0 ? (
-              <RecentCenterAttempts attempts={recentAttempts} />
+              <RecentCenterAttempts attempts={recentAttempts} trend={trend} />
             ) : null}
           </>
         ) : null

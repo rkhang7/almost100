@@ -2,13 +2,13 @@
 
 import type {
   PerfectSecondAttemptRecord,
-  PerfectSecondTrend,
+  PerfectSecondExtendedTrend,
 } from '../../../games/perfect-second/index.ts';
 import styles from './PerfectSecondGame.module.css';
 
 export interface RecentAttemptsProps {
   readonly attempts: readonly PerfectSecondAttemptRecord[];
-  readonly trend: PerfectSecondTrend | null;
+  readonly trend: PerfectSecondExtendedTrend | null;
 }
 
 export function RecentAttempts({ attempts, trend }: RecentAttemptsProps) {

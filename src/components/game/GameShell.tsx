@@ -12,7 +12,10 @@ import type {
   GameEngine,
   GameEngineSnapshot,
 } from '../../core/engine/index.ts';
-import type { GameResult } from '../../core/results/index.ts';
+import type {
+  ComparisonMessage,
+  GameResult,
+} from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
 import { getNextGame } from '../../lib/gameNavigation.ts';
 import { CanvasSurface } from './CanvasSurface.tsx';
@@ -51,6 +54,7 @@ export interface GameShellProps {
   readonly resultShortFeedback?: string | null;
   readonly showRawErrorDescription?: boolean;
   readonly resultRecordDetail?: string | null;
+  readonly resultPreviousAttemptComparison?: ComparisonMessage | null;
   readonly resultSummaryContent?: ReactNode;
   readonly resultDetailsContent?: ReactNode;
   readonly resultRecentContent?: ReactNode;
@@ -80,6 +84,7 @@ export function GameShell({
   resultShortFeedback,
   showRawErrorDescription,
   resultRecordDetail,
+  resultPreviousAttemptComparison,
   resultSummaryContent,
   resultDetailsContent,
   resultRecentContent,
@@ -140,6 +145,7 @@ export function GameShell({
                 nextGame={nextGame}
                 showRawErrorDescription={showRawErrorDescription}
                 recordDetail={resultRecordDetail}
+                previousAttemptComparison={resultPreviousAttemptComparison}
                 summaryContent={resultSummaryContent}
                 detailsContent={resultDetailsContent}
                 recentContent={resultRecentContent}

@@ -43,13 +43,17 @@ export {
   type ValidStrokeValidation,
 } from './validation.ts';
 export {
+  detectPerfectCircleTrend,
   formatCircleUnits,
   formatClosureGapMessage,
   formatMaxDeviationLabel,
+  formatPerfectCircleComparison,
   formatWorstDeviationMessage,
   getInvalidStrokeMessage,
   getPerfectCircleAdvice,
   getPerfectCircleFeedback,
+  type PerfectCircleTrend,
+  type PerfectCircleTrendKind,
 } from './feedback.ts';
 export {
   CLOSURE_WEIGHT,

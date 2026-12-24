@@ -13,15 +13,20 @@ import {
   isEditableEventTarget,
   normalizePointerInputType,
 } from '../../../core/input/index.ts';
+import {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+} from '../../../core/results/index.ts';
 import { formatMilliseconds, formatSeconds, formatTimeDeviation } from '../../../core/scoring/index.ts';
 import {
   PERFECT_SECOND_DEFINITION,
   buildPerfectSecondShareText,
   computeRecordImprovementMs,
   createPerfectSecondController,
-  detectPerfectSecondTrend,
+  detectPerfectSecondExtendedTrend,
   extractPerfectSecondMetadata,
   extractValidRecentAttempts,
+  formatPerfectSecondComparison,
   getPerfectSecondFeedback,
   getShareableGameUrl,
   getTimingDirection,
@@ -56,7 +61,7 @@ export function PerfectSecondGame() {
     controllerFactory,
   });
 
-  const { session, previousBest, lastSaveOutcome } = snapshot;
+  const { session, previousBest, previousAttempt, lastSaveOutcome } = snapshot;
   const state = session.state;
 
   // On touch-first mobile devices, align initial READY group with touch after mount
@@ -377,19 +382,44 @@ export function PerfectSecondGame() {
     return `Bạn vừa chính xác hơn ${formatMilliseconds(improvementMs)}.`;
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
-  const recentAttempts = useMemo(() => {
+  const previousAttemptComparison = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      previousAttempt === null
+    ) {
+      return null;
+    }
+    if (
+      recordImprovementDetail !== null &&
+      previousBest !== null &&
+      areResultsCanonicallyEqual(previousAttempt, previousBest)
+    ) {
+      return null;
+    }
+    return formatPerfectSecondComparison(
+      comparePreviousAttempt(session.result, previousAttempt),
+    );
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+
+  const validHistoryForTrend = useMemo(() => {
     if (!engine) {
       return [];
     }
     const history = engine.getHistory();
-    return extractValidRecentAttempts(history);
+    return extractValidRecentAttempts(history, 4);
     // Re-evaluate whenever snapshot changes (completion, input switch, retry)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, snapshot]);
 
+  const recentAttempts = useMemo(
+    () => validHistoryForTrend.slice(0, 3),
+    [validHistoryForTrend],
+  );
+
   const trend = useMemo(
-    () => detectPerfectSecondTrend(recentAttempts),
-    [recentAttempts],
+    () => detectPerfectSecondExtendedTrend(validHistoryForTrend),
+    [validHistoryForTrend],
   );
 
   const shareTextBuilder = useCallback(
@@ -432,6 +462,7 @@ export function PerfectSecondGame() {
       resultShortFeedback={completedTiming?.feedbackText ?? null}
       showRawErrorDescription={false}
       resultRecordDetail={recordImprovementDetail}
+      resultPreviousAttemptComparison={previousAttemptComparison}
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
       }

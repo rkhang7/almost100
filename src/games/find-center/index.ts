@@ -36,8 +36,13 @@ export {
   type SeedProvider,
 } from './challenge.ts';
 export {
+  detectFindCenterTrend,
+  formatFindCenterComparison,
   getFindCenterCorrectionHint,
   getFindCenterFeedback,
+  getFindCenterMoveInstruction,
+  type FindCenterTrend,
+  type FindCenterTrendKind,
 } from './feedback.ts';
 export {
   FIND_CENTER_GAME_ID,

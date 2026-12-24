@@ -1,3 +1,14 @@
+export {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+  selectPreviousValidAttempt,
+} from './AttemptComparator.ts';
+export type {
+  ComparisonMessage,
+  PreviousAttemptComparison,
+  PreviousAttemptComparisonState,
+  PreviousAttemptSelectionOptions,
+} from './AttemptComparator.ts';
 export { createGameResult, isGameResult } from './GameResult.ts';
 export {
   getRecordGroup,
