@@ -296,17 +296,6 @@ export function revalidateV2Baseline(
   };
 }
 
-export function createUnmigratedInfo(): LegacyMigrationInfo {
-  return {
-    sourceVersion: LEGACY_SOURCE_VERSION,
-    migrationVersion: LEGACY_MIGRATION_VERSION,
-    status: 'not-migrated',
-    importedCount: 0,
-    skippedCount: 0,
-    isSuppressed: false,
-  };
-}
-
 function buildOutcome(
   status: LegacyMigrationOutcome['status'],
   migrated: boolean,

@@ -1,8 +1,8 @@
-# Kiến trúc Hiện tại của Almost100 (Phase 3 — P3-07)
+# Kiến trúc Hiện tại của Almost100 (Phase 3 — P3-08 Closure)
 
 - **Dự án:** Almost100 (`almost100@0.2.0`)
-- **Giai đoạn:** Phase 3 — Testing, Portability & Static Production Verification (`P3-07`)
-- **Ngày cập nhật:** 2026-12-23
+- **Giai đoạn:** Phase 3 — Final Architecture Audit & Closure (`P3-08`)
+- **Ngày cập nhật:** 2026-12-24
 - **Phạm vi:** Phản ánh kiến trúc mô-đun hoàn chỉnh của 3 trò chơi đầu, hệ thống lưu trữ V2 + di trú V1, static export `out/` gồm 6 route công khai, và hạ tầng kiểm thử dev + static production.
 
 ---
@@ -29,6 +29,7 @@ Almost100/
 │   └── score-format.js                   # Unlinked legacy formatter kept for unit parity tests
 ├── scripts/
 │   ├── audit-static.mjs                  # Static bundle/gzip & local route performance audit
+│   ├── audit-static-lib.mjs              # JS escape decoding & eager-loading detector helpers
 │   ├── normalize-export-segments.mjs     # CLI entrypoint normalizing Windows RSC segment files
 │   ├── normalize-export-segments-lib.mjs # Pure/guarded RSC segment normalizer helpers
 │   ├── run-static-tests.mjs              # Validates out/, manages ephemeral static server for test:static

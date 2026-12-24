@@ -23,6 +23,7 @@ export function SiteHeader() {
       <StorageBootstrap />
       <Link
         href="/"
+        prefetch={false}
         className={`${styles.brand} brand`}
         aria-label="Almost100 — Về trang chủ"
       >

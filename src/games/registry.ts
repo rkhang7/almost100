@@ -174,7 +174,7 @@ export function createGameRegistry(
 /**
  * Authoritative metadata definitions for the initial 3 Almost100 games.
  * All three core games are migrated with standalone static-export routes;
- * `public/prototype.html` and homepage links remain preserved until cutover.
+ * legacy `prototype.html` was retired from production in P3-06.
  */
 export const CORE_GAME_DEFINITIONS: readonly GameDefinition[] = Object.freeze([
   PERFECT_CIRCLE_DEFINITION,

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
+import { detectEagerGameLoading } from './audit-static-lib.mjs';
 import {
   startStaticServer,
   validateStaticExportDir,
@@ -368,39 +369,16 @@ async function main() {
   }
 
   // Verify homepage does not eagerly load any game-specific route script or controller
-  const homeScripts = new Set(routeMetrics.home.jsRequestPaths);
-  const gameSpecificScripts = [
-    ...routeMetrics['perfect-circle'].jsRequestPaths,
-    ...routeMetrics['find-center'].jsRequestPaths,
-    ...routeMetrics['perfect-second'].jsRequestPaths,
-  ].filter((src) => src.includes('/vi/'));
-
-  const eagerGameChunksOnHome = gameSpecificScripts.filter((src) =>
-    homeScripts.has(src),
-  );
-
-  // Also verify zero game rules/controller implementation symbols appear in homepage JS payloads
-  // (excluding lazy `loadController` dynamic import wrappers in game definitions).
-  const eagerControllerHits = [];
-  for (const scriptUrlPath of routeMetrics.home.jsRequestPaths) {
-    const cleanRel = scriptUrlPath.replace(/^\//, '');
-    const diskPath = path.join(realOutDir, cleanRel);
-    if (fs.existsSync(diskPath)) {
-      const content = fs.readFileSync(diskPath, 'utf8');
-      for (const symbol of [
-        'MAX_SAMPLES_EXCEEDED',
-        'RADIUS_TOO_SMALL',
-        'generateFindCenterChallenge',
-        'FIND_CENTER_INITIAL_KEYBOARD_AIM',
-        'Bạn đã tìm đúng tâm tuyệt đối!',
-        'Đang ẩn đồng hồ',
-      ]) {
-        if (content.includes(symbol)) {
-          eagerControllerHits.push({ script: cleanRel, symbol });
-        }
-      }
-    }
-  }
+  const eagerLoadingCheck = detectEagerGameLoading({
+    homeJsPaths: routeMetrics.home.jsRequestPaths,
+    gameRouteJsPaths: [
+      ...routeMetrics['perfect-circle'].jsRequestPaths,
+      ...routeMetrics['find-center'].jsRequestPaths,
+      ...routeMetrics['perfect-second'].jsRequestPaths,
+    ],
+    outDir: realOutDir,
+  });
+  const { eagerGameChunksOnHome, eagerControllerHits } = eagerLoadingCheck;
 
   const cpus = os.cpus();
   const auditReport = {
@@ -418,12 +396,7 @@ async function main() {
     },
     outInventory: assetInventory,
     routes: routeMetrics,
-    eagerLoadingCheck: {
-      eagerGameChunksOnHome,
-      eagerControllerHits,
-      pass:
-        eagerGameChunksOnHome.length === 0 && eagerControllerHits.length === 0,
-    },
+    eagerLoadingCheck,
   };
 
   fs.mkdirSync(path.dirname(metricsOutputPath), { recursive: true });

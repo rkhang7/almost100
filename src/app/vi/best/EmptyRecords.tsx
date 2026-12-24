@@ -25,6 +25,7 @@ export function EmptyRecords({ isTemporaryStorage }: EmptyRecordsProps) {
       <div className={styles.emptyActions}>
         <Link
           href={getGamePath(featured.slug)}
+          prefetch={false}
           className={styles.primaryBtnLink}
         >
           Chơi {featured.title}
@@ -35,12 +36,13 @@ export function EmptyRecords({ isTemporaryStorage }: EmptyRecordsProps) {
             <Link
               key={game.id}
               href={getGamePath(game.slug)}
+              prefetch={false}
               className={styles.secondaryBtn}
             >
               {game.title}
             </Link>
           ))}
-        <Link href="/" className={styles.secondaryBtn}>
+        <Link href="/" prefetch={false} className={styles.secondaryBtn}>
           Về trang chủ
         </Link>
       </div>

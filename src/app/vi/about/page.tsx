@@ -99,7 +99,11 @@ export default function AboutPage() {
                 <p>
                   {GAME_RULE_EXPLANATIONS[game.id] ?? game.description}
                 </p>
-                <Link href={getGamePath(game.slug)} className={styles.gamePlayLink}>
+                <Link
+                  href={getGamePath(game.slug)}
+                  prefetch={false}
+                  className={styles.gamePlayLink}
+                >
                   Chơi {game.title}
                 </Link>
               </article>
@@ -157,17 +161,21 @@ export default function AboutPage() {
             </li>
             <li>
               Bạn có thể xem chi tiết và xóa từng nhóm hoặc toàn bộ lịch sử bất
-              cứ lúc nào tại trang <Link href="/vi/best/">Kỷ lục cá nhân</Link>.
+              cứ lúc nào tại trang <Link href="/vi/best/" prefetch={false}>Kỷ lục cá nhân</Link>.
             </li>
           </ul>
           <div className={styles.actionsRow}>
-            <Link href={getGamePath(featured.slug)} className={styles.primaryLink}>
+            <Link
+              href={getGamePath(featured.slug)}
+              prefetch={false}
+              className={styles.primaryLink}
+            >
               Thử {featured.title}
             </Link>
-            <Link href="/vi/best/" className={styles.secondaryLink}>
+            <Link href="/vi/best/" prefetch={false} className={styles.secondaryLink}>
               Xem kỷ lục
             </Link>
-            <Link href="/" className={styles.secondaryLink}>
+            <Link href="/" prefetch={false} className={styles.secondaryLink}>
               Về trang chủ
             </Link>
           </div>

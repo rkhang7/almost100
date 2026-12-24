@@ -136,15 +136,22 @@ export function useGameEngine(options: UseGameEngineOptions): UseGameEngineResul
     }
 
     if (!initialController && definition.loadController) {
-      void definition.loadController().then((factory) => {
-        if (cancelled) {
-          return;
-        }
-        const loadedController = factory();
-        nextEngine.setController(loadedController);
-        setController(loadedController);
-        void nextEngine.prepare(initialSeed);
-      });
+      void definition
+        .loadController()
+        .then((factory) => {
+          if (cancelled) {
+            return;
+          }
+          const loadedController = factory();
+          nextEngine.setController(loadedController);
+          setController(loadedController);
+          void nextEngine.prepare(initialSeed);
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setController(null);
+          }
+        });
     } else {
       void nextEngine.prepare(initialSeed);
     }

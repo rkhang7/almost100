@@ -223,6 +223,7 @@ export function PersonalRecords() {
                         <Link
                           key={game.id}
                           href={getGamePath(game.slug)}
+                          prefetch={false}
                           className={styles.secondaryBtn}
                         >
                           Chơi {game.title}

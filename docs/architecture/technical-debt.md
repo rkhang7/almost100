@@ -1,9 +1,9 @@
 # Sổ theo dõi Nợ Kỹ thuật & Lỗi tồn đọng — Almost100 (AUD-14)
 
 - **Dự án:** Almost100 (`almost100@0.2.0`)
-- **Giai đoạn:** Phase 3 — Testing, Portability & Static Production Verification (`P3-07`)
-- **Ngày cập nhật:** 2026-12-23
-- **Nguyên tắc:** Trạng thái các mục nợ kỹ thuật được cập nhật trung thực theo bằng chứng mã nguồn và kết quả kiểm thử thực tế tại `P3-07`.
+- **Giai đoạn:** Phase 3 — Final Audit & Closure (`P3-08`)
+- **Ngày cập nhật:** 2026-12-24
+- **Nguyên tắc:** Trạng thái các mục nợ kỹ thuật được cập nhật trung thực theo bằng chứng mã nguồn và kết quả kiểm thử thực tế tại `P3-08`.
 
 ---
 
@@ -27,13 +27,14 @@
 | `ISSUE-P3-10` | Static export normalizer xử lý tệp ngoài phạm vi RSC | Medium | **Closed** | Đã siết `scripts/normalize-export-segments-lib.mjs` chỉ nhận tệp văn bản RSC segment hợp lệ (`__PAGE__.txt`, `__DEFAULT__.txt`, `_tree.txt`, `_head.txt`, `_full.txt`), chặn asset ngoài RSC, bỏ qua symlink, phát hiện xung đột, giữ tính lũy đẳng và thêm 8 unit test. |
 | `ISSUE-P3-11` | Thiếu script & bộ test xác minh production static `out/` trong review | High | **Closed** | Đã tạo `scripts/static-server.mjs`, `scripts/run-static-tests.mjs`, `playwright.static.config.ts`, `tests/static/*.spec.ts` (44 tests), và lệnh `npm run test:static` + `npm run check:release`. |
 | `ISSUE-P3-12` | Tính di động hạ tầng test, helper & độ ổn định | Medium | **Closed (Local Win11 verified; POSIX/Firefox/WebKit pending)** | Đã loại bỏ phụ thuộc `npm.exe`, gom helper, chuẩn hóa timing, chạy `--repeat-each=3` đạt `132/132 PASS`, tạo `audit:static` và CI workflow `.github/workflows/verify.yml`. |
+| `MED-P308-01` | Nguy cơ bỏ sót âm tính giả khi kiểm tra eager-loading (`OBS-P3-14`) | Medium | **Closed** | `scripts/audit-static-lib.mjs` giải mã escape `\xXX`/`\uXXXX` của SWC/Terser và kiểm tra chuỗi đặc thù của cả 3 game trên mọi JS chunk của `/`, kèm 3 unit test (`tests/audit-static.test.mjs`). |
 
 ---
 
 ## 2. Hạn chế Còn tồn đọng Chuyển tiếp
 
-1. **Kiểm thử trên thiết bị vật lý (`BUG-01`, `docs/testing/manual-device-qa.md`):** Toàn bộ kiểm thử tự động thực hiện trên Chromium headless mô phỏng trên Windows 11. Windows Chrome/Edge, Android Chrome, iPhone Safari, stylus, chuyển tab thật và clipboard thực tế hiện ở trạng thái **`NOT RUN`**.
+1. **Kiểm thử trên thiết bị vật lý (`BUG-01`, `OBS-P3-15`, `docs/testing/manual-device-qa.md`):** Toàn bộ kiểm thử tự động thực hiện trên Chromium headless mô phỏng trên Windows 11. Windows Chrome/Edge, Android Chrome, iPhone Safari, stylus, chuyển tab thật và clipboard thực tế hiện ở trạng thái **`NOT RUN`**.
 2. **Trình duyệt Firefox & WebKit:** Chưa được cài đặt trong môi trường Windows 11 cục bộ (`NOT RUN — ENVIRONMENT LIMITATION`). Bộ smoke test di động không dùng CDP (`tests/static/cross-browser-smoke.spec.ts`) đã sẵn sàng khi cài thêm binary.
-3. **Thực thi CI Ubuntu từ xa:** `.github/workflows/verify.yml` đã sẵn sàng nhưng chưa được chạy trên GitHub Actions runner thật.
+3. **Thực thi CI Ubuntu từ xa (`OBS-P3-13`):** `.github/workflows/verify.yml` đã sẵn sàng nhưng chưa được chạy trên GitHub Actions runner thật.
 4. **Mở rộng Phase 4:** G04–G10, SEO đầy đủ (`sitemap.xml`, `robots.txt`, canonical, Open Graph), và đa ngôn ngữ `/en/` chưa thuộc phạm vi Phase 3.
 5. **Tệp `public/score-format.js`:** Vẫn giữ nguyên trong `public/` (không liên kết từ UI/HTML production) để duy trì nguyên vẹn các unit test parity hiện có (`tests/score-format.test.mjs`, `tests/scoring-formatter-parity.test.mjs`).
