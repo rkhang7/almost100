@@ -55,6 +55,43 @@
   color: var(--ink);
 }
 
+.legendDetails {
+  width: 100%;
+  border-top: 1px solid rgba(35, 26, 66, 0.14);
+  padding-top: 2px;
+}
+
+.legendSummary {
+  cursor: pointer;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+
+.legendSummary::-webkit-details-marker {
+  display: none;
+}
+
+.legendSummary::after {
+  content: '▾';
+  font-size: 12px;
+}
+
+.legendDetails[open] .legendSummary::after {
+  transform: rotate(180deg);
+}
+
+.legendSummary:focus-visible {
+  outline: 3px solid #2970ef;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 .legendRow {
   display: flex;
   align-items: center;
@@ -62,18 +99,19 @@
   gap: 4px 9px;
   font-size: 11.5px;
   font-weight: bold;
-  padding-top: 4px;
-  border-top: 1px solid rgba(35, 26, 66, 0.14);
+  padding-top: 5px;
 }
 
 .legendItem {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
 
 .legendLineStroke,
 .legendLineRef,
+.legendLineOutward,
+.legendLineInward,
 .legendLineGap,
 .legendMarkerWorst,
 .legendMarkerStart,
@@ -95,6 +133,20 @@
   border-top: 3px dashed #15803d;
 }
 
+.legendLineOutward {
+  width: 16px;
+  height: 4px;
+  border-radius: 99px;
+  background: #dc2626;
+}
+
+.legendLineInward {
+  width: 16px;
+  height: 4px;
+  border-radius: 99px;
+  background: #1d4ed8;
+}
+
 .legendLineGap {
   width: 16px;
   height: 0;
@@ -104,7 +156,7 @@
 .legendMarkerWorst {
   width: 12px;
   height: 12px;
-  background: #ea431f;
+  background: #f97316;
   border: 1.5px solid #fff;
   box-shadow: 0 0 0 1px var(--ink);
   transform: rotate(45deg);
@@ -294,10 +346,305 @@
   overflow-wrap: anywhere;
 }
 
+/* Secondary inspection toolbar (P4-02.4A) */
+.inspectionToolbar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.inspectBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 13px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fffdf6;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: bold;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inspectBtn:hover {
+  background: #fff;
+}
+
+.inspectBtnActive {
+  background: #e9e0ff;
+}
+
+.inspectBtn:focus-visible,
+.zoomBtn:focus-visible,
+.modalCloseBtn:focus-visible {
+  outline: 4px solid #2970ef;
+  outline-offset: 2px;
+}
+
+/* Vector Precision Magnifier Panel */
+.magnifierPanel {
+  width: 100%;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fffdf6;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.magnifierHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.magnifierTitle {
+  margin: 0;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.magnifierZoomBadge {
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.zoomBtnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zoomBtn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.zoomBtnActive {
+  background: var(--purple);
+  color: #fff;
+}
+
+.magnifierBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.magnifierCanvasWrap {
+  width: 180px;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fffdf6;
+}
+
+.magnifierCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.magnifierInfo {
+  flex: 1 1 150px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.magnifierSummary,
+.magnifierMeta,
+.magnifierNotice,
+.magnifierHint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.magnifierSummary {
+  font-weight: bold;
+}
+
+.magnifierTinyNote {
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  background: #fff4af;
+  font-size: 12.5px;
+  font-weight: bold;
+  color: var(--ink);
+}
+
+.dirBadgeOutward,
+.dirBadgeInward {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  font-size: 11.5px;
+  font-weight: bold;
+}
+
+.dirBadgeOutward {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.dirBadgeInward {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+/* Expanded Inspection Modal Dialog */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(35, 26, 66, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modalDialog {
+  width: min(760px, 100%);
+  max-height: calc(100dvh - 32px);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 6px 8px var(--ink);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modalTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modalTitle {
+  margin: 0;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: clamp(18px, 3vw, 22px);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.modalScoreBadge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #fffdf6;
+  color: var(--purple);
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 15px;
+}
+
+.modalHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modalCloseBtn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.modalCanvasWrap {
+  width: min(100%, calc(100dvh - 200px), 580px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fffdf6;
+}
+
+.modalCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.modalSummary {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--ink);
+}
+
 @media (max-width: 768px) {
   .questionLead,
   .pointerHint {
     text-align: center;
+  }
+
+  .inspectionToolbar {
+    justify-content: center;
+  }
+
+  .magnifierCanvasWrap {
+    width: 160px;
   }
 
   .resultCard {
@@ -339,8 +686,22 @@
 
 @media (max-width: 360px) {
   .resultCard,
-  .recentSection {
-    padding: 10px;
+  .recentSection,
+  .magnifierPanel {
+    padding: 9px;
+  }
+
+  .inspectBtn {
+    font-size: 12.5px;
+    padding: 7px 10px;
+  }
+
+  .magnifierCanvasWrap {
+    width: 148px;
+  }
+
+  .modalDialog {
+    padding: 10px 12px;
   }
 
   .metricsGrid {

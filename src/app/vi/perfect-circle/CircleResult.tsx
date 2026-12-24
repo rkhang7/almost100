@@ -61,43 +61,56 @@ export function CircleResult({
         </p>
       ) : null}
 
-      <div className={styles.legendRow} aria-label="Chú giải hình vẽ">
-        <span className={styles.legendItem}>
-          <span className={styles.legendLineStroke} aria-hidden="true" />
-          <span>Nét vẽ</span>
-        </span>
-        <span className={styles.legendItem}>
-          <span className={styles.legendLineRef} aria-hidden="true" />
-          <span>Vòng chuẩn</span>
-        </span>
-        {!isPerfect ? (
+      <details className={styles.legendDetails} data-testid="circle-legend-details">
+        <summary className={styles.legendSummary}>Chú giải màu &amp; ký hiệu</summary>
+        <div className={styles.legendRow} aria-label="Chú giải hình vẽ">
           <span className={styles.legendItem}>
-            <span className={styles.legendMarkerWorst} aria-hidden="true" />
-            <span>Lệch nhiều nhất</span>
+            <span className={styles.legendLineStroke} aria-hidden="true" />
+            <span>Nét vẽ gốc</span>
           </span>
-        ) : null}
-        {hasClosureGap ? (
-          <>
+          <span className={styles.legendItem}>
+            <span className={styles.legendLineRef} aria-hidden="true" />
+            <span>Vòng chuẩn</span>
+          </span>
+          {!isPerfect ? (
+            <>
+              <span className={styles.legendItem}>
+                <span className={styles.legendLineOutward} aria-hidden="true" />
+                <span>Lệch ra ngoài</span>
+              </span>
+              <span className={styles.legendItem}>
+                <span className={styles.legendLineInward} aria-hidden="true" />
+                <span>Lõm vào trong</span>
+              </span>
+              <span className={styles.legendItem}>
+                <span className={styles.legendMarkerWorst} aria-hidden="true" />
+                <span>Lệch nhiều nhất</span>
+              </span>
+            </>
+          ) : null}
+          {hasClosureGap ? (
+            <>
+              <span className={styles.legendItem}>
+                <span className={styles.legendMarkerStart} aria-hidden="true" />
+                <span>Bắt đầu</span>
+              </span>
+              <span className={styles.legendItem}>
+                <span className={styles.legendMarkerEnd} aria-hidden="true" />
+                <span>Kết thúc</span>
+              </span>
+              <span className={styles.legendItem}>
+                <span className={styles.legendLineGap} aria-hidden="true" />
+                <span>Khe hở</span>
+              </span>
+            </>
+          ) : (
             <span className={styles.legendItem}>
               <span className={styles.legendMarkerStart} aria-hidden="true" />
-              <span>Bắt đầu</span>
+              <span>Điểm đầu &amp; cuối</span>
             </span>
-            <span className={styles.legendItem}>
-              <span className={styles.legendMarkerEnd} aria-hidden="true" />
-              <span>Kết thúc</span>
-            </span>
-            <span className={styles.legendItem}>
-              <span className={styles.legendLineGap} aria-hidden="true" />
-              <span>Khe hở</span>
-            </span>
-          </>
-        ) : (
-          <span className={styles.legendItem}>
-            <span className={styles.legendMarkerStart} aria-hidden="true" />
-            <span>Điểm đầu &amp; cuối</span>
-          </span>
-        )}
-      </div>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

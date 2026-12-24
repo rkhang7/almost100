@@ -12,10 +12,12 @@ import {
   areResultsCanonicallyEqual,
   comparePreviousAttempt,
 } from '../../../core/results/index.ts';
-import { formatPercentError } from '../../../core/scoring/index.ts';
+import { formatPercentError, formatScoreResult } from '../../../core/scoring/index.ts';
 import {
+  CIRCLE_MAGNIFIER_DEFAULT_ZOOM,
   PERFECT_CIRCLE_DEFINITION,
   buildPerfectCircleShareText,
+  computeOverlayResetState,
   computePerfectCircleRecordImprovement,
   createPerfectCircleController,
   detectPerfectCircleTrend,
@@ -25,17 +27,27 @@ import {
   formatPerfectCircleComparison,
   getInvalidStrokeMessage,
   getShareablePerfectCircleUrl,
+  type CircleZoomLevel,
   type PerfectCircleController,
 } from '../../../games/perfect-circle/index.ts';
 import { useGameEngine } from '../../../hooks/useGameEngine.ts';
 import { CircleDeviationDetail } from './CircleDeviationDetail.tsx';
+import { CircleExpandedModal } from './CircleExpandedModal.tsx';
+import { CircleInspectionToolbar } from './CircleInspectionToolbar.tsx';
+import { CircleMagnifierPanel } from './CircleMagnifierPanel.tsx';
 import { CircleResult } from './CircleResult.tsx';
 import styles from './PerfectCircleGame.module.css';
 import { RecentCircleAttempts } from './RecentCircleAttempts.tsx';
 
 export function PerfectCircleGame() {
   const controllerRef = useRef<PerfectCircleController | null>(null);
+  const expandTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [, setUiRevision] = useState(0);
+  const [magnifierOpen, setMagnifierOpen] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState<CircleZoomLevel>(
+    CIRCLE_MAGNIFIER_DEFAULT_ZOOM,
+  );
+  const [expandedOpen, setExpandedOpen] = useState(false);
 
   const controllerFactory = useCallback(() => {
     const ctrl = createPerfectCircleController();
@@ -80,11 +92,33 @@ export function PerfectCircleGame() {
   const { session, previousBest, previousAttempt, lastSaveOutcome } = snapshot;
   const state = session.state;
 
+  const resetInspectionState = useCallback(() => {
+    const clean = computeOverlayResetState();
+    setMagnifierOpen(clean.magnifierOpen);
+    setZoomLevel(clean.zoomLevel);
+    setExpandedOpen(clean.expandedOpen);
+    activeController?.setShowOverlays(clean.showOverlays);
+  }, [activeController]);
+
+  // Ensure visual inspection panels always close whenever the round leaves COMPLETED
+  useEffect(() => {
+    if (state !== 'COMPLETED') {
+      setMagnifierOpen(false);
+      setZoomLevel(CIRCLE_MAGNIFIER_DEFAULT_ZOOM);
+      setExpandedOpen(false);
+    }
+  }, [state]);
+
   const uiState = activeController?.getUIState(snapshot) ?? {
     isDrawing: false,
     lastInvalidReason: null,
     lastEvaluation: null,
+    showOverlays: false,
   };
+
+  const handleToggleOverlays = useCallback(() => {
+    activeController?.toggleOverlays();
+  }, [activeController]);
 
   const completedMeta = useMemo(() => {
     if (state !== 'COMPLETED' || session.result === null) {
@@ -165,94 +199,131 @@ export function PerfectCircleGame() {
       : session.feedbackMessage;
 
   return (
-    <GameShell
-      definition={PERFECT_CIRCLE_DEFINITION}
-      engine={engine}
-      snapshot={snapshot}
-      controller={controller}
-      activeStatusLabel={activeStatusLabel}
-      activeFeedbackMessage={activeFeedbackMessage}
-      onRetry={() => {
-        void retry();
-      }}
-      onCancel={(reason) => {
-        cancel(reason);
-      }}
-      resultCopyTextBuilder={shareTextBuilder}
-      resultCopyButtonLabel="Thách bạn"
-      resultShortFeedback={
-        evalData?.feedbackText ?? session.result?.summaryText ?? null
-      }
-      showRawErrorDescription={false}
-      resultRecordDetail={recordImprovementDetail}
-      resultPreviousAttemptComparison={previousAttemptComparison}
-      isPerfectCelebration={
-        state === 'COMPLETED' && session.result?.isPerfect === true
-      }
-      resultSummaryContent={
-        completedMeta ? (
-          <CircleResult
-            isPerfect={session.result?.isPerfect === true}
-            hasClosureGap={completedMeta.closureGap > 0}
-            rmsPercentText={formatPercentError(
-              (completedMeta.rmsError / completedMeta.radius) * 100,
-            )}
-            closureGapUnitsText={
-              completedMeta.closureGap > 0
-                ? formatCircleUnits(completedMeta.closureGap)
-                : null
-            }
-            adviceText={evalData?.adviceText ?? null}
-            worstDeviationText={evalData?.worstDeviationText ?? null}
-            closureGapText={evalData?.closureGapText ?? null}
-          />
-        ) : null
-      }
-      resultDetailsContent={
-        completedMeta ? (
-          <CircleDeviationDetail
-            meta={completedMeta}
-            scoreFormatted={evalData?.formattedScore ?? null}
-          />
-        ) : null
-      }
-      resultRecentContent={
-        state === 'COMPLETED' && recentAttempts.length > 0 ? (
-          <RecentCircleAttempts attempts={recentAttempts} trend={trend} />
-        ) : null
-      }
-      stageSlot={
-        <div className={styles.boardStage}>
-          <CanvasSurface
-            engine={engine}
-            snapshot={snapshot}
-            definition={PERFECT_CIRCLE_DEFINITION}
-            surfaceBackground="#fffdf6"
-            useCoalescedEvents={true}
-            ariaLabel="Bảng vẽ vòng tròn. Nhấn giữ bằng chuột, cảm ứng hoặc bút rồi vẽ một vòng quanh chấm giữa."
-          />
-        </div>
-      }
-      extraPanelContent={
-        state !== 'COMPLETED' ? (
-          <>
-            {state === 'READY' || state === 'PLAYING' ? (
-              <>
-                <p className={styles.questionLead}>
-                  Bạn có thể vẽ một vòng tròn hoàn hảo?
-                </p>
-                <p className={styles.pointerHint}>
-                  Trò chơi này cần thao tác vẽ bằng chuột, cảm ứng hoặc bút; các
-                  nút điều hướng và Chơi lại vẫn dùng được bằng bàn phím.
-                </p>
-              </>
-            ) : null}
-            {recentAttempts.length > 0 ? (
-              <RecentCircleAttempts attempts={recentAttempts} trend={trend} />
-            ) : null}
-          </>
-        ) : null
-      }
-    />
+    <>
+      <GameShell
+        definition={PERFECT_CIRCLE_DEFINITION}
+        engine={engine}
+        snapshot={snapshot}
+        controller={controller}
+        activeStatusLabel={activeStatusLabel}
+        activeFeedbackMessage={activeFeedbackMessage}
+        onRetry={() => {
+          resetInspectionState();
+          void retry();
+        }}
+        onCancel={(reason) => {
+          resetInspectionState();
+          cancel(reason);
+        }}
+        resultCopyTextBuilder={shareTextBuilder}
+        resultCopyButtonLabel="Thách bạn"
+        resultShortFeedback={
+          evalData?.feedbackText ?? session.result?.summaryText ?? null
+        }
+        showRawErrorDescription={false}
+        resultRecordDetail={recordImprovementDetail}
+        resultPreviousAttemptComparison={previousAttemptComparison}
+        isPerfectCelebration={
+          state === 'COMPLETED' && session.result?.isPerfect === true
+        }
+        resultSummaryContent={
+          completedMeta ? (
+            <CircleResult
+              isPerfect={session.result?.isPerfect === true}
+              hasClosureGap={completedMeta.closureGap > 0}
+              rmsPercentText={formatPercentError(
+                (completedMeta.rmsError / completedMeta.radius) * 100,
+              )}
+              closureGapUnitsText={
+                completedMeta.closureGap > 0
+                  ? formatCircleUnits(completedMeta.closureGap)
+                  : null
+              }
+              adviceText={evalData?.adviceText ?? null}
+              worstDeviationText={evalData?.worstDeviationText ?? null}
+              closureGapText={evalData?.closureGapText ?? null}
+            />
+          ) : null
+        }
+        resultDetailsContent={
+          completedMeta ? (
+            <>
+              {evalData ? (
+                <CircleInspectionToolbar
+                  showOverlays={uiState.showOverlays}
+                  onToggleOverlays={handleToggleOverlays}
+                  magnifierOpen={magnifierOpen}
+                  onToggleMagnifier={() => setMagnifierOpen((open) => !open)}
+                  expandedOpen={expandedOpen}
+                  onOpenExpanded={() => setExpandedOpen(true)}
+                  expandedTriggerRef={expandTriggerRef}
+                />
+              ) : null}
+              {evalData && magnifierOpen ? (
+                <CircleMagnifierPanel
+                  evaluation={evalData}
+                  zoomLevel={zoomLevel}
+                  onChangeZoom={setZoomLevel}
+                  showOverlays={uiState.showOverlays}
+                />
+              ) : null}
+              <CircleDeviationDetail
+                meta={completedMeta}
+                scoreFormatted={evalData?.formattedScore ?? null}
+              />
+            </>
+          ) : null
+        }
+        resultRecentContent={
+          state === 'COMPLETED' && recentAttempts.length > 0 ? (
+            <RecentCircleAttempts attempts={recentAttempts} trend={trend} />
+          ) : null
+        }
+        stageSlot={
+          <div className={styles.boardStage}>
+            <CanvasSurface
+              engine={engine}
+              snapshot={snapshot}
+              definition={PERFECT_CIRCLE_DEFINITION}
+              surfaceBackground="#fffdf6"
+              useCoalescedEvents={true}
+              ariaLabel="Bảng vẽ vòng tròn. Nhấn giữ bằng chuột, cảm ứng hoặc bút rồi vẽ một vòng quanh chấm giữa."
+            />
+          </div>
+        }
+        extraPanelContent={
+          state !== 'COMPLETED' ? (
+            <>
+              {state === 'READY' || state === 'PLAYING' ? (
+                <>
+                  <p className={styles.questionLead}>
+                    Bạn có thể vẽ một vòng tròn hoàn hảo?
+                  </p>
+                  <p className={styles.pointerHint}>
+                    Trò chơi này cần thao tác vẽ bằng chuột, cảm ứng hoặc bút; các
+                    nút điều hướng và Chơi lại vẫn dùng được bằng bàn phím.
+                  </p>
+                </>
+              ) : null}
+              {recentAttempts.length > 0 ? (
+                <RecentCircleAttempts attempts={recentAttempts} trend={trend} />
+              ) : null}
+            </>
+          ) : null
+        }
+      />
+
+      {state === 'COMPLETED' && evalData && session.result ? (
+        <CircleExpandedModal
+          open={expandedOpen}
+          evaluation={evalData}
+          formattedScore={formatScoreResult(session.result)}
+          showOverlays={uiState.showOverlays}
+          onToggleOverlays={handleToggleOverlays}
+          onClose={() => setExpandedOpen(false)}
+          returnFocusRef={expandTriggerRef}
+        />
+      ) : null}
+    </>
   );
 }

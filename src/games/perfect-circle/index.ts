@@ -76,9 +76,32 @@ export {
 } from './rules.ts';
 export {
   renderPerfectCircleBoard,
+  renderPerfectCircleMagnifier,
   type Canvas2DLike,
+  type PerfectCircleMagnifierRenderParams,
   type PerfectCircleRenderParams,
 } from './renderer.ts';
+export {
+  CIRCLE_MAGNIFIER_BASE_SPAN,
+  CIRCLE_MAGNIFIER_DEFAULT_ZOOM,
+  CIRCLE_MAGNIFIER_ZOOM_LEVELS,
+  MIN_DISTINGUISHABLE_DEVIATION_PX,
+  NEAR_EDGE_MARGIN,
+  buildCircleVisualFocus,
+  buildWorstDeviationAnnotation,
+  computeMagnifierViewport,
+  computeOverlayResetState,
+  hasEqualMaxDeviations,
+  mapLogicalToMagnifierCss,
+  projectPointOntoReferenceCircle,
+  type CircleMagnifierViewport,
+  type CircleOverlayResetState,
+  type CircleReferenceProjection,
+  type CircleVisualFocus,
+  type CircleWorstDeviationAnnotation,
+  type CircleZoomLevel,
+  type DeviationKind,
+} from './visualAnalysis.ts';
 export {
   PerfectCircleController,
   createPerfectCircleController,

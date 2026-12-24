@@ -28,6 +28,7 @@ export interface PerfectCircleUIState {
   readonly isDrawing: boolean;
   readonly lastInvalidReason: InvalidStrokeReason | null;
   readonly lastEvaluation: PerfectCircleEvaluation | null;
+  readonly showOverlays: boolean;
 }
 
 export interface PerfectCircleControllerOptions {
@@ -64,6 +65,8 @@ export class PerfectCircleController implements GameController {
   private sampleOverflow = false;
   private lastInvalidReason: InvalidStrokeReason | null = null;
   private lastEvaluation: PerfectCircleEvaluation | null = null;
+  private showOverlays = true;
+  private lastRenderContext: GameModuleContext | null = null;
   private disposed = false;
 
   public constructor(options: PerfectCircleControllerOptions = {}) {
@@ -101,11 +104,36 @@ export class PerfectCircleController implements GameController {
 
   public prepare(ctx: GameModuleContext): void {
     this.activeRoundId = ctx.roundId;
+    this.lastRenderContext = ctx;
     this.clearActiveStrokeBuffer();
     this.lastInvalidReason = null;
     this.lastEvaluation = null;
+    this.showOverlays = true;
     this.notifyUI();
     ctx.requestRender();
+  }
+
+  public getShowOverlays(): boolean {
+    return this.showOverlays;
+  }
+
+  public setShowOverlays(visible: boolean): void {
+    if (this.disposed || this.showOverlays === visible) {
+      return;
+    }
+    this.showOverlays = visible;
+    this.notifyUI();
+    this.lastRenderContext?.requestRender();
+  }
+
+  public toggleOverlays(): boolean {
+    if (this.disposed) {
+      return this.showOverlays;
+    }
+    this.showOverlays = !this.showOverlays;
+    this.notifyUI();
+    this.lastRenderContext?.requestRender();
+    return this.showOverlays;
   }
 
   public getActivePrompt(snapshot: GameEngineSnapshot): string {
@@ -131,6 +159,7 @@ export class PerfectCircleController implements GameController {
       isDrawing: !this.disposed && this.isDrawing && snapshot.session.state === 'PLAYING',
       lastInvalidReason: isReady ? this.lastInvalidReason : null,
       lastEvaluation: isCompleted ? this.lastEvaluation : null,
+      showOverlays: isCompleted ? this.showOverlays : false,
     });
   }
 
@@ -348,6 +377,7 @@ export class PerfectCircleController implements GameController {
     });
 
     if (result.accepted) {
+      this.lastRenderContext = ctx;
       this.lastInvalidReason = null;
       this.lastEvaluation = evaluation;
       this.notifyUI();
@@ -385,6 +415,8 @@ export class PerfectCircleController implements GameController {
       activeStroke: this.strokePoints,
       evaluation:
         snapshot.session.state === 'COMPLETED' ? this.lastEvaluation : null,
+      showOverlays:
+        snapshot.session.state === 'COMPLETED' ? this.showOverlays : false,
     });
   }
 
@@ -394,9 +426,11 @@ export class PerfectCircleController implements GameController {
     }
     this.disposed = true;
     this.activeRoundId = null;
+    this.lastRenderContext = null;
     this.clearActiveStrokeBuffer();
     this.lastInvalidReason = null;
     this.lastEvaluation = null;
+    this.showOverlays = true;
     this.uiListeners.clear();
   }
 }

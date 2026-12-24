@@ -1,0 +1,210 @@
+{
+  "generatedAt": "2026-12-24T10:37:30.253Z",
+  "gameId": "perfect-circle",
+  "viewports": [
+    "320x568",
+    "360x800",
+    "390x844",
+    "412x915",
+    "768x1024",
+    "1366x768",
+    "1920x1080"
+  ],
+  "summary": {
+    "totalRows": 7,
+    "scoreFullyVisibleCount": 7,
+    "errorFullyVisibleCount": 7,
+    "retryFullyVisibleCount": 7,
+    "expandedFitsViewportCount": 7,
+    "minTouchTargetsOkCount": 7,
+    "horizontalOverflowCount": 0,
+    "allCanvasBackingCorrect": true,
+    "allMagnifierBackingCorrect": true
+  },
+  "dprChecks": [
+    {
+      "dpr": 1,
+      "gameCssW": 262,
+      "gameBackingW": 262,
+      "magCssW": 156,
+      "magBackingW": 156
+    },
+    {
+      "dpr": 2,
+      "gameCssW": 262,
+      "gameBackingW": 524,
+      "magCssW": 156,
+      "magBackingW": 312
+    },
+    {
+      "dpr": 3,
+      "gameCssW": 262,
+      "gameBackingW": 786,
+      "magCssW": 156,
+      "magBackingW": 468
+    }
+  ],
+  "rows": [
+    {
+      "viewport": "320x568",
+      "dpr": 2,
+      "scrollHeight": 765,
+      "p4023ScrollHeight": 885,
+      "horizontalOverflow": false,
+      "magnifierHorizontalOverflow": false,
+      "canvasAspectDiffPx": 0,
+      "canvasBackingCorrect": true,
+      "magnifierBackingCorrect": true,
+      "scoreFullyVisible": true,
+      "errorFullyVisible": true,
+      "retryFullyVisible": true,
+      "retryRect": {
+        "x": 46.9,
+        "y": 423.8,
+        "width": 120,
+        "height": 44,
+        "bottom": 467.8
+      },
+      "expandedFitsViewport": true,
+      "minTouchTargetsOk": true
+    },
+    {
+      "viewport": "360x800",
+      "dpr": 3,
+      "scrollHeight": 987,
+      "p4023ScrollHeight": 1097,
+      "horizontalOverflow": false,
+      "magnifierHorizontalOverflow": false,
+      "canvasAspectDiffPx": 0,
+      "canvasBackingCorrect": true,
+      "magnifierBackingCorrect": true,
+      "scoreFullyVisible": true,
+      "errorFullyVisible": true,
+      "retryFullyVisible": true,
+      "retryRect": {
+        "x": 47.5,
+        "y": 635.4,
+        "width": 148,
+        "height": 44,
+        "bottom": 679.4
+      },
+      "expandedFitsViewport": true,
+      "minTouchTargetsOk": true
+    },
+    {
+      "viewport": "390x844",
+      "dpr": 3,
+      "scrollHeight": 992,
+      "p4023ScrollHeight": 1098,
+      "horizontalOverflow": false,
+      "magnifierHorizontalOverflow": false,
+      "canvasAspectDiffPx": 0,
+      "canvasBackingCorrect": true,
+      "magnifierBackingCorrect": true,
+      "scoreFullyVisible": true,
+      "errorFullyVisible": true,
+      "retryFullyVisible": true,
+      "retryRect": {
+        "x": 62.5,
+        "y": 634.5,
+        "width": 148,
+        "height": 44,
+        "bottom": 678.5
+      },
+      "expandedFitsViewport": true,
+      "minTouchTargetsOk": true
+    },
+    {
+      "viewport": "412x915",
+      "dpr": 2,
+      "scrollHeight": 995,
+      "p4023ScrollHeight": 1102,
+      "horizontalOverflow": false,
+      "magnifierHorizontalOverflow": false,
+      "canvasAspectDiffPx": 0,
+      "canvasBackingCorrect": true,
+      "magnifierBackingCorrect": true,
+      "scoreFullyVisible": true,
+      "errorFullyVisible": true,
+      "retryFullyVisible": true,
+      "retryRect": {
+        "x": 73.5,
+        "y": 637.6,
+        "width": 148,
+        "height": 44,
+        "bottom": 681.6
+      },
+      "expandedFitsViewport": true,
+      "minTouchTargetsOk": true
+    },
+    {
+      "viewport": "768x1024",
+      "dpr": 2,
+      "scrollHeight": 1024,
+      "p4023ScrollHeight": 1095,
+      "horizontalOverflow": false,
+      "magnifierHorizontalOverflow": false,
+      "canvasAspectDiffPx": 0,
+      "canvasBackingCorrect": true,
+      "magnifierBackingCorrect": true,
+      "scoreFullyVisible": true,
+      "errorFullyVisible": true,
+      "retryFullyVisible": true,
+      "retryRect": {
+        "x": 251.5,
+        "y": 649.8,
+        "width": 148,
+        "height": 44,
+        "bottom": 693.8
+      },
+      "expandedFitsViewport": true,
+      "minTouchTargetsOk": true
+    },
+    {
+      "viewport": "1366x768",
+      "dpr": 1,
+      "scrollHeight": 893,
+      "p4023ScrollHeight": 1000,
+      "horizontalOverflow": false,
+      "magnifierHorizontalOverflow": false,
+      "canvasAspectDiffPx": 0,
+      "canvasBackingCorrect": true,
+      "magnifierBackingCorrect": true,
+      "scoreFullyVisible": true,
+      "errorFullyVisible": true,
+      "retryFullyVisible": true,
+      "retryRect": {
+        "x": 771,
+        "y": 521.2,
+        "width": 148,
+        "height": 45.2,
+        "bottom": 566.4
+      },
+      "expandedFitsViewport": true,
+      "minTouchTargetsOk": true
+    },
+    {
+      "viewport": "1920x1080",
+      "dpr": 1,
+      "scrollHeight": 1080,
+      "p4023ScrollHeight": 1080,
+      "horizontalOverflow": false,
+      "magnifierHorizontalOverflow": false,
+      "canvasAspectDiffPx": 0,
+      "canvasBackingCorrect": true,
+      "magnifierBackingCorrect": true,
+      "scoreFullyVisible": true,
+      "errorFullyVisible": true,
+      "retryFullyVisible": true,
+      "retryRect": {
+        "x": 1048,
+        "y": 617.2,
+        "width": 148,
+        "height": 45.2,
+        "bottom": 662.4
+      },
+      "expandedFitsViewport": true,
+      "minTouchTargetsOk": true
+    }
+  ]
+}
