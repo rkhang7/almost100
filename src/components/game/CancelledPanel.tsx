@@ -46,7 +46,7 @@ export function CancelledPanel({
             Trang chủ
           </button>
         ) : (
-          <Link href="/" className={styles.actionLink}>
+          <Link href="/" prefetch={false} className={styles.actionLink}>
             Trang chủ
           </Link>
         )}

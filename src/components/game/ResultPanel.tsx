@@ -232,7 +232,7 @@ export function ResultPanel({
             Trang chủ
           </button>
         ) : (
-          <Link href="/" className={styles.subtleNavBtn}>
+          <Link href="/" prefetch={false} className={styles.subtleNavBtn}>
             Trang chủ
           </Link>
         )}

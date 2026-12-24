@@ -4,6 +4,7 @@ export interface FailedRequestInfo {
   readonly url: string;
   readonly reason: string;
   readonly isNavigationAbort: boolean;
+  readonly isSpeculativePrefetchAbort: boolean;
 }
 
 export interface ResponseErrorInfo {
@@ -72,9 +73,19 @@ export function attachRuntimeErrorCollectors(
 
   page.on('requestfailed', (request) => {
     const reason = request.failure()?.errorText ?? 'unknown';
+    const headers = request.headers();
     const isNavigationAbort =
       request.isNavigationRequest() && reason === 'net::ERR_ABORTED';
-    failedRequests.push({ url: request.url(), reason, isNavigationAbort });
+    const isSpeculativePrefetchAbort =
+      reason === 'net::ERR_ABORTED' &&
+      headers['next-router-prefetch'] === '1' &&
+      headers['rsc'] === '1';
+    failedRequests.push({
+      url: request.url(),
+      reason,
+      isNavigationAbort,
+      isSpeculativePrefetchAbort,
+    });
   });
 
   page.on('response', (response) => {
@@ -110,7 +121,7 @@ export function attachRuntimeErrorCollectors(
     externalRequests,
     assertNoErrors(contextLabel = 'runtime') {
       const unexpectedFailures = failedRequests.filter(
-        (req) => !req.isNavigationAbort,
+        (req) => !req.isNavigationAbort && !req.isSpeculativePrefetchAbort,
       );
       expect(
         pageErrors,

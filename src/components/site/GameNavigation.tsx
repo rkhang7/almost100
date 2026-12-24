@@ -18,6 +18,7 @@ export function GameNavigation({ nextGame }: GameNavigationProps) {
     <div className={styles.nextGameWrap}>
       <Link
         href={getGamePath(nextGame.slug)}
+        prefetch={false}
         className={styles.nextGameLink}
         data-testid="next-game-link"
         aria-label={`Chơi trò tiếp theo: ${nextGame.title}`}
