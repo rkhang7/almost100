@@ -1,28 +1,19 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import {
   detectCircleCenterFromCanvas,
   isMobileProject,
   tapOrClick,
   tapOrClickLocator,
 } from '../helpers/gameplay';
+import { waitForCanvasReady } from '../helpers/interaction';
 import {
   buildLogicalCirclePoints,
   drawLogicalStroke,
 } from '../perfect-circle/helpers';
 import { playTimedRound, openPerfectSecondWithClock } from '../perfect-second/helpers';
 
-async function waitForCanvasDrawn(page: Page): Promise<void> {
-  await expect(page.getByTestId('game-canvas')).toBeVisible();
-  await page.waitForFunction(() => {
-    const cv = document.querySelector('[data-testid="game-canvas"]') as HTMLCanvasElement | null;
-    return Boolean(cv && cv.width > 0 && cv.height > 0);
-  });
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      ),
-  );
+async function waitForCanvasDrawn(page: import('@playwright/test').Page): Promise<void> {
+  await waitForCanvasReady(page);
 }
 
 test.describe('Website Homepage, Navigation & Sharing E2E', () => {

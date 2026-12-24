@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { isMobileProject, tapOrClickLocator } from '../helpers/gameplay';
+import { waitForCanvasResizeSettlement } from '../helpers/interaction';
 import {
   assertNoHorizontalOverflow,
   assertTouchTargetSize,
@@ -110,7 +111,7 @@ test.describe('Find the Center Responsive, DPR & Resize E2E', () => {
 
     // Resize before selection
     await page.setViewportSize({ width: 780, height: 700 });
-    await page.waitForTimeout(80);
+    await waitForCanvasResizeSettlement(page);
     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'PLAYING');
 
     // Start gesture, resize mid-gesture, then move & release at exact center of resized board
@@ -119,7 +120,7 @@ test.describe('Find the Center Responsive, DPR & Resize E2E', () => {
     const drag = await startPointerDrag(page, isMobile, startPt);
 
     await page.setViewportSize({ width: 640, height: 820 });
-    await page.waitForTimeout(80);
+    await waitForCanvasResizeSettlement(page);
     const centerPtAfterResize = await logicalToCssPoint(
       canvas,
       challenge.centerX,
@@ -133,7 +134,7 @@ test.describe('Find the Center Responsive, DPR & Resize E2E', () => {
 
     // Resize after completion must never alter completed score or overflow
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.waitForTimeout(80);
+    await waitForCanvasResizeSettlement(page);
     await expect(page.getByTestId('result-score')).toHaveText('100,00%');
     await assertNoHorizontalOverflow(page, 'fc-resize-after-completed-320');
   });

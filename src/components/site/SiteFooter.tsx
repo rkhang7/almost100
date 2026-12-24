@@ -9,9 +9,9 @@ export function SiteFooter() {
         <span>· Thử thách độ chính xác</span>
       </div>
       <nav className={styles.footerLinks} aria-label="Liên kết chân trang">
-        <Link href="/">Trang chủ</Link>
-        <Link href="/vi/best/">Kỷ lục</Link>
-        <Link href="/vi/about/">Giới thiệu</Link>
+        <Link href="/" prefetch={false}>Trang chủ</Link>
+        <Link href="/vi/best/" prefetch={false}>Kỷ lục</Link>
+        <Link href="/vi/about/" prefetch={false}>Giới thiệu</Link>
       </nav>
     </footer>
   );

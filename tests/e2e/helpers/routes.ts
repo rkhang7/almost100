@@ -1,15 +1,33 @@
 import { expect, type Page } from '@playwright/test';
 
+export const ROUTES = {
+  HOME: '/',
+  PERFECT_CIRCLE: '/vi/perfect-circle/',
+  FIND_CENTER: '/vi/find-center/',
+  PERFECT_SECOND: '/vi/perfect-second/',
+  BEST: '/vi/best/',
+  ABOUT: '/vi/about/',
+} as const;
+
+export const ABSENT_LEGACY_OR_DEV_PATHS = [
+  '/prototype.html',
+  '/dev/engine-harness/',
+  '/dev/engine-harness',
+] as const;
+
 export interface ProductionRouteCheck {
   readonly name: string;
   readonly url: string;
+  readonly title: string;
+  readonly robots?: string;
   readonly waitForReady: (page: Page) => Promise<void>;
 }
 
 export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
   {
     name: 'home',
-    url: '/',
+    url: ROUTES.HOME,
+    title: 'Almost100 — Bạn có thể đạt 100%?',
     waitForReady: async (page) => {
       await expect(
         page.getByRole('heading', { level: 1, name: /Bạn có thể đạt 100%\s*\?/ }),
@@ -18,7 +36,8 @@ export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
   },
   {
     name: 'circle',
-    url: '/vi/perfect-circle/',
+    url: ROUTES.PERFECT_CIRCLE,
+    title: 'Vẽ vòng tròn — Almost100',
     waitForReady: async (page) => {
       await expect(page.getByTestId('game-canvas')).toBeVisible();
       await expect(
@@ -28,7 +47,8 @@ export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
   },
   {
     name: 'center',
-    url: '/vi/find-center/',
+    url: ROUTES.FIND_CENTER,
+    title: 'Tìm tâm — Almost100',
     waitForReady: async (page) => {
       await expect(page.getByTestId('game-canvas')).toBeVisible();
       await expect(
@@ -38,7 +58,8 @@ export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
   },
   {
     name: 'timer',
-    url: '/vi/perfect-second/',
+    url: ROUTES.PERFECT_SECOND,
+    title: 'Đếm 10 giây — Almost100',
     waitForReady: async (page) => {
       await expect(page.getByTestId('timer-surface')).toBeVisible();
       await expect(page.getByRole('button', { name: /Bắt đầu/ })).toBeVisible();
@@ -46,7 +67,9 @@ export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
   },
   {
     name: 'best',
-    url: '/vi/best/',
+    url: ROUTES.BEST,
+    title: 'Kỷ lục cá nhân — Almost100',
+    robots: 'noindex, nofollow',
     waitForReady: async (page) => {
       await expect(
         page.getByRole('heading', { level: 1, name: 'Kỷ lục cá nhân' }),
@@ -56,7 +79,8 @@ export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
   },
   {
     name: 'about',
-    url: '/vi/about/',
+    url: ROUTES.ABOUT,
+    title: 'Giới thiệu — Almost100',
     waitForReady: async (page) => {
       await expect(
         page.getByRole('heading', { level: 1, name: 'Almost100 là gì?' }),

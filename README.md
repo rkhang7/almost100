@@ -1,51 +1,108 @@
-# Almost100 • Phase 2
-Mở thư mục chứa package.json bằng Antigravity trên Windows 11. Cài Node.js 24.x kèm npm. Dùng terminal PowerShell tại thư mục này. Cần Internet khi cài thư viện.
+# Almost100
 
-~~~powershell
-node --version
-npm.cmd --version
-npm.cmd ci
-npm.cmd run check
-npm.cmd run dev
-~~~
+Static-first precision mini-games built with Next.js (`output: 'export'`, `trailingSlash: true`), TypeScript, and Playful UI:
+- **Vẽ vòng tròn** (`/vi/perfect-circle/`)
+- **Tìm tâm** (`/vi/find-center/`)
+- **Đếm 10 giây** (`/vi/perfect-second/`)
+- **Kỷ lục cá nhân** (`/vi/best/`, `noindex, nofollow`)
+- **Giới thiệu** (`/vi/about/`)
 
-Chỉ chạy tiếp khi lệnh trước thành công. Nếu phiên bản Node nhỏ hơn 24, cài Node 24 và mở lại terminal. Nếu npm không tìm thấy package.json, kiểm tra Get-Location và Test-Path .\package.json. Lần đầu không cần Git, Go, Python, WSL hay Docker. Mở URL Local do terminal in ra, mặc định http://localhost:3000. Dừng bằng Ctrl+C trước khi build lại. Không mở trực tiếp out/index.html bằng file://.
+Only exact `0` measured error earns `100,00%`; any positive error is capped at `99,99%`.
 
-## Các mốc nghiệm thu
-- P2-01 • Windows nhận Node, npm và npm ci thành công với package-lock.json.
-- P2-02 • Trang chủ Playful hiện ba thẻ, không tràn ngang ở 390 và 1366 px.
-- P2-03 • Ba nút Chơi ngay mở đúng trò. Vẽ vòng kín, chọn tâm, bấm bắt đầu/dừng. Thử lại, hủy lượt, quay lại trang chủ. Kiểm tra kỷ lục sau khi tải lại và nhãn xếp hạng mẫu.
-- P2-04 • npm.cmd run check chạy 8 test, build static ra out và typecheck. Chỉ dùng out khi triển khai bản tĩnh tại gốc domain.
-- P2-05 • Ghi lại lỗi Console và kết quả từng mục. Prompt trong docs/Antigravity-P2.md.
+---
 
-## Ranh giới
-src/app là trang chủ Next.js với Tailwind và CSS Playful. public/prototype.html là bản chuyển tiếp từ Phase 1, giữ logic riêng và dữ liệu cục bộ. src/lib/score.ts là hàm chuẩn hóa độc lập cho Phase 3, chưa được trò chơi gọi. tests kiểm tra hàm này, chưa kiểm tra giao diện. Giao diện hiện dùng tiếng Việt. Bảng hạng minh họa. Chưa triển khai API, tài khoản, quảng cáo hay VPS. Phase 3 sẽ tách game engine và tích hợp hàm chấm điểm.
+## Environment & Setup
 
-## Kiểm thử E2E với Playwright (Windows)
-Trên Windows với môi trường NVM hiện tại, sử dụng `npm.exe` trong PowerShell (không dùng `npm.cmd`):
+- **Node.js:** `>= 24` (`24.x` tested on Windows 11 via NVM)
+- **Browser Engine (Mandatory Baseline):** Playwright Chromium
 
-~~~powershell
-# Cài đặt @playwright/test (nếu chưa có trong node_modules)
-npm.exe install -D @playwright/test
-
-# Cài đặt trình duyệt Chromium độc lập cho Playwright
+### Windows 11 with NVM (`npm.exe` in PowerShell)
+```powershell
+node -v
+npm.exe -v
+npm.exe ci
 npm.exe exec -- playwright install chromium
+```
 
-# Chạy unit test, build static và TypeScript
-npm.exe run check
+### Windows Standard (`npm.cmd`)
+```cmd
+npm.cmd ci
+npx playwright install chromium
+```
 
-# Chạy toàn bộ E2E test (desktop-chromium & mobile-chromium)
+### Linux & macOS (Portable Workflow)
+> Note: Local automated verification was executed on Windows 11 (`v24.24.0`). Linux execution is configured for CI (`ubuntu-latest` in `.github/workflows/verify.yml`) and macOS follows standard POSIX Node.js conventions, though neither POSIX OS was executed locally in this environment.
+```bash
+npm ci
+npx playwright install --with-deps chromium   # Linux CI / headless
+# or on macOS: npx playwright install chromium
+```
+
+---
+
+## NPM Scripts
+
+| Script | Build `out/` Required? | Description |
+|---|---|---|
+| `npm run dev` | No | Starts Next.js development server (`next dev --webpack`). |
+| `npm run build` | Produces `out/` | Runs `next build --webpack` and `node scripts/normalize-export-segments.mjs`. |
+| `npm run preview` | **Yes** (`out/`) | Starts local static preview server (`scripts/static-server.mjs`) bound to `127.0.0.1:4173` and prints the local URL. **For local testing only — not a production deployment server.** |
+| `npm run test` | No | Runs Node native unit tests (`node --test tests/*.test.mjs`). |
+| `npm run typecheck` | No | Runs `tsc --noEmit`. |
+| `npm run check` | Produces `out/` | Runs `test`, `build`, and `typecheck`. |
+| `npm run test:e2e` | No | Runs Playwright E2E tests (`playwright.config.ts`) against `next dev` (`127.0.0.1:3100`) and the isolated legacy fixture server (`127.0.0.1:3101`). |
+| `npm run test:e2e:headed` | No | Runs Playwright E2E tests in headed mode. |
+| `npm run test:e2e:ui` | No | Opens Playwright UI mode. |
+| `npm run test:e2e:report` | No | Opens the last Playwright HTML report. |
+| `npm run test:static` | **Yes** (`out/`) | Runs production verification (`tests/static/`) via `scripts/run-static-tests.mjs` against an ephemeral `127.0.0.1` HTTP server serving `out/`. Fails immediately with an actionable error if `out/` is missing. |
+| `npm run audit:static` | **Yes** (`out/`) | Collects static asset sizes (raw & gzip) and local headless Chromium route metrics into `docs/testing/metrics/static-audit.json` (`scripts/audit-static.mjs`). Does not require internet access. |
+| `npm run check:all` | Produces `out/` | Runs `check` (`test` + `build` + `typecheck`) and `test:e2e`. |
+| `npm run check:release` | Produces `out/` once | Runs `check:all && test:static && audit:static` in sequence without duplicate builds, exiting nonzero on any failure. |
+
+---
+
+## Testing & Verification Workflows
+
+### Unit Tests
+```powershell
+npm.exe run test
+```
+Runs pure Node test suites covering scoring invariants, Vietnamese formatting parity, `GameResult` validation, `RecordComparator`, `LocalStorageAdapter`/`MemoryStorageAdapter`, V1->V2 migration, `GameEngine`/`InputAdapter`, game rules/controllers, static export normalizer (`scripts/normalize-export-segments-lib.mjs`), and local static server (`scripts/static-server-lib.mjs`).
+
+### Development E2E Suite
+```powershell
 npm.exe run test:e2e
+```
+Launches portable Node servers (`node ./node_modules/next/dist/bin/next dev ...` on `127.0.0.1:3100` and `node tests/fixtures/legacy/server.mjs` on `127.0.0.1:3101`) with `workers: 1` and `retries: 0`.
 
-# Chạy E2E có giao diện trình duyệt hoặc UI mode
-npm.exe run test:e2e:headed
-npm.exe run test:e2e:ui
+### Production Preview & Static Verification
+```powershell
+npm.exe run build
+npm.exe run preview        # Interactive local preview at http://127.0.0.1:4173
+npm.exe run test:static    # Automated production verification against out/
+npm.exe run audit:static   # Generates docs/testing/metrics/static-audit.json
+```
 
-# Chạy đầy đủ check + E2E
-npm.exe run check:all
+### Full Release Gate
+```powershell
+npm.exe run check:release
+```
 
-# Mở báo cáo HTML sau khi chạy E2E
-npm.exe run test:e2e:report
-~~~
+### Optional Cross-Browser Smoke Testing
+Only Chromium is required for baseline verification. If Firefox or WebKit binaries are installed separately (`npx playwright install firefox webkit`), you can run the portable non-CDP smoke suite:
+```powershell
+$env:PW_CROSS_BROWSER = '1'
+npm.exe exec -- playwright test -c playwright.static.config.ts tests/static/cross-browser-smoke.spec.ts --project=firefox-desktop --project=webkit-desktop
+```
 
-Playwright tự khởi động Next.js dev server tại `http://127.0.0.1:3100` (`reuseExistingServer: false`) và lưu ảnh chụp màn hình kiểm thử tại `docs/screenshots/p2-02/`.
+### CI Workflow
+An optional GitHub Actions workflow is provided at `.github/workflows/verify.yml` (`ubuntu-latest`, Node 24, `npm ci`, Chromium install, `npm test`, `npm run typecheck`, `npm run build`, `npm run test:e2e`, `npm run test:static`, `npm run audit:static`). Remote CI execution remains unverified until executed on a GitHub-hosted runner.
+
+---
+
+## Known Limitations
+
+- **Physical-Device Manual QA:** Emulated Chromium cannot fully verify real touch/stylus sampling cadence, physical iOS Safari/Android Chrome behavior, native clipboard permission prompts, or OS-level `document.hidden` tab switching (`BUG-01`). See [docs/testing/manual-device-qa.md](file:///d:/SourceCode/Test/AI/Almost100/docs/testing/manual-device-qa.md).
+- **Pointer-Only Drawing:** `Vẽ vòng tròn` (`/vi/perfect-circle/`) requires mouse, touch, or pen drawing input on `<canvas>`; navigation, cancellation, retry, sharing, and detail panels remain keyboard-accessible.
+- **Static Export Normalization (Windows):** Next.js `16.5.3` on Windows emits nested `__next.*` segment directories during `output: 'export'`; `scripts/normalize-export-segments.mjs` safely duplicates recognized RSC segment `.txt` files to dot-delimited filenames during `npm run build`.
+- **Legacy Formatter Asset:** `public/score-format.js` remains unlinked in `public/` solely to support existing CommonJS parity tests without modifying baseline test contracts; no production route loads or links to it.

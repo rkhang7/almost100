@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { isMobileProject, parseViScore, tapOrClickLocator } from '../helpers/gameplay';
+import { waitForAnimationFrames } from '../helpers/interaction';
 import {
   GAME_ROUTE,
   openPerfectSecondWithClock,
@@ -32,8 +33,8 @@ test.describe('Perfect Second Gameplay E2E', () => {
     await expect(page.getByRole('button', { name: 'Bắt đầu' })).toBeVisible();
     await expect(page.getByTestId('personal-best-value')).toHaveText('—');
 
-    // Does not auto-start
-    await page.waitForTimeout(150);
+    // Does not auto-start across rendered frames
+    await waitForAnimationFrames(page, 3);
     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'READY');
 
     await saveP303Screenshot(page, testInfo, 'timer-ready');

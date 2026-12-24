@@ -1,15 +1,24 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import { expect, type CDPSession, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import {
   FIND_CENTER_INITIAL_KEYBOARD_AIM,
   FIND_CENTER_LOGICAL_SIZE,
   generateFindCenterChallenge,
   type FindCenterChallenge,
 } from '../../../src/games/find-center/index.ts';
-import { getScreenshotPrefix, type Point } from '../helpers/gameplay';
+import type { Point } from '../helpers/canvas';
+import { logicalPointToCss } from '../helpers/canvas';
+import {
+  startPointerDragSession,
+  waitForCanvasReady,
+} from '../helpers/interaction';
+import { ROUTES } from '../helpers/routes';
+import {
+  savePrefixedScreenshotFile,
+  saveScreenshotFile,
+} from '../helpers/screenshots';
 
-export const GAME_ROUTE = '/vi/find-center/';
+export const GAME_ROUTE = ROUTES.FIND_CENTER;
 export const P304_SCREENSHOT_DIR = path.resolve(
   process.cwd(),
   'docs/screenshots/p3-04',
@@ -20,45 +29,28 @@ export async function saveP304Screenshot(
   testInfo: TestInfo,
   name: string,
 ): Promise<string> {
-  fs.mkdirSync(P304_SCREENSHOT_DIR, { recursive: true });
-  const fileName = `${getScreenshotPrefix(testInfo)}-${name}.png`;
-  const filePath = path.join(P304_SCREENSHOT_DIR, fileName);
-  await page.screenshot({
-    path: filePath,
+  return savePrefixedScreenshotFile(page, testInfo, P304_SCREENSHOT_DIR, name, {
     fullPage: true,
-    animations: 'disabled',
   });
-  return filePath;
 }
 
 export async function saveNamedScreenshot(
   page: Page,
   fileName: string,
 ): Promise<string> {
-  fs.mkdirSync(P304_SCREENSHOT_DIR, { recursive: true });
-  const filePath = path.join(P304_SCREENSHOT_DIR, `${fileName}.png`);
-  await page.screenshot({
-    path: filePath,
+  return saveScreenshotFile(page, P304_SCREENSHOT_DIR, fileName, {
     fullPage: true,
-    animations: 'disabled',
   });
-  return filePath;
 }
 
-/**
- * Installs an isolated Playwright test fixture over Web Crypto `getRandomValues`
- * so deterministic seeded challenges can be verified end-to-end without exposing
- * any test-only hooks or answer coordinates in production code.
- *
- * Keeps the active seed index pinned across React Strict Mode double-mounts until
- * `advanceDeterministicSeed(page)` is called prior to retrying.
- */
 export async function installDeterministicSeedSequence(
   page: Page,
   seedPairs: readonly (readonly [number, number])[],
 ): Promise<readonly FindCenterChallenge[]> {
   const expected = seedPairs.map(([a, b]) =>
-    generateFindCenterChallenge(`fc-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`),
+    generateFindCenterChallenge(
+      `fc-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`,
+    ),
   );
 
   await page.addInitScript((pairs: readonly (readonly [number, number])[]) => {
@@ -109,19 +101,7 @@ export async function openFindCenter(page: Page): Promise<void> {
     'PLAYING',
     { timeout: 15_000 },
   );
-  await expect(page.getByTestId('game-canvas')).toBeVisible();
-  // Ensure canvas has drawn the initial challenge circle
-  await page.waitForFunction(() => {
-    const cv = document.querySelector('[data-testid="game-canvas"]') as HTMLCanvasElement | null;
-    if (!cv || cv.width === 0 || cv.height === 0) return false;
-    const ctx = cv.getContext('2d');
-    if (!ctx) return false;
-    const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
-    for (let i = 3; i < data.length; i += 400) {
-      if (data[i] > 20) return true;
-    }
-    return false;
-  });
+  await waitForCanvasReady(page, { requirePaintedPixels: true });
 }
 
 export async function logicalToCssPoint(
@@ -129,14 +109,12 @@ export async function logicalToCssPoint(
   logicalX: number,
   logicalY: number,
 ): Promise<Point> {
-  const box = await canvas.boundingBox();
-  if (!box) {
-    throw new Error('logicalToCssPoint: canvas has no boundingBox');
-  }
-  return {
-    x: box.x + (logicalX / FIND_CENTER_LOGICAL_SIZE) * box.width,
-    y: box.y + (logicalY / FIND_CENTER_LOGICAL_SIZE) * box.height,
-  };
+  return logicalPointToCss(
+    canvas,
+    logicalX,
+    logicalY,
+    FIND_CENTER_LOGICAL_SIZE,
+  );
 }
 
 export interface ActiveDragHandle {
@@ -151,102 +129,8 @@ export async function startPointerDrag(
   startPt: Point,
   initialMovePt?: Point,
 ): Promise<ActiveDragHandle> {
-  let current = startPt;
-  let closed = false;
-
-  if (isMobile) {
-    const cdp: CDPSession = await page.context().newCDPSession(page);
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x: startPt.x, y: startPt.y, id: 0 }],
-    });
-    if (initialMovePt) {
-      current = initialMovePt;
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ x: initialMovePt.x, y: initialMovePt.y, id: 0 }],
-      });
-    }
-
-    return {
-      async moveTo(pt: Point) {
-        if (closed) return;
-        current = pt;
-        await cdp.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [{ x: pt.x, y: pt.y, id: 0 }],
-        });
-      },
-      async releaseAt(pt?: Point) {
-        if (closed) return;
-        closed = true;
-        try {
-          if (pt) {
-            current = pt;
-            await cdp.send('Input.dispatchTouchEvent', {
-              type: 'touchMove',
-              touchPoints: [{ x: pt.x, y: pt.y, id: 0 }],
-            });
-          }
-          await cdp.send('Input.dispatchTouchEvent', {
-            type: 'touchEnd',
-            touchPoints: [],
-          });
-        } finally {
-          await cdp.detach();
-        }
-        await page.waitForTimeout(120);
-      },
-      async cancel() {
-        if (closed) return;
-        closed = true;
-        try {
-          await cdp.send('Input.dispatchTouchEvent', {
-            type: 'touchCancel',
-            touchPoints: [],
-          });
-        } finally {
-          await cdp.detach();
-        }
-        await page.waitForTimeout(120);
-      },
-    };
-  }
-
-  await page.mouse.move(startPt.x, startPt.y);
-  await page.mouse.down();
-  if (initialMovePt) {
-    current = initialMovePt;
-    await page.mouse.move(initialMovePt.x, initialMovePt.y);
-  }
-
-  return {
-    async moveTo(pt: Point) {
-      if (closed) return;
-      current = pt;
-      await page.mouse.move(pt.x, pt.y);
-    },
-    async releaseAt(pt?: Point) {
-      if (closed) return;
-      closed = true;
-      if (pt) {
-        current = pt;
-        await page.mouse.move(pt.x, pt.y);
-      }
-      await page.mouse.up();
-    },
-    async cancel() {
-      if (closed) return;
-      closed = true;
-      await page.getByTestId('game-canvas').dispatchEvent('pointercancel', {
-        bubbles: true,
-        isPrimary: true,
-        pointerId: 1,
-        pointerType: 'mouse',
-      });
-      await page.mouse.up();
-    },
-  };
+  const initialPoints = initialMovePt ? [startPt, initialMovePt] : [startPt];
+  return startPointerDragSession(page, isMobile, initialPoints);
 }
 
 export async function performDragSelection(

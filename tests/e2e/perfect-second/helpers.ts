@@ -1,13 +1,14 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { expect, type Page, type TestInfo } from '@playwright/test';
+import { tapOrClickLocator } from '../helpers/interaction';
+import { ROUTES } from '../helpers/routes';
 import {
-  getScreenshotPrefix,
   isMobileProject,
-  tapOrClickLocator,
-} from '../helpers/gameplay';
+  savePrefixedScreenshotFile,
+  saveScreenshotFile,
+} from '../helpers/screenshots';
 
-export const GAME_ROUTE = '/vi/perfect-second/';
+export const GAME_ROUTE = ROUTES.PERFECT_SECOND;
 export const P303_SCREENSHOT_DIR = path.resolve(
   process.cwd(),
   'docs/screenshots/p3-03',
@@ -18,29 +19,18 @@ export async function saveP303Screenshot(
   testInfo: TestInfo,
   name: string,
 ): Promise<string> {
-  fs.mkdirSync(P303_SCREENSHOT_DIR, { recursive: true });
-  const fileName = `${getScreenshotPrefix(testInfo)}-${name}.png`;
-  const filePath = path.join(P303_SCREENSHOT_DIR, fileName);
-  await page.screenshot({
-    path: filePath,
+  return savePrefixedScreenshotFile(page, testInfo, P303_SCREENSHOT_DIR, name, {
     fullPage: true,
-    animations: 'disabled',
   });
-  return filePath;
 }
 
 export async function saveResponsiveScreenshot(
   page: Page,
   name: string,
 ): Promise<string> {
-  fs.mkdirSync(P303_SCREENSHOT_DIR, { recursive: true });
-  const filePath = path.join(P303_SCREENSHOT_DIR, `${name}.png`);
-  await page.screenshot({
-    path: filePath,
+  return saveScreenshotFile(page, P303_SCREENSHOT_DIR, name, {
     fullPage: true,
-    animations: 'disabled',
   });
-  return filePath;
 }
 
 export async function openPerfectSecondWithClock(

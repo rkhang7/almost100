@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { isMobileProject, tapOrClickLocator } from '../helpers/gameplay';
+import { waitForCanvasResizeSettlement } from '../helpers/interaction';
 import {
   assertNoHorizontalOverflow,
   assertTouchTargetSize,
@@ -70,7 +71,7 @@ test.describe('GameShell Responsive Layout E2E', () => {
     expect(Math.abs(before.cssW - before.cssH)).toBeLessThanOrEqual(2);
 
     await page.setViewportSize({ width: 520, height: 700 });
-    await page.waitForTimeout(100);
+    await waitForCanvasResizeSettlement(page);
 
     const after = await page.getByTestId('game-canvas').evaluate((el) => {
       const cv = el as HTMLCanvasElement;

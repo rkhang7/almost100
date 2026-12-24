@@ -58,6 +58,7 @@ a {
 button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
+input:focus-visible,
 [tabindex]:focus-visible {
   outline: 4px solid #2970ef;
   outline-offset: 3px;

@@ -38,12 +38,17 @@ export default function Home() {
           <div className={styles.heroActions}>
             <Link
               href={featuredPath}
+              prefetch={false}
               className={styles.heroPrimaryCta}
               data-testid="hero-try-now"
             >
               Thử ngay
             </Link>
-            <Link href="/vi/best/" className={styles.heroSecondaryCta}>
+            <Link
+              href="/vi/best/"
+              prefetch={false}
+              className={styles.heroSecondaryCta}
+            >
               Kỷ lục
             </Link>
           </div>

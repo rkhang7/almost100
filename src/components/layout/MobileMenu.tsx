@@ -90,6 +90,7 @@ export function MobileMenu({ currentPath = '/' }: MobileMenuProps) {
         >
           <Link
             href="/vi/best/"
+            prefetch={false}
             aria-current={isBest ? 'page' : undefined}
             className={isBest ? styles.mobileMenuActive : styles.mobileMenuLink}
             onClick={() => setOpen(false)}
@@ -98,6 +99,7 @@ export function MobileMenu({ currentPath = '/' }: MobileMenuProps) {
           </Link>
           <Link
             href="/vi/about/"
+            prefetch={false}
             aria-current={isAbout ? 'page' : undefined}
             className={isAbout ? styles.mobileMenuActive : styles.mobileMenuLink}
             onClick={() => setOpen(false)}

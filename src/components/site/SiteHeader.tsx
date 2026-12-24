@@ -35,6 +35,7 @@ export function SiteHeader() {
       >
         <Link
           href="/vi/best/"
+          prefetch={false}
           aria-current={isBest ? 'page' : undefined}
           className={isBest ? styles.navActive : styles.navLink}
         >
@@ -42,6 +43,7 @@ export function SiteHeader() {
         </Link>
         <Link
           href="/vi/about/"
+          prefetch={false}
           aria-current={isAbout ? 'page' : undefined}
           className={isAbout ? styles.navActive : styles.navLink}
         >

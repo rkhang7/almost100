@@ -55,6 +55,9 @@ server.listen(port, host, () => {
 
 const shutdown = () => {
   server.close(() => process.exit(0));
+  if (typeof server.closeAllConnections === 'function') {
+    server.closeAllConnections();
+  }
 };
 
 process.on('SIGINT', shutdown);

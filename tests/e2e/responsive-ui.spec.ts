@@ -7,6 +7,7 @@ import {
   tapOrClick,
   tapOrClickLocator,
 } from './helpers/gameplay';
+import { waitForCanvasResizeSettlement } from './helpers/interaction';
 import {
   assertInsideViewport,
   assertNoHorizontalOverflow,
@@ -350,7 +351,7 @@ test.describe('Responsive UI & Gameplay Experience', () => {
     expect(Math.abs(portraitArt.width - portraitArt.height)).toBeLessThanOrEqual(1);
 
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForTimeout(100);
+    await waitForCanvasResizeSettlement(page);
     const landscapeArt = await getRequiredBox(canvas, 'Landscape canvas');
     expect(Math.abs(landscapeArt.width - landscapeArt.height)).toBeLessThanOrEqual(1);
     assertInsideViewport(landscapeArt, { width: 844, height: 390 }, 'Landscape canvas');

@@ -1,14 +1,24 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test, type CDPSession, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import {
   PERFECT_CIRCLE_CENTER_X,
   PERFECT_CIRCLE_CENTER_Y,
   PERFECT_CIRCLE_LOGICAL_SIZE,
 } from '../../../src/games/perfect-circle/index.ts';
-import { getScreenshotPrefix, type Point } from '../helpers/gameplay';
+import type { Point } from '../helpers/canvas';
+import { logicalPointsToCss } from '../helpers/canvas';
+import {
+  drawCssStroke,
+  startPointerDragSession,
+  waitForCanvasReady,
+} from '../helpers/interaction';
+import { ROUTES } from '../helpers/routes';
+import {
+  savePrefixedScreenshotFile,
+  saveScreenshotFile,
+} from '../helpers/screenshots';
 
-export const GAME_ROUTE = '/vi/perfect-circle/';
+export const GAME_ROUTE = ROUTES.PERFECT_CIRCLE;
 export const P305_SCREENSHOT_DIR = path.resolve(
   process.cwd(),
   'docs/screenshots/p3-05',
@@ -20,15 +30,7 @@ export async function saveP305Screenshot(
   name: string,
   opts: { fullPage?: boolean } = {},
 ): Promise<string> {
-  fs.mkdirSync(P305_SCREENSHOT_DIR, { recursive: true });
-  const fileName = `${getScreenshotPrefix(testInfo)}-${name}.png`;
-  const filePath = path.join(P305_SCREENSHOT_DIR, fileName);
-  await page.screenshot({
-    path: filePath,
-    fullPage: opts.fullPage ?? true,
-    animations: 'disabled',
-  });
-  return filePath;
+  return savePrefixedScreenshotFile(page, testInfo, P305_SCREENSHOT_DIR, name, opts);
 }
 
 export async function saveNamedScreenshot(
@@ -36,14 +38,7 @@ export async function saveNamedScreenshot(
   fileName: string,
   opts: { fullPage?: boolean } = {},
 ): Promise<string> {
-  fs.mkdirSync(P305_SCREENSHOT_DIR, { recursive: true });
-  const filePath = path.join(P305_SCREENSHOT_DIR, `${fileName}.png`);
-  await page.screenshot({
-    path: filePath,
-    fullPage: opts.fullPage ?? true,
-    animations: 'disabled',
-  });
-  return filePath;
+  return saveScreenshotFile(page, P305_SCREENSHOT_DIR, fileName, opts);
 }
 
 export async function openPerfectCircle(page: Page): Promise<void> {
@@ -52,26 +47,14 @@ export async function openPerfectCircle(page: Page): Promise<void> {
     'data-game-state',
     'READY',
   );
-  await expect(page.getByTestId('game-canvas')).toBeVisible();
-  await page.waitForFunction(() => {
-    const cv = document.querySelector('[data-testid="game-canvas"]') as HTMLCanvasElement | null;
-    if (!cv || cv.width === 0 || cv.height === 0) return false;
-    return true;
-  });
+  await waitForCanvasReady(page);
 }
 
 export async function logicalStrokeToCss(
   canvas: Locator,
   points: readonly Point[],
 ): Promise<Point[]> {
-  const box = await canvas.boundingBox();
-  if (!box) {
-    throw new Error('logicalStrokeToCss: canvas has no boundingBox');
-  }
-  return points.map((pt) => ({
-    x: box.x + (pt.x / PERFECT_CIRCLE_LOGICAL_SIZE) * box.width,
-    y: box.y + (pt.y / PERFECT_CIRCLE_LOGICAL_SIZE) * box.height,
-  }));
+  return logicalPointsToCss(canvas, points, PERFECT_CIRCLE_LOGICAL_SIZE);
 }
 
 export function buildLogicalCirclePoints(options: {
@@ -116,37 +99,7 @@ export async function drawLogicalStroke(
     logicalPoints,
   );
   if (cssPoints.length === 0) return;
-
-  if (isMobile) {
-    const cdp: CDPSession = await page.context().newCDPSession(page);
-    try {
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [{ x: cssPoints[0].x, y: cssPoints[0].y, id: 0 }],
-      });
-      for (let i = 1; i < cssPoints.length; i += 1) {
-        await cdp.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [{ x: cssPoints[i].x, y: cssPoints[i].y, id: 0 }],
-        });
-      }
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchEnd',
-        touchPoints: [],
-      });
-    } finally {
-      await cdp.detach();
-    }
-    await page.waitForTimeout(150);
-    return;
-  }
-
-  await page.mouse.move(cssPoints[0].x, cssPoints[0].y);
-  await page.mouse.down();
-  for (let i = 1; i < cssPoints.length; i += 1) {
-    await page.mouse.move(cssPoints[i].x, cssPoints[i].y);
-  }
-  await page.mouse.up();
+  await drawCssStroke(page, isMobile, cssPoints);
 }
 
 export async function startPartialLogicalStroke(
@@ -161,88 +114,22 @@ export async function startPartialLogicalStroke(
     page.getByTestId('game-canvas'),
     logicalPoints,
   );
-  let closed = false;
+  const session = await startPointerDragSession(page, isMobile, cssPoints);
 
-  if (isMobile) {
-    const cdp: CDPSession = await page.context().newCDPSession(page);
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x: cssPoints[0].x, y: cssPoints[0].y, id: 0 }],
-    });
-    for (let i = 1; i < cssPoints.length; i += 1) {
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ x: cssPoints[i].x, y: cssPoints[i].y, id: 0 }],
-      });
-    }
-    return {
-      async finish(finalPt?: Point) {
-        if (closed) return;
-        closed = true;
-        try {
-          if (finalPt) {
-            const [cPt] = await logicalStrokeToCss(
-              page.getByTestId('game-canvas'),
-              [finalPt],
-            );
-            await cdp.send('Input.dispatchTouchEvent', {
-              type: 'touchMove',
-              touchPoints: [{ x: cPt.x, y: cPt.y, id: 0 }],
-            });
-          }
-          await cdp.send('Input.dispatchTouchEvent', {
-            type: 'touchEnd',
-            touchPoints: [],
-          });
-        } finally {
-          await cdp.detach();
-        }
-        await page.waitForTimeout(150);
-      },
-      async cancel() {
-        if (closed) return;
-        closed = true;
-        try {
-          await cdp.send('Input.dispatchTouchEvent', {
-            type: 'touchCancel',
-            touchPoints: [],
-          });
-        } finally {
-          await cdp.detach();
-        }
-        await page.waitForTimeout(150);
-      },
-    };
-  }
-
-  await page.mouse.move(cssPoints[0].x, cssPoints[0].y);
-  await page.mouse.down();
-  for (let i = 1; i < cssPoints.length; i += 1) {
-    await page.mouse.move(cssPoints[i].x, cssPoints[i].y);
-  }
   return {
     async finish(finalPt?: Point) {
-      if (closed) return;
-      closed = true;
       if (finalPt) {
         const [cPt] = await logicalStrokeToCss(
           page.getByTestId('game-canvas'),
           [finalPt],
         );
-        await page.mouse.move(cPt.x, cPt.y);
+        await session.releaseAt(cPt);
+        return;
       }
-      await page.mouse.up();
+      await session.releaseAt();
     },
     async cancel() {
-      if (closed) return;
-      closed = true;
-      await page.getByTestId('game-canvas').dispatchEvent('pointercancel', {
-        bubbles: true,
-        isPrimary: true,
-        pointerId: 1,
-        pointerType: 'mouse',
-      });
-      await page.mouse.up();
+      await session.cancel();
     },
   };
 }

@@ -24,7 +24,7 @@ export function GameCard({ game }: GameCardProps) {
         <h2 className={styles.cardTitle}>{game.title}</h2>
         <p className={styles.cardDesc}>{game.description}</p>
         <GameCardBestSlot gameId={game.id} />
-        <Link href={href} className={styles.cta}>
+        <Link href={href} prefetch={false} className={styles.cta}>
           Chơi ngay
         </Link>
       </div>

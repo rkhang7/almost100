@@ -1,14 +1,17 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import {
   detectCircleCenterFromCanvas,
-  getScreenshotPrefix,
   isMobileProject,
   tapOrClick,
   tapOrClickLocator,
 } from '../helpers/gameplay';
+import { waitForCanvasReady } from '../helpers/interaction';
 import { assertNoHorizontalOverflow } from '../helpers/responsive';
+import {
+  savePrefixedScreenshotFile,
+  saveScreenshotFile,
+} from '../helpers/screenshots';
 import {
   buildLogicalCirclePoints,
   drawLogicalStroke,
@@ -21,17 +24,7 @@ import {
 const P306_SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots/p3-06');
 
 async function waitForCanvasDrawn(page: Page): Promise<void> {
-  await expect(page.getByTestId('game-canvas')).toBeVisible();
-  await page.waitForFunction(() => {
-    const cv = document.querySelector('[data-testid="game-canvas"]') as HTMLCanvasElement | null;
-    return Boolean(cv && cv.width > 0 && cv.height > 0);
-  });
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      ),
-  );
+  await waitForCanvasReady(page);
 }
 
 async function saveP306Screenshot(
@@ -39,14 +32,7 @@ async function saveP306Screenshot(
   fileName: string,
   fullPage = true,
 ): Promise<string> {
-  fs.mkdirSync(P306_SCREENSHOT_DIR, { recursive: true });
-  const filePath = path.join(P306_SCREENSHOT_DIR, fileName);
-  await page.screenshot({
-    path: filePath,
-    fullPage,
-    animations: 'disabled',
-  });
-  return filePath;
+  return saveScreenshotFile(page, P306_SCREENSHOT_DIR, fileName, { fullPage });
 }
 
 async function savePrefixedScreenshot(
@@ -55,7 +41,9 @@ async function savePrefixedScreenshot(
   name: string,
   fullPage = true,
 ): Promise<string> {
-  return saveP306Screenshot(page, `${getScreenshotPrefix(testInfo)}-${name}.png`, fullPage);
+  return savePrefixedScreenshotFile(page, testInfo, P306_SCREENSHOT_DIR, name, {
+    fullPage,
+  });
 }
 
 test.describe('Website Responsive Matrix & P3-06 Evidence Screenshots', () => {

@@ -1,17 +1,16 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import {
   detectCircleCenterFromCanvas,
   drawStroke,
   generateCirclePoints,
-  getScreenshotPrefix,
   isMobileProject,
   legacyViewUrl,
   parseViScore,
   tapOrClick,
   tapOrClickLocator,
 } from '../helpers/gameplay';
+import { savePrefixedScreenshotFile } from '../helpers/screenshots';
 
 const P2042_SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots/p2-04-2');
 
@@ -20,15 +19,9 @@ async function saveP2042Screenshot(
   testInfo: TestInfo,
   name: string,
 ): Promise<string> {
-  fs.mkdirSync(P2042_SCREENSHOT_DIR, { recursive: true });
-  const fileName = `${getScreenshotPrefix(testInfo)}-${name}.png`;
-  const filePath = path.join(P2042_SCREENSHOT_DIR, fileName);
-  await page.screenshot({
-    path: filePath,
+  return savePrefixedScreenshotFile(page, testInfo, P2042_SCREENSHOT_DIR, name, {
     fullPage: true,
-    animations: 'disabled',
   });
-  return filePath;
 }
 
 test.describe('Precision & Score Display (BUG-02)', () => {

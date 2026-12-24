@@ -5,6 +5,7 @@ import {
   isMobileProject,
   tapOrClickLocator,
 } from '../helpers/gameplay';
+import { waitForAnimationFrames } from '../helpers/interaction';
 
 const HARNESS_URL = '/dev/engine-harness/';
 
@@ -65,7 +66,7 @@ test.describe('InputAdapter & Coordinate Mapping E2E', () => {
       } finally {
         await cdp.detach();
       }
-      await page.waitForTimeout(300);
+      await waitForAnimationFrames(page, 2);
     } else {
       await page.mouse.move(box!.x + box!.width * 0.3, box!.y + box!.height * 0.3);
       await page.mouse.down();

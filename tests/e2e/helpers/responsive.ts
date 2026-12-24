@@ -1,8 +1,11 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
+import { saveScreenshotFile } from './screenshots';
 
-export const P2043_SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots/p2-04-3');
+export const P2043_SCREENSHOT_DIR = path.resolve(
+  process.cwd(),
+  'docs/screenshots/p2-04-3',
+);
 
 export interface Box {
   x: number;
@@ -30,7 +33,26 @@ export const VIEWPORT_MATRIX: ViewportSpec[] = [
   { name: 'desktop-1920', width: 1920, height: 1080, isMobileLayout: false, normalFit: true },
 ];
 
-export async function getRequiredBox(locator: Locator, label: string): Promise<Box> {
+export const RESPONSIVE_AUDIT_VIEWPORTS: readonly {
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+}[] = [
+  { name: '320x568', width: 320, height: 568 },
+  { name: '360x800', width: 360, height: 800 },
+  { name: '375x812', width: 375, height: 812 },
+  { name: '390x844', width: 390, height: 844 },
+  { name: '430x932', width: 430, height: 932 },
+  { name: '768x1024', width: 768, height: 1024 },
+  { name: '1024x768', width: 1024, height: 768 },
+  { name: '1366x768', width: 1366, height: 768 },
+  { name: '1920x1080', width: 1920, height: 1080 },
+];
+
+export async function getRequiredBox(
+  locator: Locator,
+  label: string,
+): Promise<Box> {
   await expect(locator, `${label} should be visible`).toBeVisible();
   const box = await locator.boundingBox();
   expect(box, `${label} should have a boundingBox`).not.toBeNull();
@@ -39,7 +61,8 @@ export async function getRequiredBox(locator: Locator, label: string): Promise<B
 
 export function boxesOverlap(a: Box, b: Box, tolerance = 1): boolean {
   const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
-  const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  const overlapY =
+    Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
   return overlapX > tolerance && overlapY > tolerance;
 }
 
@@ -49,12 +72,14 @@ export function assertInsideViewport(
   label: string,
   tolerance = 2,
 ): void {
-  expect(box.x, `${label} left edge (${box.x}) should be >= -${tolerance}`).toBeGreaterThanOrEqual(
-    -tolerance,
-  );
-  expect(box.y, `${label} top edge (${box.y}) should be >= -${tolerance}`).toBeGreaterThanOrEqual(
-    -tolerance,
-  );
+  expect(
+    box.x,
+    `${label} left edge (${box.x}) should be >= -${tolerance}`,
+  ).toBeGreaterThanOrEqual(-tolerance);
+  expect(
+    box.y,
+    `${label} top edge (${box.y}) should be >= -${tolerance}`,
+  ).toBeGreaterThanOrEqual(-tolerance);
   expect(
     box.x + box.width,
     `${label} right edge (${box.x + box.width}) should fit within ${viewport.width}`,
@@ -65,7 +90,10 @@ export function assertInsideViewport(
   ).toBeLessThanOrEqual(viewport.height + tolerance);
 }
 
-export async function assertNoHorizontalOverflow(page: Page, label: string): Promise<void> {
+export async function assertNoHorizontalOverflow(
+  page: Page,
+  label: string,
+): Promise<void> {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,
@@ -76,10 +104,15 @@ export async function assertNoHorizontalOverflow(page: Page, label: string): Pro
   ).toBeLessThanOrEqual(clientWidth);
 }
 
-export function assertTouchTargetSize(box: Box, label: string, minSize = 44): void {
-  expect(box.width, `${label} width (${box.width}) should be >= ${minSize}`).toBeGreaterThanOrEqual(
-    minSize - 0.5,
-  );
+export function assertTouchTargetSize(
+  box: Box,
+  label: string,
+  minSize = 44,
+): void {
+  expect(
+    box.width,
+    `${label} width (${box.width}) should be >= ${minSize}`,
+  ).toBeGreaterThanOrEqual(minSize - 0.5);
   expect(
     box.height,
     `${label} height (${box.height}) should be >= ${minSize}`,
@@ -91,12 +124,7 @@ export async function saveP2043Screenshot(
   fileName: string,
   fullPage = false,
 ): Promise<string> {
-  fs.mkdirSync(P2043_SCREENSHOT_DIR, { recursive: true });
-  const filePath = path.join(P2043_SCREENSHOT_DIR, fileName);
-  await page.screenshot({
-    path: filePath,
+  return saveScreenshotFile(page, P2043_SCREENSHOT_DIR, fileName, {
     fullPage,
-    animations: 'disabled',
   });
-  return filePath;
 }

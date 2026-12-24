@@ -54,7 +54,11 @@ export function RecordGameCard({
         >
           {game.title}
         </h2>
-        <Link href={getGamePath(game.slug)} className={styles.primaryBtnLink}>
+        <Link
+          href={getGamePath(game.slug)}
+          className={styles.primaryBtnLink}
+          aria-label={`Chơi lại ${game.title}`}
+        >
           Chơi lại
         </Link>
       </div>

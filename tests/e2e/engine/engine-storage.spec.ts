@@ -1,11 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import {
-  getScreenshotPrefix,
   isMobileProject,
   tapOrClickLocator,
 } from '../helpers/gameplay';
+import { savePrefixedScreenshotFile } from '../helpers/screenshots';
 
 const P302_SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots/p3-02');
 const HARNESS_URL = '/dev/engine-harness/';
@@ -15,15 +14,9 @@ async function saveP302Screenshot(
   testInfo: TestInfo,
   name: string,
 ): Promise<string> {
-  fs.mkdirSync(P302_SCREENSHOT_DIR, { recursive: true });
-  const fileName = `${getScreenshotPrefix(testInfo)}-${name}.png`;
-  const filePath = path.join(P302_SCREENSHOT_DIR, fileName);
-  await page.screenshot({
-    path: filePath,
+  return savePrefixedScreenshotFile(page, testInfo, P302_SCREENSHOT_DIR, name, {
     fullPage: true,
-    animations: 'disabled',
   });
-  return filePath;
 }
 
 test.describe('GameEngine Storage Fallback & Conflict E2E', () => {
