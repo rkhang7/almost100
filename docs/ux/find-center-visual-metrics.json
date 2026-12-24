@@ -1,0 +1,15 @@
+{
+  "phase": "P4-02.4B",
+  "game": "find-center",
+  "nodeVersion": "v24.24.0",
+  "arch": "arm64",
+  "viewportsChecked": ["390x844", "1280x720"],
+  "horizontalOverflow": false,
+  "minTouchTargetPx": 44,
+  "retryPreserved": true,
+  "scoreIntegrityPreserved": true,
+  "storageSchemaChanged": false,
+  "magnifierDefaultMode": "auto",
+  "keyboardStepNormal": 1,
+  "keyboardStepShift": 10
+}

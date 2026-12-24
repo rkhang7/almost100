@@ -51,9 +51,10 @@
 
 - `STATIC-ROUTE-01` (`desktop-chromium` × 10): **10/10 PASS** (10,3s)
 - `STATIC-ROUTE-01` (`mobile-chromium` × 5): **5/5 PASS** (4,8s)
-- `npm run test:static`: **46/46 PASS** (45,0s)
-- `npm run audit:static`: **PASS** (65 files, 0 eager game chunks)
-- `npm run check:release`: Đang hoàn tất trong phiên (xem tóm tắt cuối cùng).
+- `npm run test` (Node.js `v24.24.0`, `arm64`): **765/765 PASS**, `0 fail`, `0 skipped` (1,75s, `exit code 0`)
+- `npm run test:static`: **46/46 PASS** (45,8s, `exit code 0`)
+- `npm run audit:static`: **PASS** (`exit code 0`, 0 eager game chunks)
+- `npm run check:release` tổng thể sẽ được chạy và ghi nhận đầy đủ ở bước cuối của `P4-02.4B` sau khi hoàn tất mã nguồn và kiểm thử mới.
 
 ## 6. Hạn chế còn lại & Sẵn sàng cho `P4-02.4B`
 

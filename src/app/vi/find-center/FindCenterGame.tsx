@@ -29,9 +29,13 @@ import {
   getFindCenterMoveInstruction,
   getShareableFindCenterUrl,
   isValidCircleChallengeGeometry,
+  type CenterZoomMode,
   type FindCenterController,
 } from '../../../games/find-center/index.ts';
+import { formatScoreResult } from '../../../core/scoring/index.ts';
 import { useGameEngine } from '../../../hooks/useGameEngine.ts';
+import { CenterExpandedModal } from './CenterExpandedModal.tsx';
+import { CenterInspectionToolbar } from './CenterInspectionToolbar.tsx';
 import { CenterMagnifier } from './CenterMagnifier.tsx';
 import { CenterResult } from './CenterResult.tsx';
 import { CenterZoomDetail } from './CenterZoomDetail.tsx';
@@ -56,7 +60,12 @@ const PREVENT_DEFAULT_GAME_KEYS = [
 export function FindCenterGame() {
   const controllerRef = useRef<FindCenterController | null>(null);
   const stageWrapRef = useRef<HTMLDivElement | null>(null);
+  const expandTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [, setUiRevision] = useState(0);
+  const [magnifierOpenOverride, setMagnifierOpenOverride] = useState<boolean | null>(null);
+  const [zoomMode, setZoomMode] = useState<CenterZoomMode>('auto');
+  const [showProjectionGuides, setShowProjectionGuides] = useState(false);
+  const [expandedOpen, setExpandedOpen] = useState(false);
 
   const controllerFactory = useCallback(() => {
     const ctrl = createFindCenterController();
@@ -102,6 +111,16 @@ export function FindCenterGame() {
   const { session, previousBest, previousAttempt, lastSaveOutcome } = snapshot;
   const state = session.state;
 
+  // Reset inspection UI state whenever the round changes or leaves COMPLETED
+  useEffect(() => {
+    if (state !== 'COMPLETED') {
+      setMagnifierOpenOverride(null);
+      setZoomMode('auto');
+      setShowProjectionGuides(false);
+      setExpandedOpen(false);
+    }
+  }, [state, session.roundId]);
+
   const uiState = activeController?.getUIState(snapshot) ?? {
     boardMessage: null,
     isPointerDragging: false,
@@ -109,7 +128,19 @@ export function FindCenterGame() {
     keyboardAim: null,
     magnifier: null,
     lastEvaluation: null,
+    showOverlays: true,
   };
+
+  const handleToggleOverlays = useCallback(() => {
+    if (!engine || !activeController) {
+      return;
+    }
+    activeController.toggleOverlays(engine.getRoundContext());
+  }, [engine, activeController]);
+
+  const handleCloseExpanded = useCallback(() => {
+    setExpandedOpen(false);
+  }, []);
 
   const handleCanvasFocus = useCallback(() => {
     if (!engine || !activeController) {
@@ -120,7 +151,7 @@ export function FindCenterGame() {
 
   const shouldHandleKeyDown = useCallback(
     (event: KeyboardEvent): boolean => {
-      if (!engine || engine.getSnapshot().session.state !== 'PLAYING') {
+      if (expandedOpen || !engine || engine.getSnapshot().session.state !== 'PLAYING') {
         return false;
       }
       if (event.ctrlKey || event.metaKey || event.altKey) {
@@ -137,14 +168,14 @@ export function FindCenterGame() {
       }
       const targetEl = event.target instanceof Element ? event.target : null;
       const interactiveEl = targetEl?.closest(
-        'button, a, summary, [role="button"], [role="link"]',
+        'button, a, summary, [role="button"], [role="link"], [role="dialog"]',
       );
       if (interactiveEl) {
         return false;
       }
       return true;
     },
-    [engine],
+    [engine, expandedOpen],
   );
 
   const completedDetails = useMemo(() => {
@@ -251,7 +282,24 @@ export function FindCenterGame() {
         : '1 chạm'
       : undefined;
 
+  const isMagnifierOpen =
+    completedDetails !== null &&
+    (magnifierOpenOverride ?? completedDetails.showZoom);
+
+  const formattedCompletedScore =
+    state === 'COMPLETED' && session.result !== null
+      ? formatScoreResult(session.result)
+      : '—';
+
+  const handleToggleMagnifier = useCallback(() => {
+    setMagnifierOpenOverride((prev) => {
+      const current = prev ?? (completedDetails?.showZoom ?? false);
+      return !current;
+    });
+  }, [completedDetails]);
+
   return (
+    <>
     <GameShell
       definition={FIND_CENTER_DEFINITION}
       engine={engine}
@@ -259,9 +307,17 @@ export function FindCenterGame() {
       controller={controller}
       activeStatusLabel={activeStatusLabel}
       onRetry={() => {
+        setMagnifierOpenOverride(null);
+        setZoomMode('auto');
+        setShowProjectionGuides(false);
+        setExpandedOpen(false);
         void retry();
       }}
       onCancel={(reason) => {
+        setMagnifierOpenOverride(null);
+        setZoomMode('auto');
+        setShowProjectionGuides(false);
+        setExpandedOpen(false);
         cancel(reason);
       }}
       resultCopyTextBuilder={shareTextBuilder}
@@ -274,22 +330,40 @@ export function FindCenterGame() {
       }
       resultSummaryContent={
         completedDetails ? (
-          <CenterResult
-            formattedError={completedDetails.formattedError}
-            radius={completedDetails.meta.radius}
-            axisLabels={completedDetails.axisLabels}
-            direction={completedDetails.direction}
-            correctionHint={completedDetails.correctionHint}
-            moveInstruction={completedDetails.moveInstruction}
-            isPerfect={session.result?.isPerfect === true}
-          />
+          <>
+            <CenterInspectionToolbar
+              showOverlays={uiState.showOverlays}
+              onToggleOverlays={handleToggleOverlays}
+              magnifierOpen={isMagnifierOpen}
+              onToggleMagnifier={handleToggleMagnifier}
+              expandedOpen={expandedOpen}
+              onOpenExpanded={() => setExpandedOpen(true)}
+              expandedTriggerRef={expandTriggerRef}
+            />
+            <CenterResult
+              formattedError={completedDetails.formattedError}
+              radius={completedDetails.meta.radius}
+              axisLabels={completedDetails.axisLabels}
+              direction={completedDetails.direction}
+              correctionHint={completedDetails.correctionHint}
+              moveInstruction={completedDetails.moveInstruction}
+              isPerfect={session.result?.isPerfect === true}
+            />
+          </>
         ) : null
       }
       resultDetailsContent={
-        completedDetails && completedDetails.showZoom ? (
+        completedDetails && isMagnifierOpen ? (
           <CenterZoomDetail
             meta={completedDetails.meta}
             formattedError={completedDetails.formattedError}
+            zoomMode={zoomMode}
+            onChangeZoomMode={setZoomMode}
+            showOverlays={uiState.showOverlays}
+            showProjectionGuides={showProjectionGuides}
+            onToggleProjectionGuides={() =>
+              setShowProjectionGuides((prev) => !prev)
+            }
           />
         ) : null
       }
@@ -310,7 +384,7 @@ export function FindCenterGame() {
             repeatAllowedKeys={REPEAT_ALLOWED_ARROW_KEYS}
             preventDefaultKeys={PREVENT_DEFAULT_GAME_KEYS}
             shouldHandleKeyDown={shouldHandleKeyDown}
-            ariaLabel="Bảng trò chơi Tìm tâm. Chạm hoặc kéo để chọn tâm, hoặc dùng phím mũi tên để điều chỉnh và Enter để xác nhận."
+            ariaLabel="Bảng trò chơi Tìm tâm. Chạm hoặc kéo để chọn tâm, hoặc dùng phím mũi tên để điều chỉnh (Shift + mũi tên để đi 10 đơn vị) và Enter để xác nhận."
           />
           <CenterMagnifier
             magnifier={uiState.magnifier}
@@ -327,8 +401,8 @@ export function FindCenterGame() {
                   Bạn có thể tìm chính xác tâm hình tròn?
                 </p>
                 <p className={styles.keyboardHint}>
-                  Dùng phím Tab để chọn bảng chơi, phím mũi tên để chỉnh 1 đơn vị
-                  và Enter để xác nhận.
+                  Dùng Tab chọn bảng chơi, phím mũi tên chỉnh 1 đơn vị, Shift +
+                  mũi tên chỉnh 10 đơn vị và Enter để xác nhận.
                 </p>
               </>
             ) : null}
@@ -339,5 +413,22 @@ export function FindCenterGame() {
         ) : null
       }
     />
+    {completedDetails ? (
+      <CenterExpandedModal
+        open={expandedOpen}
+        meta={completedDetails.meta}
+        formattedScore={formattedCompletedScore}
+        showOverlays={uiState.showOverlays}
+        onToggleOverlays={handleToggleOverlays}
+        showProjectionGuides={showProjectionGuides}
+        onToggleProjectionGuides={() =>
+          setShowProjectionGuides((prev) => !prev)
+        }
+        isPerfect={session.result?.isPerfect === true}
+        onClose={handleCloseExpanded}
+        returnFocusRef={expandTriggerRef}
+      />
+    ) : null}
+    </>
   );
 }

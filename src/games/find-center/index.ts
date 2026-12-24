@@ -64,12 +64,37 @@ export {
   type FindCenterMetadata,
 } from './rules.ts';
 export {
+  renderFindCenterAdaptiveMagnifier,
   renderFindCenterBoard,
   renderFindCenterMagnifier,
   renderFindCenterZoomDetail,
   type Canvas2DLike,
   type FindCenterBoardRenderState,
 } from './renderer.ts';
+export {
+  CENTER_MAGNIFIER_AUTO_TARGET_RATIO,
+  CENTER_MAGNIFIER_BASE_SPAN,
+  CENTER_MAGNIFIER_DEFAULT_MODE,
+  CENTER_MAGNIFIER_EXACT_DEFAULT_ZOOM,
+  CENTER_MAGNIFIER_MARKER_PADDING_PX,
+  CENTER_MAGNIFIER_MAX_AUTO_ZOOM,
+  CENTER_MAGNIFIER_MIN_AUTO_ZOOM,
+  CENTER_MAGNIFIER_ZOOM_LEVELS,
+  buildFindCenterVisualModel,
+  chooseCenterMagnifierGridStep,
+  computeArrowheadTriangle,
+  computeCenterMagnifierViewport,
+  formatCenterZoomLabel,
+  mapLogicalToCenterMagnifierCss,
+  type ArrowheadTriangle,
+  type CenterMagnifierViewport,
+  type CenterMagnifierViewportParams,
+  type CenterMagnifierVisibilityStatus,
+  type CenterZoomLevel,
+  type CenterZoomMode,
+  type FindCenterVisualInput,
+  type FindCenterVisualModel,
+} from './visualAnalysis.ts';
 export {
   FindCenterController,
   createFindCenterController,

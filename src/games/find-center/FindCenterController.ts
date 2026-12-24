@@ -54,6 +54,7 @@ export interface FindCenterUIState {
   readonly keyboardAim: LogicalPoint | null;
   readonly magnifier: TouchMagnifierState | null;
   readonly lastEvaluation: FindCenterEvaluation | null;
+  readonly showOverlays: boolean;
 }
 
 const ARROW_STEP_DELTAS: Readonly<Record<string, Readonly<[number, number]>>> = {
@@ -87,6 +88,7 @@ export class FindCenterController implements GameController {
   private keyboardAim: LogicalPoint | null = null;
   private boardMessage: string | null = null;
   private lastEvaluation: FindCenterEvaluation | null = null;
+  private showOverlays = true;
   private disposed = false;
 
   public constructor(options: FindCenterControllerOptions = {}) {
@@ -122,6 +124,7 @@ export class FindCenterController implements GameController {
     this.keyboardAim = null;
     this.boardMessage = null;
     this.lastEvaluation = null;
+    this.showOverlays = true;
 
     const challenge = selectNextFindCenterChallenge({
       seed,
@@ -181,7 +184,29 @@ export class FindCenterController implements GameController {
         : null,
       lastEvaluation:
         snapshot.session.state === 'COMPLETED' ? this.lastEvaluation : null,
+      showOverlays: this.showOverlays,
     });
+  }
+
+  public getShowOverlays(): boolean {
+    return this.showOverlays;
+  }
+
+  public setShowOverlays(show: boolean, ctx?: GameModuleContext): void {
+    const next = Boolean(show);
+    if (this.showOverlays === next) {
+      return;
+    }
+    this.showOverlays = next;
+    this.notifyUI();
+    ctx?.requestRender();
+  }
+
+  public toggleOverlays(ctx?: GameModuleContext): boolean {
+    this.showOverlays = !this.showOverlays;
+    this.notifyUI();
+    ctx?.requestRender();
+    return this.showOverlays;
   }
 
   public activateKeyboardAim(ctx: GameModuleContext): boolean {
@@ -336,6 +361,7 @@ export class FindCenterController implements GameController {
     this.pointerAim = null;
     this.keyboardAim = null;
     this.boardMessage = null;
+    this.showOverlays = true;
     this.notifyUI();
     ctx.cancel('POINTER_CANCELLED');
   }
@@ -402,9 +428,10 @@ export class FindCenterController implements GameController {
     this.boardMessage = null;
 
     const current = this.keyboardAim ?? FIND_CENTER_INITIAL_KEYBOARD_AIM;
+    const step = event.shiftKey ? 10 : 1;
     this.keyboardAim = clampLogicalPoint(
-      current.x + delta[0],
-      current.y + delta[1],
+      current.x + delta[0] * step,
+      current.y + delta[1] * step,
     );
 
     this.notifyUI();
@@ -492,6 +519,7 @@ export class FindCenterController implements GameController {
       completedSelection,
       isPerfect:
         state === 'COMPLETED' && snapshot.session.result?.isPerfect === true,
+      showOverlays: this.showOverlays,
     });
   }
 
@@ -507,6 +535,7 @@ export class FindCenterController implements GameController {
     this.keyboardAim = null;
     this.boardMessage = null;
     this.lastEvaluation = null;
+    this.showOverlays = true;
     this.uiListeners.clear();
   }
 }

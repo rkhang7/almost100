@@ -85,6 +85,10 @@ export function CenterResult({
               <span className={styles.legendMarkerSelected} aria-hidden="true" />
               <span>Bạn chọn</span>
             </span>
+            <span className={styles.legendItem}>
+              <span className={styles.legendMarkerArrow} aria-hidden="true" />
+              <span>Hướng điều chỉnh</span>
+            </span>
           </>
         )}
       </div>
