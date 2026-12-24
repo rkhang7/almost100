@@ -43,7 +43,10 @@ export function getPerfectSecondFeedback(rawError: number, deltaMs: number): str
   if (rawError < 1000) {
     return 'Thử điều chỉnh một chút nữa!';
   }
-  return 'Thử lại xem lần này thế nào!';
+  if (deltaMs < 0) {
+    return 'Bạn dừng hơi sớm. Thử đếm chậm lại một chút nhé!';
+  }
+  return 'Bạn dừng hơi muộn. Thử dừng sớm hơn một nhịp nhé!';
 }
 
 /**

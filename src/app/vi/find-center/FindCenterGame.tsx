@@ -29,6 +29,7 @@ import {
   getFindCenterMoveInstruction,
   getShareableFindCenterUrl,
   isValidCircleChallengeGeometry,
+  parseFindCenterChallengeQuery,
   type CenterZoomMode,
   type FindCenterController,
 } from '../../../games/find-center/index.ts';
@@ -66,6 +67,8 @@ export function FindCenterGame() {
   const [zoomMode, setZoomMode] = useState<CenterZoomMode>('auto');
   const [showProjectionGuides, setShowProjectionGuides] = useState(false);
   const [expandedOpen, setExpandedOpen] = useState(false);
+  const [challengeSeed, setChallengeSeed] = useState<string | null>(null);
+  const [challengeNotice, setChallengeNotice] = useState<string | null>(null);
 
   const controllerFactory = useCallback(() => {
     const ctrl = createFindCenterController();
@@ -77,6 +80,35 @@ export function FindCenterGame() {
     definition: FIND_CENTER_DEFINITION,
     controllerFactory,
   });
+
+  // Parse friend challenge query parameter (?v=1&seed=...) once on mount.
+  useEffect(() => {
+    if (!engine || typeof window === 'undefined') {
+      return;
+    }
+    const parsed = parseFindCenterChallengeQuery(window.location.search);
+    if (parsed.status === 'valid') {
+      setChallengeSeed(parsed.seed);
+      setChallengeNotice(null);
+      void engine.retry(parsed.seed);
+    } else if (parsed.status === 'invalid') {
+      setChallengeSeed(null);
+      setChallengeNotice(`${parsed.reason} Đang mở lượt chơi ngẫu nhiên.`);
+    }
+  }, [engine]);
+
+  const handleExitChallenge = useCallback(() => {
+    setChallengeSeed(null);
+    setChallengeNotice(null);
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    setMagnifierOpenOverride(null);
+    setZoomMode('auto');
+    setShowProjectionGuides(false);
+    setExpandedOpen(false);
+    void retry();
+  }, [retry]);
 
   const activeController =
     (controller as FindCenterController | null) ?? controllerRef.current;
@@ -311,7 +343,11 @@ export function FindCenterGame() {
         setZoomMode('auto');
         setShowProjectionGuides(false);
         setExpandedOpen(false);
-        void retry();
+        if (challengeSeed && engine) {
+          void engine.retry(challengeSeed);
+        } else {
+          void retry();
+        }
       }}
       onCancel={(reason) => {
         setMagnifierOpenOverride(null);
@@ -321,6 +357,15 @@ export function FindCenterGame() {
         cancel(reason);
       }}
       resultCopyTextBuilder={shareTextBuilder}
+      resultCardDataBuilder={(result, formattedScore, feedbackText) => ({
+        gameId: FIND_CENTER_DEFINITION.id,
+        gameTitle: FIND_CENTER_DEFINITION.title,
+        formattedScore,
+        feedbackText,
+        measuredSummary: `Lệch ${formatGridDistance(result.rawError)} đơn vị`,
+        accentColor: FIND_CENTER_DEFINITION.accentColor,
+        challengeCode: challengeSeed,
+      })}
       resultShortFeedback={completedDetails?.feedbackText ?? null}
       showRawErrorDescription={false}
       resultRecordDetail={recordImprovementDetail}
@@ -393,24 +438,59 @@ export function FindCenterGame() {
         </div>
       }
       extraPanelContent={
-        state !== 'COMPLETED' ? (
-          <>
-            {state === 'PLAYING' ? (
-              <>
-                <p className={styles.questionLead}>
-                  Bạn có thể tìm chính xác tâm hình tròn?
-                </p>
-                <p className={styles.keyboardHint}>
-                  Dùng Tab chọn bảng chơi, phím mũi tên chỉnh 1 đơn vị, Shift +
-                  mũi tên chỉnh 10 đơn vị và Enter để xác nhận.
-                </p>
-              </>
-            ) : null}
-            {recentAttempts.length > 0 ? (
-              <RecentCenterAttempts attempts={recentAttempts} trend={trend} />
-            ) : null}
-          </>
-        ) : null
+        <>
+          {challengeSeed ? (
+            <div
+              className={styles.keyboardHint}
+              data-testid="challenge-mode-banner"
+              style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}
+            >
+              <span>
+                <strong>Thử thách bạn bè</strong> · Mã đề #{challengeSeed}
+              </span>
+              <button
+                type="button"
+                onClick={handleExitChallenge}
+                data-testid="exit-challenge-btn"
+                style={{
+                  minHeight: 44,
+                  padding: '6px 12px',
+                  borderRadius: 999,
+                  border: '2px solid #231a42',
+                  background: '#fff',
+                  color: '#231a42',
+                  fontWeight: 'bold',
+                  cursor: 'pointer',
+                }}
+              >
+                Chơi ngẫu nhiên
+              </button>
+            </div>
+          ) : null}
+          {challengeNotice ? (
+            <p className={styles.keyboardHint} role="status" data-testid="challenge-invalid-notice">
+              {challengeNotice}
+            </p>
+          ) : null}
+          {state !== 'COMPLETED' ? (
+            <>
+              {state === 'PLAYING' ? (
+                <>
+                  <p className={styles.questionLead}>
+                    Bạn có thể tìm chính xác tâm hình tròn?
+                  </p>
+                  <p className={styles.keyboardHint}>
+                    Dùng Tab chọn bảng chơi, phím mũi tên chỉnh 1 đơn vị, Shift +
+                    mũi tên chỉnh 10 đơn vị và Enter để xác nhận.
+                  </p>
+                </>
+              ) : null}
+              {recentAttempts.length > 0 ? (
+                <RecentCenterAttempts attempts={recentAttempts} trend={trend} />
+              ) : null}
+            </>
+          ) : null}
+        </>
       }
     />
     {completedDetails ? (

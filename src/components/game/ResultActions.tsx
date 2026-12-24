@@ -1,5 +1,6 @@
 'use client';
 
+import type { RefObject } from 'react';
 import styles from './GameShell.module.css';
 
 export type ResultCopyState = 'idle' | 'copying' | 'copied' | 'failed';
@@ -10,6 +11,8 @@ export interface ResultActionsProps {
   readonly copyState: ResultCopyState;
   readonly copyButtonLabel: string;
   readonly shareText: string;
+  readonly onOpenCard?: () => void;
+  readonly cardTriggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
 export function ResultActions({
@@ -18,6 +21,8 @@ export function ResultActions({
   copyState,
   copyButtonLabel,
   shareText,
+  onOpenCard,
+  cardTriggerRef,
 }: ResultActionsProps) {
   return (
     <>
@@ -40,6 +45,20 @@ export function ResultActions({
           {copyState === 'copied' ? 'Đã sao chép' : copyButtonLabel}
         </button>
       </div>
+
+      {onOpenCard ? (
+        <div className={styles.shareToolsRow}>
+          <button
+            ref={cardTriggerRef}
+            type="button"
+            className={styles.shareToolBtn}
+            data-testid="open-result-card-btn"
+            onClick={onOpenCard}
+          >
+            Tải thẻ ảnh
+          </button>
+        </div>
+      ) : null}
 
       {copyState === 'copied' ? (
         <p

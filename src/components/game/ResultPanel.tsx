@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { GameDefinition } from '../../core/engine/index.ts';
 import type {
   ComparisonMessage,
@@ -9,12 +9,20 @@ import type {
   RecordDecision,
 } from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
+import type { ResultCardData } from '../../lib/resultCardCanvas.ts';
+import { shareViaNativeApi } from '../../lib/shareResult.ts';
 import { GameNavigation } from '../site/GameNavigation.tsx';
 import styles from './GameShell.module.css';
+import { PerfectConfetti } from './PerfectConfetti.tsx';
 import { ResultActions, type ResultCopyState } from './ResultActions.tsx';
+import { ResultCardModal } from './ResultCardModal.tsx';
 import { ResultDetails } from './ResultDetails.tsx';
 import { ResultScore } from './ResultScore.tsx';
 import { ResultSummary } from './ResultSummary.tsx';
+import {
+  buildResultAnimationKey,
+  resolveResultAnimationTier,
+} from './resultAnimations.ts';
 
 export interface ResultPanelProps {
   readonly gameTitle: string;
@@ -36,6 +44,11 @@ export interface ResultPanelProps {
   readonly recentContent?: ReactNode;
   readonly extraContent?: ReactNode;
   readonly isPerfectCelebration?: boolean;
+  readonly cardDataBuilder?: (
+    result: GameResult,
+    formattedScore: string,
+    feedbackText: string,
+  ) => ResultCardData;
 }
 
 function defaultShareText(
@@ -66,11 +79,15 @@ export function ResultPanel({
   recentContent,
   extraContent,
   isPerfectCelebration = false,
+  cardDataBuilder,
 }: ResultPanelProps) {
   const [copyState, setCopyState] = useState<ResultCopyState>('idle');
+  const [cardModalOpen, setCardModalOpen] = useState(false);
+  const cardTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setCopyState('idle');
+    setCardModalOpen(false);
   }, [result]);
 
   const formattedScore = formatScoreResult(result);
@@ -80,15 +97,46 @@ export function ResultPanel({
     ? copyTextBuilder(result, formattedScore)
     : defaultShareText(gameTitle, formattedScore, result.summaryText);
 
+  const animationKey = buildResultAnimationKey(result);
+  const animationTier = resolveResultAnimationTier(result, formattedScore, decision);
+
   const isFirstRecord = decision?.reason === 'first-record';
   const isImprovedRecord = decision?.reason === 'improved';
   const isEqualRecord = decision?.reason === 'equal';
+
+  const cardData = useMemo<ResultCardData>(() => {
+    if (cardDataBuilder) {
+      return cardDataBuilder(result, formattedScore, feedbackText);
+    }
+    return {
+      gameId: result.gameId,
+      gameTitle,
+      formattedScore,
+      feedbackText,
+      measuredSummary: rawErrorDescription ?? result.summaryText,
+    };
+  }, [cardDataBuilder, result, formattedScore, feedbackText, gameTitle, rawErrorDescription]);
 
   const handleCopy = async (): Promise<void> => {
     if (copyState === 'copying') {
       return;
     }
     setCopyState('copying');
+
+    // Try Web Share API first if available (only on supported browsers/devices).
+    const nativeOutcome = await shareViaNativeApi({
+      title: `Almost100 — ${gameTitle}`,
+      text: shareText,
+    });
+    if (nativeOutcome === 'shared') {
+      setCopyState('copied');
+      return;
+    }
+    if (nativeOutcome === 'cancelled') {
+      setCopyState('idle');
+      return;
+    }
+
     try {
       if (
         typeof navigator === 'undefined' ||
@@ -117,10 +165,16 @@ export function ResultPanel({
 
   return (
     <div className={styles.resultRoot} data-testid="result-panel">
+      {animationTier === 'perfect' ? (
+        <PerfectConfetti activeKey={animationKey} />
+      ) : null}
+
       {/* B. Main percentage score & C. Short feedback */}
       <ResultScore
+        key={animationKey}
         formattedScore={formattedScore}
         feedbackText={feedbackText}
+        animationTier={animationTier}
       />
 
       {/* D. Compact game-specific error summary (before actions) */}
@@ -209,6 +263,8 @@ export function ResultPanel({
         copyState={copyState}
         copyButtonLabel={copyButtonLabel}
         shareText={shareText}
+        onOpenCard={() => setCardModalOpen(true)}
+        cardTriggerRef={cardTriggerRef}
       />
 
       {/* G. Expandable detailed analysis */}
@@ -238,6 +294,13 @@ export function ResultPanel({
         )}
         <GameNavigation nextGame={nextGame} />
       </nav>
+
+      <ResultCardModal
+        open={cardModalOpen}
+        cardData={cardData}
+        onClose={() => setCardModalOpen(false)}
+        returnFocusRef={cardTriggerRef}
+      />
     </div>
   );
 }

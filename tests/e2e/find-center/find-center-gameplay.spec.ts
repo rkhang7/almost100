@@ -225,7 +225,7 @@ test.describe('Find the Center Gameplay E2E', () => {
     await expect(page.getByTestId('center-dy-label')).toHaveText('6 đơn vị Lên trên');
     const zoomCard = page.getByTestId('center-zoom-detail');
     await expect(zoomCard).toBeVisible();
-    await expect(zoomCard).toContainText('Phóng đại');
+    await expect(zoomCard).toContainText(/Tự động\s*·\s*\d+×/);
     await expect(page.getByTestId('center-zoom-canvas')).toBeVisible();
 
     await saveP304Screenshot(page, testInfo, 'center-zoom-detail');

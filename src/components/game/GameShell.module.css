@@ -368,6 +368,172 @@
   }
 }
 
+.resultAppearAnim {
+  animation: resultAppear 0.28s ease-out both;
+}
+
+@keyframes resultAppear {
+  0% {
+    opacity: 0.01;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scoreHighAnim {
+  animation: scoreEmphasis 0.42s ease-out both;
+}
+
+@keyframes scoreEmphasis {
+  0% {
+    transform: scale(0.95);
+  }
+  55% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.scoreNearPerfectAnim {
+  color: var(--purple);
+  text-shadow: 0 2px 0 var(--yellow);
+  animation: nearPerfectPulse 0.55s ease-out both;
+}
+
+@keyframes nearPerfectPulse {
+  0% {
+    transform: scale(0.93);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.scorePerfectAnim {
+  color: #15803d;
+  text-shadow: 0 3px 0 var(--mint);
+  animation: perfectPop 0.5s ease-out both;
+}
+
+.recordBadgeNew {
+  animation: perfectPop 0.35s ease-out both;
+}
+
+.shareToolsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.shareToolBtn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--ink);
+  background: #fffdf6;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.shareToolBtn:focus-visible {
+  outline: 4px solid #2970ef;
+  outline-offset: 2px;
+}
+
+.cardModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(35, 26, 66, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cardModalDialog {
+  width: min(100%, 480px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: #fff;
+  border: var(--edge);
+  border-radius: 24px;
+  box-shadow: var(--pop);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cardModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardModalTitle {
+  margin: 0;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.cardModalPreview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  border: 2px solid var(--ink);
+  background: #fff7e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cardModalImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.cardModalActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cardModalActions > button {
+  flex: 1 1 140px;
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resultAppearAnim,
+  .scoreHighAnim,
+  .scoreNearPerfectAnim,
+  .scorePerfectAnim,
+  .recordBadgeNew,
+  .recordBadgePerfect {
+    animation: none !important;
+  }
+}
+
 .detail {
   font-size: clamp(16px, 1.5vw, 19px);
   line-height: 1.45;

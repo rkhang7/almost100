@@ -33,3 +33,9 @@ export {
   type PerfectSecondTrendKind,
   type TimingDirection,
 } from './rules.ts';
+export {
+  buildTimingChartModel,
+  selectTimingChartRangeMs,
+  type TimingChartModel,
+  type TimingChartTick,
+} from './timingChart.ts';

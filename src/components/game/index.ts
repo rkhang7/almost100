@@ -18,3 +18,12 @@ export { ResultSummary } from './ResultSummary.tsx';
 export type { ResultSummaryProps } from './ResultSummary.tsx';
 export { StorageNotice } from './StorageNotice.tsx';
 export type { StorageNoticeProps } from './StorageNotice.tsx';
+export { PerfectConfetti } from './PerfectConfetti.tsx';
+export type { PerfectConfettiProps } from './PerfectConfetti.tsx';
+export { ResultCardModal } from './ResultCardModal.tsx';
+export type { ResultCardModalProps } from './ResultCardModal.tsx';
+export {
+  buildResultAnimationKey,
+  resolveResultAnimationTier,
+  type ResultAnimationTier,
+} from './resultAnimations.ts';

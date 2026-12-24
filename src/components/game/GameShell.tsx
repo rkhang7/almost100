@@ -60,6 +60,7 @@ export interface GameShellProps {
   readonly resultRecentContent?: ReactNode;
   readonly resultExtraContent?: ReactNode;
   readonly isPerfectCelebration?: boolean;
+  readonly resultCardDataBuilder?: import('./ResultPanel.tsx').ResultPanelProps['cardDataBuilder'];
   readonly onGoHome?: () => void;
   readonly extraPanelContent?: ReactNode;
 }
@@ -90,6 +91,7 @@ export function GameShell({
   resultRecentContent,
   resultExtraContent,
   isPerfectCelebration,
+  resultCardDataBuilder,
   onGoHome,
   extraPanelContent,
 }: GameShellProps) {
@@ -151,6 +153,7 @@ export function GameShell({
                 recentContent={resultRecentContent}
                 extraContent={resultExtraContent}
                 isPerfectCelebration={isPerfectCelebration}
+                cardDataBuilder={resultCardDataBuilder}
               />
             ) : state === 'CANCELLED' ? (
               <CancelledPanel

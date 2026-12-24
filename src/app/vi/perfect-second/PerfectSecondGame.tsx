@@ -354,6 +354,7 @@ export function PerfectSecondGame() {
       return null;
     }
     return {
+      deltaMs: meta.deltaMs,
       formattedElapsed: formatSeconds(meta.elapsedMs / 1000, meta.deltaMs),
       formattedDeviation: formatTimeDeviation(meta.deltaMs),
       direction: getTimingDirection(meta.deltaMs),
@@ -459,6 +460,20 @@ export function PerfectSecondGame() {
         cancel(reason);
       }}
       resultCopyTextBuilder={shareTextBuilder}
+      resultCardDataBuilder={(result, formattedScore, feedbackText) => {
+        const meta = extractPerfectSecondMetadata(result);
+        return {
+          gameId: PERFECT_SECOND_DEFINITION.id,
+          gameTitle: PERFECT_SECOND_DEFINITION.title,
+          formattedScore,
+          feedbackText,
+          measuredSummary: meta
+            ? `${formatSeconds(meta.elapsedMs / 1000, meta.deltaMs)} · ${formatTimeDeviation(meta.deltaMs)}`
+            : result.summaryText,
+          accentColor: PERFECT_SECOND_DEFINITION.accentColor,
+          timingDeltaMs: meta?.deltaMs ?? null,
+        };
+      }}
       resultShortFeedback={completedTiming?.feedbackText ?? null}
       showRawErrorDescription={false}
       resultRecordDetail={recordImprovementDetail}
@@ -472,6 +487,7 @@ export function PerfectSecondGame() {
             formattedElapsed={completedTiming.formattedElapsed}
             formattedDeviation={completedTiming.formattedDeviation}
             direction={completedTiming.direction}
+            deltaMs={completedTiming.deltaMs}
           />
         ) : null
       }

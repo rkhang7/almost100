@@ -138,8 +138,8 @@ test('PS-RULES-07: feedback covers all thresholds without contradicting measured
   assert.equal(getPerfectSecondFeedback(299, 299), 'Cảm nhận thời gian khá tốt!');
   assert.equal(getPerfectSecondFeedback(300, -300), 'Thử điều chỉnh một chút nữa!');
   assert.equal(getPerfectSecondFeedback(999, 999), 'Thử điều chỉnh một chút nữa!');
-  assert.equal(getPerfectSecondFeedback(1000, -1000), 'Thử lại xem lần này thế nào!');
-  assert.equal(getPerfectSecondFeedback(15000, 15000), 'Thử lại xem lần này thế nào!');
+  assert.equal(getPerfectSecondFeedback(1000, -1000), 'Bạn dừng hơi sớm. Thử đếm chậm lại một chút nhé!');
+  assert.equal(getPerfectSecondFeedback(15000, 15000), 'Bạn dừng hơi muộn. Thử dừng sớm hơn một nhịp nhé!');
 });
 
 test('PS-RULES-08: feedback rejects invalid rawError or deltaMs', () => {

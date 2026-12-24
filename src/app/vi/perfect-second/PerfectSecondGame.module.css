@@ -104,6 +104,18 @@
   background: var(--mint);
 }
 
+.timingChartWrap {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.timingChartSvg {
+  width: 100%;
+  height: auto;
+  max-height: 70px;
+  display: block;
+}
+
 .dynamicFeedback {
   margin: 0;
   font-size: 15px;

@@ -36,6 +36,14 @@ export {
   type SeedProvider,
 } from './challenge.ts';
 export {
+  FIND_CENTER_CHALLENGE_VERSION,
+  FIND_CENTER_MAX_SEED_LENGTH,
+  buildFindCenterChallengePath,
+  buildFindCenterChallengeUrl,
+  parseFindCenterChallengeQuery,
+  type FindCenterChallengeParseResult,
+} from './challengeLink.ts';
+export {
   detectFindCenterTrend,
   formatFindCenterComparison,
   getFindCenterCorrectionHint,
