@@ -28,6 +28,7 @@
 | `ISSUE-P3-11` | Thiếu script & bộ test xác minh production static `out/` trong review | High | **Closed** | Đã tạo `scripts/static-server.mjs`, `scripts/run-static-tests.mjs`, `playwright.static.config.ts`, `tests/static/*.spec.ts` (44 tests), và lệnh `npm run test:static` + `npm run check:release`. |
 | `ISSUE-P3-12` | Tính di động hạ tầng test, helper & độ ổn định | Medium | **Closed (Local Win11 verified; POSIX/Firefox/WebKit pending)** | Đã loại bỏ phụ thuộc `npm.exe`, gom helper, chuẩn hóa timing, chạy `--repeat-each=3` đạt `132/132 PASS`, tạo `audit:static` và CI workflow `.github/workflows/verify.yml`. |
 | `MED-P308-01` | Nguy cơ bỏ sót âm tính giả khi kiểm tra eager-loading (`OBS-P3-14`) | Medium | **Closed** | `scripts/audit-static-lib.mjs` giải mã escape `\xXX`/`\uXXXX` của SWC/Terser và kiểm tra chuỗi đặc thù của cả 3 game trên mọi JS chunk của `/`, kèm 3 unit test (`tests/audit-static.test.mjs`). |
+| `OBS-P3-16` | Đường dẫn lỗi tải controller bất đồng bộ gán `controller = null` mà chưa có UI khôi phục rõ ràng (`useGameEngine.ts`) | Medium | **Open (Pending — Recorded in P4-01)** | Ở [src/hooks/useGameEngine.ts#L139-L158](file:///d:/SourceCode/Test/AI/Almost100/src/hooks/useGameEngine.ts#L139-L158), `.catch()` chỉ gọi `setController(null)` mà không đặt thông báo lỗi khôi phục hoặc nút thử tải lại. Ít tác động ở G01–G03 (hiện truyền đồng bộ `controllerFactory`), nhưng quan trọng khi mở rộng lazy-load cho G04–G10 / `/vi/[slug]/`. |
 
 ---
 
