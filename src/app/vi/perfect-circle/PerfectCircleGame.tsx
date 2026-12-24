@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { CanvasSurface, GameShell } from '../../../components/game/index.ts';
+import { formatPercentError } from '../../../core/scoring/index.ts';
 import {
   PERFECT_CIRCLE_DEFINITION,
   buildPerfectCircleShareText,
@@ -15,6 +16,7 @@ import {
   createPerfectCircleController,
   extractPerfectCircleMetadata,
   extractValidRecentCircleAttempts,
+  formatCircleUnits,
   getInvalidStrokeMessage,
   getShareablePerfectCircleUrl,
   type PerfectCircleController,
@@ -150,21 +152,36 @@ export function PerfectCircleGame() {
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
       }
-      resultExtraContent={
+      resultSummaryContent={
         completedMeta ? (
-          <>
-            <CircleResult
-              isPerfect={session.result?.isPerfect === true}
-              hasClosureGap={completedMeta.closureGap > 0}
-              adviceText={evalData?.adviceText ?? null}
-              worstDeviationText={evalData?.worstDeviationText ?? null}
-              closureGapText={evalData?.closureGapText ?? null}
-            />
-            <CircleDeviationDetail
-              meta={completedMeta}
-              scoreFormatted={evalData?.formattedScore ?? null}
-            />
-          </>
+          <CircleResult
+            isPerfect={session.result?.isPerfect === true}
+            hasClosureGap={completedMeta.closureGap > 0}
+            rmsPercentText={formatPercentError(
+              (completedMeta.rmsError / completedMeta.radius) * 100,
+            )}
+            closureGapUnitsText={
+              completedMeta.closureGap > 0
+                ? formatCircleUnits(completedMeta.closureGap)
+                : null
+            }
+            adviceText={evalData?.adviceText ?? null}
+            worstDeviationText={evalData?.worstDeviationText ?? null}
+            closureGapText={evalData?.closureGapText ?? null}
+          />
+        ) : null
+      }
+      resultDetailsContent={
+        completedMeta ? (
+          <CircleDeviationDetail
+            meta={completedMeta}
+            scoreFormatted={evalData?.formattedScore ?? null}
+          />
+        ) : null
+      }
+      resultRecentContent={
+        state === 'COMPLETED' && recentAttempts.length > 0 ? (
+          <RecentCircleAttempts attempts={recentAttempts} />
         ) : null
       }
       stageSlot={
@@ -180,22 +197,24 @@ export function PerfectCircleGame() {
         </div>
       }
       extraPanelContent={
-        <>
-          {state === 'READY' || state === 'PLAYING' ? (
-            <>
-              <p className={styles.questionLead}>
-                Bạn có thể vẽ một vòng tròn hoàn hảo?
-              </p>
-              <p className={styles.pointerHint}>
-                Trò chơi này cần thao tác vẽ bằng chuột, cảm ứng hoặc bút; các
-                nút điều hướng và Chơi lại vẫn dùng được bằng bàn phím.
-              </p>
-            </>
-          ) : null}
-          {recentAttempts.length > 0 ? (
-            <RecentCircleAttempts attempts={recentAttempts} />
-          ) : null}
-        </>
+        state !== 'COMPLETED' ? (
+          <>
+            {state === 'READY' || state === 'PLAYING' ? (
+              <>
+                <p className={styles.questionLead}>
+                  Bạn có thể vẽ một vòng tròn hoàn hảo?
+                </p>
+                <p className={styles.pointerHint}>
+                  Trò chơi này cần thao tác vẽ bằng chuột, cảm ứng hoặc bút; các
+                  nút điều hướng và Chơi lại vẫn dùng được bằng bàn phím.
+                </p>
+              </>
+            ) : null}
+            {recentAttempts.length > 0 ? (
+              <RecentCircleAttempts attempts={recentAttempts} />
+            ) : null}
+          </>
+        ) : null
       }
     />
   );

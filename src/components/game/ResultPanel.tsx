@@ -7,6 +7,10 @@ import type { GameResult, RecordDecision } from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
 import { GameNavigation } from '../site/GameNavigation.tsx';
 import styles from './GameShell.module.css';
+import { ResultActions, type ResultCopyState } from './ResultActions.tsx';
+import { ResultDetails } from './ResultDetails.tsx';
+import { ResultScore } from './ResultScore.tsx';
+import { ResultSummary } from './ResultSummary.tsx';
 
 export interface ResultPanelProps {
   readonly gameTitle: string;
@@ -22,11 +26,12 @@ export interface ResultPanelProps {
   readonly onGoHome?: () => void;
   readonly copyTextBuilder?: (result: GameResult, formattedScore: string) => string;
   readonly recordDetail?: string | null;
+  readonly summaryContent?: ReactNode;
+  readonly detailsContent?: ReactNode;
+  readonly recentContent?: ReactNode;
   readonly extraContent?: ReactNode;
   readonly isPerfectCelebration?: boolean;
 }
-
-type CopyState = 'idle' | 'copying' | 'copied' | 'failed';
 
 function defaultShareText(
   gameTitle: string,
@@ -50,10 +55,13 @@ export function ResultPanel({
   onGoHome,
   copyTextBuilder,
   recordDetail,
+  summaryContent,
+  detailsContent,
+  recentContent,
   extraContent,
   isPerfectCelebration = false,
 }: ResultPanelProps) {
-  const [copyState, setCopyState] = useState<CopyState>('idle');
+  const [copyState, setCopyState] = useState<ResultCopyState>('idle');
 
   useEffect(() => {
     setCopyState('idle');
@@ -61,6 +69,7 @@ export function ResultPanel({
 
   const formattedScore = formatScoreResult(result);
   const displayedBest = best ? formatScoreResult(best) : formattedScore;
+  const feedbackText = shortFeedback ?? result.summaryText;
   const shareText = copyTextBuilder
     ? copyTextBuilder(result, formattedScore)
     : defaultShareText(gameTitle, formattedScore, result.summaryText);
@@ -90,145 +99,120 @@ export function ResultPanel({
     }
   };
 
-  return (
-    <>
-      <p className={styles.eyebrow}>Kết quả của bạn</p>
-      <div className={styles.score} data-testid="result-score">
-        {formattedScore}
-      </div>
-
-      <p className={styles.detail} aria-live="polite" data-testid="result-summary">
-        {shortFeedback ?? result.summaryText}
+  const resolvedSummary =
+    summaryContent ??
+    (showRawErrorDescription && rawErrorDescription ? (
+      <p className={styles.rawErrorText} data-testid="raw-error-description">
+        {rawErrorDescription}
       </p>
+    ) : null);
 
-      <div className={styles.recordRow} data-testid="record-indication">
-        {isPerfectCelebration && result.isPerfect ? (
-          <div
-            className={`${styles.recordBadge} ${styles.recordBadgePerfect}`}
-            data-testid="perfect-celebration"
-          >
-            Hoàn hảo 100,00%!
+  const resolvedDetails = detailsContent ?? extraContent ?? null;
+
+  return (
+    <div className={styles.resultRoot} data-testid="result-panel">
+      {/* B. Main percentage score & C. Short feedback */}
+      <ResultScore
+        formattedScore={formattedScore}
+        feedbackText={feedbackText}
+      />
+
+      {/* D. Compact game-specific error summary (before actions) */}
+      {resolvedSummary ? <ResultSummary>{resolvedSummary}</ResultSummary> : null}
+
+      {/* E. Personal best information */}
+      <div className={styles.recordBlock}>
+        <div className={styles.recordRow} data-testid="record-indication">
+          {isPerfectCelebration && result.isPerfect ? (
+            <div
+              className={`${styles.recordBadge} ${styles.recordBadgePerfect}`}
+              data-testid="perfect-celebration"
+            >
+              Hoàn hảo 100,00%!
+            </div>
+          ) : null}
+
+          {isFirstRecord ? (
+            <div
+              className={styles.recordBadge}
+              data-testid="record-status"
+              data-record-reason="first-record"
+            >
+              Kỷ lục đầu tiên
+            </div>
+          ) : null}
+
+          {isImprovedRecord ? (
+            <div
+              className={`${styles.recordBadge} ${styles.recordBadgeNew}`}
+              data-testid="record-status"
+              data-record-reason="improved"
+            >
+              Kỷ lục mới!
+            </div>
+          ) : null}
+
+          {isEqualRecord ? (
+            <div
+              className={`${styles.recordBadge} ${styles.recordBadgeEqual}`}
+              data-testid="record-status"
+              data-record-reason="equal"
+            >
+              Bằng kỷ lục cá nhân
+            </div>
+          ) : null}
+
+          <div className={styles.bestCompact} data-testid="personal-best-row">
+            <span>Kỷ lục cá nhân</span>
+            <strong data-testid="personal-best-value">{displayedBest}</strong>
           </div>
-        ) : null}
-
-        {isFirstRecord ? (
-          <div
-            className={styles.recordBadge}
-            data-testid="record-status"
-            data-record-reason="first-record"
-          >
-            Kỷ lục đầu tiên
-          </div>
-        ) : null}
-
-        {isImprovedRecord ? (
-          <div
-            className={`${styles.recordBadge} ${styles.recordBadgeNew}`}
-            data-testid="record-status"
-            data-record-reason="improved"
-          >
-            Kỷ lục mới!
-          </div>
-        ) : null}
-
-        {isEqualRecord ? (
-          <div
-            className={`${styles.recordBadge} ${styles.recordBadgeEqual}`}
-            data-testid="record-status"
-            data-record-reason="equal"
-          >
-            Bằng kỷ lục cá nhân
-          </div>
-        ) : null}
-
-        <div className={styles.bestCompact} data-testid="personal-best-row">
-          <span>Kỷ lục cá nhân</span>
-          <strong data-testid="personal-best-value">{displayedBest}</strong>
         </div>
+
+        {recordDetail ? (
+          <p className={styles.recordDetail} data-testid="record-improvement">
+            {recordDetail}
+          </p>
+        ) : null}
       </div>
 
-      {recordDetail ? (
-        <p className={styles.recordDetail} data-testid="record-improvement">
-          {recordDetail}
-        </p>
-      ) : null}
+      {/* F. Primary and secondary actions */}
+      <ResultActions
+        onRetry={onRetry}
+        onCopy={() => {
+          void handleCopy();
+        }}
+        copyState={copyState}
+        copyButtonLabel={copyButtonLabel}
+        shareText={shareText}
+      />
 
-      <div className={styles.actions} data-testid="result-actions">
-        <button
-          type="button"
-          className={styles.primaryBtn}
-          data-testid="retry-btn"
-          onClick={onRetry}
-        >
-          Chơi lại
-        </button>
-        <button
-          type="button"
-          className={styles.secondaryBtn}
-          data-testid="copy-result-btn"
-          disabled={copyState === 'copying'}
-          onClick={() => {
-            void handleCopy();
-          }}
-        >
-          {copyState === 'copied' ? 'Đã sao chép' : copyButtonLabel}
-        </button>
+      {/* G. Expandable detailed analysis */}
+      {resolvedDetails ? <ResultDetails>{resolvedDetails}</ResultDetails> : null}
+
+      {/* H. Recent attempt history */}
+      {recentContent}
+
+      {/* I. Lower-priority secondary navigation */}
+      <nav
+        className={styles.secondaryNav}
+        aria-label="Điều hướng kết quả"
+        data-testid="result-secondary-nav"
+      >
         {onGoHome ? (
           <button
             type="button"
-            className={styles.secondaryBtn}
+            className={styles.subtleNavBtn}
             onClick={onGoHome}
           >
             Trang chủ
           </button>
         ) : (
-          <Link href="/" className={styles.actionLink}>
+          <Link href="/" className={styles.subtleNavBtn}>
             Trang chủ
           </Link>
         )}
-      </div>
-
-      {copyState === 'copied' ? (
-        <p
-          className={styles.clipboardSuccess}
-          role="status"
-          aria-live="polite"
-          data-testid="clipboard-success"
-        >
-          Đã sao chép thử thách! Gửi cho bạn bè ngay nhé.
-        </p>
-      ) : null}
-
-      <GameNavigation nextGame={nextGame} />
-
-      {copyState === 'failed' ? (
-        <div
-          className={styles.clipboardFallback}
-          role="region"
-          aria-live="polite"
-          data-testid="clipboard-fallback"
-        >
-          <p className={styles.clipboardFallbackLabel}>
-            Không thể tự sao chép. Hãy sao chép thủ công:
-          </p>
-          <input
-            type="text"
-            readOnly
-            value={shareText}
-            aria-label="Nội dung kết quả để sao chép"
-            className={styles.clipboardFallbackInput}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        </div>
-      ) : null}
-
-      {showRawErrorDescription && rawErrorDescription ? (
-        <p className={styles.rawErrorText} data-testid="raw-error-description">
-          {rawErrorDescription}
-        </p>
-      ) : null}
-
-      {extraContent}
-    </>
+        <GameNavigation nextGame={nextGame} />
+      </nav>
+    </div>
   );
 }

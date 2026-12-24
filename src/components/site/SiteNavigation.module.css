@@ -463,11 +463,9 @@
 
 /* Cross-game navigation inside ResultPanel */
 .nextGameWrap {
-  width: 100%;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  margin-top: 2px;
 }
 
 .nextGameLink {
@@ -475,12 +473,12 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: #fffdf6;
-  box-shadow: 2px 3px var(--ink);
-  font-size: 14.5px;
+  box-shadow: none;
+  font-size: 14px;
   font-weight: bold;
   transition: transform 0.16s, background-color 0.16s;
 }

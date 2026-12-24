@@ -429,11 +429,18 @@ export function computeFindCenterRecordImprovement(
 
   const normalizedGainPercent =
     (previousBest.normalizedError - result.normalizedError) * 100;
-  if (Number.isFinite(normalizedGainPercent) && normalizedGainPercent > 0) {
+  if (
+    Number.isFinite(normalizedGainPercent) &&
+    normalizedGainPercent > 0 &&
+    normalizedGainPercent <= 100 &&
+    previousBest.normalizedError <= 1
+  ) {
     return `Độ lệch theo bán kính giảm ${formatPercentError(normalizedGainPercent)} (so sánh chuẩn hóa theo bán kính).`;
   }
 
-  return 'Kỷ lục mới tốt hơn theo sai số chuẩn hóa!';
+  // Avoid misleading improvement percentages > 100% when the previous best
+  // lay outside the circle (rawError > radius). Defer revised semantics to P4-02.3.
+  return null;
 }
 
 const NON_SHAREABLE_HOSTNAMES = new Set([

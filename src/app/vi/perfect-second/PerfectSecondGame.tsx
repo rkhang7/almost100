@@ -38,6 +38,12 @@ export function PerfectSecondGame() {
   const ignoreKeyboardClickRef = useRef(false);
   const suppressTrailingDocumentClickRef = useRef(false);
   const clickResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastStopGestureRef = useRef<{
+    x: number;
+    y: number;
+    roundId: number;
+    consumed: boolean;
+  } | null>(null);
 
   const controllerFactory = useCallback(() => {
     const ctrl = createPerfectSecondController();
@@ -217,7 +223,8 @@ export function PerfectSecondGame() {
         return;
       }
 
-      const prevState = engine.getSnapshot().session.state;
+      const prevSnapshot = engine.getSnapshot();
+      const prevState = prevSnapshot.session.state;
       ignorePointerClickRef.current = true;
       const inputType = normalizePointerInputType(event.pointerType);
       controllerRef.current.handleInputTrigger(
@@ -230,6 +237,15 @@ export function PerfectSecondGame() {
         (nextState === 'COMPLETED' || nextState === 'CANCELLED')
       ) {
         suppressTrailingDocumentClickRef.current = true;
+        // Record exact Stop screen coordinates so the second half of an
+        // OS double-click (detail >= 2) at the same point cannot accidentally
+        // activate Retry, without imposing any retry cooldown.
+        lastStopGestureRef.current = {
+          x: event.clientX,
+          y: event.clientY,
+          roundId: prevSnapshot.session.roundId,
+          consumed: false,
+        };
       }
     },
     [engine],
@@ -247,6 +263,46 @@ export function PerfectSecondGame() {
     },
     [engine],
   );
+
+  // Prevent the second click (detail >= 2) of a double-click on Stop from
+  // accidentally triggering Retry at the same screen coordinates.
+  // Deliberate single clicks always have detail === 1 (or 0 for keyboard).
+  useEffect(() => {
+    if (typeof window === 'undefined' || !engine) {
+      return;
+    }
+    const handleCaptureRetryDblClick = (event: MouseEvent): void => {
+      const stopGesture = lastStopGestureRef.current;
+      if (!stopGesture || stopGesture.consumed) {
+        return;
+      }
+      if (event.detail < 2) {
+        // Any deliberate single click clears the pending double-click guard.
+        lastStopGestureRef.current = null;
+        return;
+      }
+      const targetEl = event.target instanceof Element ? event.target : null;
+      const isRetryTarget =
+        targetEl?.closest('[data-testid="retry-btn"]') !== null;
+      if (!isRetryTarget) {
+        return;
+      }
+      const dist = Math.hypot(
+        event.clientX - stopGesture.x,
+        event.clientY - stopGesture.y,
+      );
+      if (dist <= 48 && engine.getSnapshot().session.state === 'COMPLETED') {
+        stopGesture.consumed = true;
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    window.addEventListener('click', handleCaptureRetryDblClick, true);
+    return () => {
+      window.removeEventListener('click', handleCaptureRetryDblClick, true);
+    };
+  }, [engine]);
 
   const handleActionClick = useCallback(
     (_event: ReactMouseEvent<HTMLButtonElement>): void => {
@@ -366,6 +422,7 @@ export function PerfectSecondGame() {
       onActiveActionPointerCancel={handleActionPointerCancel}
       onActiveActionClick={handleActionClick}
       onRetry={() => {
+        lastStopGestureRef.current = null;
         void retry();
       }}
       onCancel={(reason) => {
@@ -378,13 +435,18 @@ export function PerfectSecondGame() {
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
       }
-      resultExtraContent={
+      resultSummaryContent={
         completedTiming ? (
           <TimingDeviation
             formattedElapsed={completedTiming.formattedElapsed}
             formattedDeviation={completedTiming.formattedDeviation}
             direction={completedTiming.direction}
           />
+        ) : null
+      }
+      resultRecentContent={
+        state === 'COMPLETED' && recentAttempts.length > 0 ? (
+          <RecentAttempts attempts={recentAttempts} trend={trend} />
         ) : null
       }
       stageSlot={
@@ -396,7 +458,7 @@ export function PerfectSecondGame() {
         />
       }
       extraPanelContent={
-        state !== 'PLAYING' && recentAttempts.length > 0 ? (
+        state === 'READY' && recentAttempts.length > 0 ? (
           <RecentAttempts attempts={recentAttempts} trend={trend} />
         ) : null
       }

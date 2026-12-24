@@ -51,6 +51,9 @@ export interface GameShellProps {
   readonly resultShortFeedback?: string | null;
   readonly showRawErrorDescription?: boolean;
   readonly resultRecordDetail?: string | null;
+  readonly resultSummaryContent?: ReactNode;
+  readonly resultDetailsContent?: ReactNode;
+  readonly resultRecentContent?: ReactNode;
   readonly resultExtraContent?: ReactNode;
   readonly isPerfectCelebration?: boolean;
   readonly onGoHome?: () => void;
@@ -77,6 +80,9 @@ export function GameShell({
   resultShortFeedback,
   showRawErrorDescription,
   resultRecordDetail,
+  resultSummaryContent,
+  resultDetailsContent,
+  resultRecentContent,
   resultExtraContent,
   isPerfectCelebration,
   onGoHome,
@@ -134,6 +140,9 @@ export function GameShell({
                 nextGame={nextGame}
                 showRawErrorDescription={showRawErrorDescription}
                 recordDetail={resultRecordDetail}
+                summaryContent={resultSummaryContent}
+                detailsContent={resultDetailsContent}
+                recentContent={resultRecentContent}
                 extraContent={resultExtraContent}
                 isPerfectCelebration={isPerfectCelebration}
               />

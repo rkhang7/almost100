@@ -48,3 +48,40 @@ export function getFindCenterFeedback(
   }
   return 'Lần này hơi xa tâm rồi!';
 }
+
+/**
+ * Builds a concise Vietnamese correction hint pointing from the player's
+ * selected coordinate TOWARD the actual circle center.
+ *
+ * Sign convention:
+ *   dx = selectedX - centerX  =>  dx > 0 means true center is to the LEFT.
+ *   dy = selectedY - centerY  =>  dy > 0 means true center is ABOVE.
+ *
+ * Returns `null` when dx === 0 && dy === 0 (exact center).
+ */
+export function getFindCenterCorrectionHint(
+  dx: number,
+  dy: number,
+): string | null {
+  if (
+    typeof dx !== 'number' ||
+    typeof dy !== 'number' ||
+    !Number.isFinite(dx) ||
+    !Number.isFinite(dy)
+  ) {
+    return null;
+  }
+  if (dx === 0 && dy === 0) {
+    return null;
+  }
+  const vertical = dy > 0 ? 'phía trên' : dy < 0 ? 'phía dưới' : null;
+  const horizontal = dx > 0 ? 'bên trái' : dx < 0 ? 'bên phải' : null;
+
+  if (vertical && horizontal) {
+    return `Tâm thật nằm ${vertical} ${horizontal} điểm bạn chọn.`;
+  }
+  if (horizontal) {
+    return `Tâm thật nằm ${horizontal} điểm bạn chọn.`;
+  }
+  return `Tâm thật nằm ${vertical} điểm bạn chọn.`;
+}

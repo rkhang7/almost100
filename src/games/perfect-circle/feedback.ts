@@ -20,6 +20,31 @@ export function formatCircleUnits(value: number): string {
   return unitFmt.format(value);
 }
 
+/**
+ * Formats maximum radial deviation with direction expressed separately from
+ * magnitude to prevent contradictory strings such as "−< 0,01 đơn vị".
+ */
+export function formatMaxDeviationLabel(
+  maxDeviation: number,
+  signedMaxDeviation: number,
+): string {
+  if (
+    typeof maxDeviation !== 'number' ||
+    !Number.isFinite(maxDeviation) ||
+    maxDeviation < 0 ||
+    typeof signedMaxDeviation !== 'number' ||
+    !Number.isFinite(signedMaxDeviation)
+  ) {
+    return '—';
+  }
+  if (maxDeviation === 0 || signedMaxDeviation === 0) {
+    return '0 đơn vị';
+  }
+  const directionLabel =
+    signedMaxDeviation > 0 ? 'Lệch ra ngoài' : 'Lõm vào trong';
+  return `${directionLabel} (${formatCircleUnits(maxDeviation)} đơn vị)`;
+}
+
 const SECTOR_LABELS: Readonly<Record<CircleSector, string>> = {
   top: 'phía trên',
   'top-right': 'phía trên bên phải',

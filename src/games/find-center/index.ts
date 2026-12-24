@@ -35,7 +35,10 @@ export {
   type FindCenterChallenge,
   type SeedProvider,
 } from './challenge.ts';
-export { getFindCenterFeedback } from './feedback.ts';
+export {
+  getFindCenterCorrectionHint,
+  getFindCenterFeedback,
+} from './feedback.ts';
 export {
   FIND_CENTER_GAME_ID,
   FIND_CENTER_MAX_RECENT_ATTEMPTS,

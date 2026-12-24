@@ -5,6 +5,8 @@ import styles from './PerfectCircleGame.module.css';
 export interface CircleResultProps {
   readonly isPerfect: boolean;
   readonly hasClosureGap: boolean;
+  readonly rmsPercentText?: string | null;
+  readonly closureGapUnitsText?: string | null;
   readonly adviceText: string | null;
   readonly worstDeviationText: string | null;
   readonly closureGapText: string | null;
@@ -13,6 +15,8 @@ export interface CircleResultProps {
 export function CircleResult({
   isPerfect,
   hasClosureGap,
+  rmsPercentText,
+  closureGapUnitsText,
   adviceText,
   worstDeviationText,
   closureGapText,
@@ -26,6 +30,37 @@ export function CircleResult({
 
   return (
     <div className={styles.resultCard} data-testid="circle-result-card">
+      {isPerfect ? (
+        <p className={styles.adviceText} data-testid="circle-advice">
+          Đúng tâm và khép kín tuyệt đối.
+        </p>
+      ) : adviceText ? (
+        <p className={styles.adviceText} data-testid="circle-advice">
+          {adviceText}
+        </p>
+      ) : null}
+
+      {rmsPercentText || (hasClosureGap && closureGapUnitsText) ? (
+        <div className={styles.summaryChipRow}>
+          {rmsPercentText ? (
+            <span className={styles.summaryChip} data-testid="circle-summary-rms">
+              RMS {rmsPercentText}
+            </span>
+          ) : null}
+          {hasClosureGap && closureGapUnitsText ? (
+            <span className={styles.summaryChip} data-testid="circle-summary-gap">
+              Khe hở {closureGapUnitsText} đơn vị
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      {!isPerfect && secondaryText ? (
+        <p className={styles.secondaryNote} data-testid="circle-secondary-note">
+          {secondaryText}
+        </p>
+      ) : null}
+
       <div className={styles.legendRow} aria-label="Chú giải hình vẽ">
         <span className={styles.legendItem}>
           <span className={styles.legendLineStroke} aria-hidden="true" />
@@ -63,18 +98,6 @@ export function CircleResult({
           </span>
         )}
       </div>
-
-      {adviceText ? (
-        <p className={styles.adviceText} data-testid="circle-advice">
-          {adviceText}
-        </p>
-      ) : null}
-
-      {secondaryText ? (
-        <p className={styles.secondaryNote} data-testid="circle-secondary-note">
-          {secondaryText}
-        </p>
-      ) : null}
     </div>
   );
 }

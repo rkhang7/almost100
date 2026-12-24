@@ -45,6 +45,7 @@ export {
 export {
   formatCircleUnits,
   formatClosureGapMessage,
+  formatMaxDeviationLabel,
   formatWorstDeviationMessage,
   getInvalidStrokeMessage,
   getPerfectCircleAdvice,

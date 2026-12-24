@@ -11,6 +11,7 @@ export interface CenterResultProps {
   readonly radius: number;
   readonly axisLabels: AxisDeviationLabels;
   readonly direction: DeviationDirection;
+  readonly correctionHint: string | null;
   readonly isPerfect: boolean;
 }
 
@@ -19,6 +20,7 @@ export function CenterResult({
   radius,
   axisLabels,
   direction,
+  correctionHint,
   isPerfect,
 }: CenterResultProps) {
   return (
@@ -27,6 +29,39 @@ export function CenterResult({
       data-testid="center-result-card"
       data-direction={direction}
     >
+      <p className={styles.correctionHint} data-testid="center-correction-hint">
+        {isPerfect
+          ? `Tâm thật trùng khớp tuyệt đối (bán kính ${radius} đơn vị).`
+          : correctionHint}
+      </p>
+
+      <div className={styles.deviationGrid}>
+        <div className={styles.deviationCell}>
+          <span className={styles.deviationLabel}>Độ lệch</span>
+          <span className={styles.deviationValue} data-testid="center-error-distance">
+            {formattedError}
+          </span>
+        </div>
+        <div className={styles.deviationCell}>
+          <span className={styles.deviationLabel}>Bán kính</span>
+          <span className={styles.deviationValue} data-testid="center-radius-value">
+            {radius} đơn vị
+          </span>
+        </div>
+        <div className={styles.deviationCell}>
+          <span className={styles.deviationLabel}>Theo chiều ngang</span>
+          <span className={styles.deviationValue} data-testid="center-dx-label">
+            {axisLabels.horizontalText}
+          </span>
+        </div>
+        <div className={styles.deviationCell}>
+          <span className={styles.deviationLabel}>Theo chiều dọc</span>
+          <span className={styles.deviationValue} data-testid="center-dy-label">
+            {axisLabels.verticalText}
+          </span>
+        </div>
+      </div>
+
       <div className={styles.legendRow} aria-label="Chú giải điểm đánh dấu">
         {isPerfect ? (
           <span className={styles.legendItem}>
@@ -45,33 +80,6 @@ export function CenterResult({
             </span>
           </>
         )}
-      </div>
-
-      <div className={styles.deviationGrid}>
-        <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Độ lệch</span>
-          <span className={styles.deviationValue} data-testid="center-error-distance">
-            {formattedError}
-          </span>
-        </div>
-        <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Theo chiều ngang</span>
-          <span className={styles.deviationValue} data-testid="center-dx-label">
-            {axisLabels.horizontalText}
-          </span>
-        </div>
-        <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Theo chiều dọc</span>
-          <span className={styles.deviationValue} data-testid="center-dy-label">
-            {axisLabels.verticalText}
-          </span>
-        </div>
-        <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Bán kính</span>
-          <span className={styles.deviationValue} data-testid="center-radius-value">
-            {radius} đơn vị
-          </span>
-        </div>
       </div>
     </div>
   );

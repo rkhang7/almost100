@@ -18,6 +18,7 @@ import {
   formatAxisDeviation,
   formatGridDistance,
   getDeviationDirection,
+  getFindCenterCorrectionHint,
   getFindCenterFeedback,
   getShareableFindCenterUrl,
   isValidCircleChallengeGeometry,
@@ -156,6 +157,7 @@ export function FindCenterGame() {
       meta.dx,
       meta.dy,
     );
+    const correctionHint = getFindCenterCorrectionHint(meta.dx, meta.dy);
     const showZoom =
       session.result.rawError > 0 &&
       session.result.rawError <= 15 &&
@@ -167,6 +169,7 @@ export function FindCenterGame() {
       axisLabels,
       formattedError,
       feedbackText,
+      correctionHint,
       showZoom,
     };
   }, [state, session.result]);
@@ -229,23 +232,29 @@ export function FindCenterGame() {
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
       }
-      resultExtraContent={
+      resultSummaryContent={
         completedDetails ? (
-          <>
-            <CenterResult
-              formattedError={completedDetails.formattedError}
-              radius={completedDetails.meta.radius}
-              axisLabels={completedDetails.axisLabels}
-              direction={completedDetails.direction}
-              isPerfect={session.result?.isPerfect === true}
-            />
-            {completedDetails.showZoom ? (
-              <CenterZoomDetail
-                meta={completedDetails.meta}
-                formattedError={completedDetails.formattedError}
-              />
-            ) : null}
-          </>
+          <CenterResult
+            formattedError={completedDetails.formattedError}
+            radius={completedDetails.meta.radius}
+            axisLabels={completedDetails.axisLabels}
+            direction={completedDetails.direction}
+            correctionHint={completedDetails.correctionHint}
+            isPerfect={session.result?.isPerfect === true}
+          />
+        ) : null
+      }
+      resultDetailsContent={
+        completedDetails && completedDetails.showZoom ? (
+          <CenterZoomDetail
+            meta={completedDetails.meta}
+            formattedError={completedDetails.formattedError}
+          />
+        ) : null
+      }
+      resultRecentContent={
+        state === 'COMPLETED' && recentAttempts.length > 0 ? (
+          <RecentCenterAttempts attempts={recentAttempts} />
         ) : null
       }
       stageSlot={
@@ -269,22 +278,24 @@ export function FindCenterGame() {
         </div>
       }
       extraPanelContent={
-        <>
-          {state === 'PLAYING' ? (
-            <>
-              <p className={styles.questionLead}>
-                Bạn có thể tìm chính xác tâm hình tròn?
-              </p>
-              <p className={styles.keyboardHint}>
-                Dùng phím Tab để chọn bảng chơi, phím mũi tên để chỉnh 1 đơn vị
-                và Enter để xác nhận.
-              </p>
-            </>
-          ) : null}
-          {recentAttempts.length > 0 ? (
-            <RecentCenterAttempts attempts={recentAttempts} />
-          ) : null}
-        </>
+        state !== 'COMPLETED' ? (
+          <>
+            {state === 'PLAYING' ? (
+              <>
+                <p className={styles.questionLead}>
+                  Bạn có thể tìm chính xác tâm hình tròn?
+                </p>
+                <p className={styles.keyboardHint}>
+                  Dùng phím Tab để chọn bảng chơi, phím mũi tên để chỉnh 1 đơn vị
+                  và Enter để xác nhận.
+                </p>
+              </>
+            ) : null}
+            {recentAttempts.length > 0 ? (
+              <RecentCenterAttempts attempts={recentAttempts} />
+            ) : null}
+          </>
+        ) : null
       }
     />
   );

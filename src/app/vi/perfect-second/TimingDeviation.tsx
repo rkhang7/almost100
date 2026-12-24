@@ -27,9 +27,12 @@ export function TimingDeviation({
   return (
     <div className={styles.deviationCard} data-testid="timing-deviation">
       <div className={styles.deviationRow}>
-        <span className={styles.elapsedChip} data-testid="measured-elapsed">
-          {formattedElapsed}
-        </span>
+        <div className={styles.elapsedGroup}>
+          <span className={styles.elapsedChip} data-testid="measured-elapsed">
+            {formattedElapsed}
+          </span>
+          <span className={styles.targetChip}>Mục tiêu 10,000 s</span>
+        </div>
         <span
           className={badgeClass}
           data-testid="deviation-badge"

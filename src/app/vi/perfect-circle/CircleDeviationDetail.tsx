@@ -3,6 +3,7 @@
 import { formatPercentError } from '../../../core/scoring/index.ts';
 import {
   formatCircleUnits,
+  formatMaxDeviationLabel,
   type PerfectCircleMetadata,
 } from '../../../games/perfect-circle/index.ts';
 import styles from './PerfectCircleGame.module.css';
@@ -55,9 +56,7 @@ export function CircleDeviationDetail({
         <div className={styles.metricCell}>
           <span className={styles.metricLabel}>Đoạn lệch nhiều nhất</span>
           <span className={styles.metricValue} data-testid="circle-max-dev-value">
-            {meta.maxDeviation === 0
-              ? '0 đơn vị'
-              : `${meta.signedMaxDeviation > 0 ? '+' : '−'}${formatCircleUnits(meta.maxDeviation)} đơn vị`}
+            {formatMaxDeviationLabel(meta.maxDeviation, meta.signedMaxDeviation)}
           </span>
         </div>
         <div className={styles.metricCell}>
