@@ -25,6 +25,20 @@ export function getShareablePerfectLineUrl(
   return buildShareableGameUrl(origin, '/vi/perfect-line/');
 }
 
+function formatPositiveDeviation(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) {
+    return '0,0';
+  }
+  if (value < 0.1) {
+    return '< 0,1';
+  }
+  return value.toFixed(1).replace('.', ',');
+}
+
+export function formatLineDeviation(value: number): string {
+  return formatPositiveDeviation(value);
+}
+
 export function buildPerfectLineShareText(
   result: GameResult,
   shareUrl: string | null,
@@ -32,7 +46,7 @@ export function buildPerfectLineShareText(
   const formattedScore = formatScoreResult(result);
   const deviationLine = result.isPerfect
     ? 'Nét vẽ thẳng tuyệt đối!'
-    : `Sai số đường thẳng: ${result.rawError.toFixed(1).replace('.', ',')} đơn vị`;
+    : `Sai số đường thẳng: ${formatPositiveDeviation(result.rawError)} đơn vị`;
   return buildSharedResultText({
     gameTitle: 'Vẽ đường thẳng',
     formattedScore,

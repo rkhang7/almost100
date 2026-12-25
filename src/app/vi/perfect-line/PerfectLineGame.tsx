@@ -6,6 +6,7 @@ import {
   PERFECT_LINE_DEFINITION,
   buildPerfectLineShareText,
   createPerfectLineController,
+  formatLineDeviation,
   getShareablePerfectLineUrl,
   type PerfectLineController,
 } from '../../../games/perfect-line/index.ts';
@@ -119,7 +120,7 @@ export function PerfectLineGame() {
         gameTitle: PERFECT_LINE_DEFINITION.title,
         formattedScore,
         feedbackText,
-        measuredSummary: `Sai số ${result.rawError.toFixed(1).replace('.', ',')} đơn vị`,
+        measuredSummary: `Sai số ${formatLineDeviation(result.rawError)} đơn vị`,
         accentColor: PERFECT_LINE_DEFINITION.accentColor,
       })}
       showRawErrorDescription={false}
@@ -128,8 +129,8 @@ export function PerfectLineGame() {
         state === 'COMPLETED' && evaluation ? (
           <div className={styles.lineSummary} data-testid="line-result-summary">
             <p className={styles.metricLine}>
-              Độ lệch RMS: {evaluation.rmsDeviation.toFixed(1).replace('.', ',')} · Sai số đầu mút:{' '}
-              {evaluation.endpointError.toFixed(1).replace('.', ',')}
+              Độ lệch RMS: {formatLineDeviation(evaluation.rmsDeviation)} · Sai số đầu mút:{' '}
+              {formatLineDeviation(evaluation.endpointError)}
             </p>
             <button
               type="button"

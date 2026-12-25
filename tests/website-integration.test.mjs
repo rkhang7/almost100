@@ -50,6 +50,8 @@ test('WEB-01: registry-driven links and featured game resolve from registry orde
       '/vi/split-in-half/',
       '/vi/perfect-line/',
       '/vi/perfect-angle/',
+      '/vi/invisible-ball/',
+      '/vi/perfect-fill/',
     ],
   );
   assert.equal(getFeaturedGame().id, 'perfect-circle');
@@ -60,7 +62,9 @@ test('WEB-02: cross-game navigation order cycles through registry games cleanly'
   assert.equal(getNextGame('perfect-circle')?.id, 'find-center');
   assert.equal(getNextGame('find-center')?.id, 'perfect-second');
   assert.equal(getNextGame('perfect-second')?.id, 'split-in-half');
-  assert.equal(getNextGame('perfect-angle')?.id, 'perfect-circle');
+  assert.equal(getNextGame('perfect-angle')?.id, 'invisible-ball');
+  assert.equal(getNextGame('invisible-ball')?.id, 'perfect-fill');
+  assert.equal(getNextGame('perfect-fill')?.id, 'perfect-circle');
   assert.equal(getNextGame('non-existent'), null);
 });
 
@@ -160,7 +164,7 @@ test('WEB-06: empty personal records view model returns hasAnyRecords false and 
   assert.equal(vm.hasAnyRecords, false);
   assert.equal(vm.modernGames.length, 0);
   assert.equal(vm.legacyGames.length, 0);
-  assert.equal(vm.unplayedGames.length, 6);
+  assert.equal(vm.unplayedGames.length, 8);
 });
 
 test('WEB-07: extractRecordDisplayDetails extracts valid Perfect Circle metadata accurately', () => {
@@ -539,6 +543,8 @@ test('WEB-18: buildPersonalRecordsViewModel tracks unplayedGames accurately alon
       'split-in-half',
       'perfect-line',
       'perfect-angle',
+      'invisible-ball',
+      'perfect-fill',
     ],
   );
 });

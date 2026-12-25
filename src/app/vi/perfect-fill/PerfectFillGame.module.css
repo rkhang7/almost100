@@ -1,0 +1,49 @@
+.boardStage {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.holdBtn {
+  appearance: none;
+  border: 2px solid #0891b2;
+  background: linear-gradient(180deg, #22d3ee 0%, #06b6d4 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  padding: 0.9rem 2rem;
+  border-radius: 999px;
+  min-width: 240px;
+  min-height: 52px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.28);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.holdBtnFilling {
+  transform: scale(0.97);
+  background: linear-gradient(180deg, #06b6d4 0%, #0e7490 100%);
+  box-shadow: 0 2px 6px rgba(8, 145, 178, 0.35);
+}
+
+.resultSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.metricLine {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #334155;
+  text-align: center;
+}

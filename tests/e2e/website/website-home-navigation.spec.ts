@@ -1,3 +1,4 @@
+import { EXPECTED_RELEASED_GAMES } from '../helpers/routes';
 import { expect, test } from '@playwright/test';
 import {
   detectCircleCenterFromCanvas,
@@ -41,10 +42,10 @@ test.describe('Website Homepage, Navigation & Sharing E2E', () => {
     );
 
     const cards = page.getByTestId('home-games-grid').locator('article');
-    await expect(cards).toHaveCount(3);
-    await expect(cards.nth(0)).toContainText('Vẽ vòng tròn');
-    await expect(cards.nth(1)).toContainText('Tìm tâm');
-    await expect(cards.nth(2)).toContainText('Đếm 10 giây');
+    await expect(cards).toHaveCount(EXPECTED_RELEASED_GAMES.length);
+    for (let i = 0; i < EXPECTED_RELEASED_GAMES.length; i += 1) {
+      await expect(cards.nth(i)).toContainText(EXPECTED_RELEASED_GAMES[i].title);
+    }
 
     await expect(page.locator('a[href*="prototype.html"]')).toHaveCount(0);
     await expect(page.locator('a[href*="engine-harness"]')).toHaveCount(0);
@@ -91,7 +92,7 @@ test.describe('Website Homepage, Navigation & Sharing E2E', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test('WEB-E2E-03: cross-game navigation cycles perfect-circle -> find-center -> perfect-second -> perfect-circle after completion only', async ({
+  test('WEB-E2E-03: cross-game navigation follows registry order after completion only', async ({
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
@@ -105,8 +106,8 @@ test.describe('Website Homepage, Navigation & Sharing E2E', () => {
     await drawLogicalStroke(page, isMobile, buildLogicalCirclePoints({ radius: 260, steps: 96 }));
     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'COMPLETED');
     const next1 = page.getByTestId('next-game-link');
-    await expect(next1).toContainText('Tìm tâm');
-    await expect(next1).toHaveAttribute('href', '/vi/find-center/');
+    await expect(next1).toContainText(EXPECTED_RELEASED_GAMES[1].title);
+    await expect(next1).toHaveAttribute('href', EXPECTED_RELEASED_GAMES[1].url);
 
     await tapOrClickLocator(page, isMobile, next1);
     await expect(page).toHaveURL(/\/vi\/find-center\/$/);
@@ -119,8 +120,8 @@ test.describe('Website Homepage, Navigation & Sharing E2E', () => {
     await tapOrClick(page, isMobile, detected.centerCss.x, detected.centerCss.y);
     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'COMPLETED');
     const next2 = page.getByTestId('next-game-link');
-    await expect(next2).toContainText('Đếm 10 giây');
-    await expect(next2).toHaveAttribute('href', '/vi/perfect-second/');
+    await expect(next2).toContainText(EXPECTED_RELEASED_GAMES[2].title);
+    await expect(next2).toHaveAttribute('href', EXPECTED_RELEASED_GAMES[2].url);
 
     await tapOrClickLocator(page, isMobile, next2);
     await expect(page).toHaveURL(/\/vi\/perfect-second\/$/);
@@ -133,16 +134,16 @@ test.describe('Website Homepage, Navigation & Sharing E2E', () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByTestId('home-best-empty-perfect-second')).toBeVisible();
 
-    // 4. Complete Perfect Second -> next-game-link points back to Perfect Circle
+    // 4. Complete Perfect Second -> next-game-link points to Split in Half (G04)
     await page.clock.install({ time: 1_700_000_000_000 });
     await page.clock.pauseAt(1_700_000_000_000);
     await openPerfectSecondWithClock(page);
     await playTimedRound(page, testInfo, 10_037);
     const next3 = page.getByTestId('next-game-link');
-    await expect(next3).toContainText('Vẽ vòng tròn');
-    await expect(next3).toHaveAttribute('href', '/vi/perfect-circle/');
+    await expect(next3).toContainText(EXPECTED_RELEASED_GAMES[3].title);
+    await expect(next3).toHaveAttribute('href', EXPECTED_RELEASED_GAMES[3].url);
     await tapOrClickLocator(page, isMobile, next3);
-    await expect(page).toHaveURL(/\/vi\/perfect-circle\/$/);
+    await expect(page).toHaveURL(new RegExp(`${EXPECTED_RELEASED_GAMES[3].url}$`));
   });
 
   test('WEB-E2E-04: standardized Thách bạn button and success message across all 3 games', async ({

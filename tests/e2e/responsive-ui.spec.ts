@@ -1,3 +1,4 @@
+import { EXPECTED_RELEASED_GAMES } from './helpers/routes';
 import { expect, test } from '@playwright/test';
 import {
   detectCircleCenterFromCanvas,
@@ -149,12 +150,11 @@ test.describe('Responsive UI & Gameplay Experience', () => {
       await page.goto('/');
 
       const cards = page.getByTestId('home-games-grid').locator('article');
-      await expect(cards).toHaveCount(3);
-      const boxes = [
-        await getRequiredBox(cards.nth(0), `${vp.name} card 0`),
-        await getRequiredBox(cards.nth(1), `${vp.name} card 1`),
-        await getRequiredBox(cards.nth(2), `${vp.name} card 2`),
-      ];
+      await expect(cards).toHaveCount(EXPECTED_RELEASED_GAMES.length);
+      const boxes = [];
+      for (let i = 0; i < EXPECTED_RELEASED_GAMES.length; i += 1) {
+        boxes.push(await getRequiredBox(cards.nth(i), `${vp.name} card ${i}`));
+      }
 
       for (let i = 0; i < boxes.length; i += 1) {
         expect(boxes[i].x).toBeGreaterThanOrEqual(0);

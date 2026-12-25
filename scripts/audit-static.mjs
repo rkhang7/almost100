@@ -26,6 +26,8 @@ const ROUTES_TO_MEASURE = [
   { name: 'split-in-half', path: '/vi/split-in-half/' },
   { name: 'perfect-line', path: '/vi/perfect-line/' },
   { name: 'perfect-angle', path: '/vi/perfect-angle/' },
+  { name: 'invisible-ball', path: '/vi/invisible-ball/' },
+  { name: 'perfect-fill', path: '/vi/perfect-fill/' },
   { name: 'best', path: '/vi/best/' },
   { name: 'about', path: '/vi/about/' },
 ];

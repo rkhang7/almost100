@@ -47,6 +47,7 @@ export function PerfectSecondGame() {
     x: number;
     y: number;
     roundId: number;
+    atMs: number;
     consumed: boolean;
   } | null>(null);
 
@@ -249,6 +250,7 @@ export function PerfectSecondGame() {
           x: event.clientX,
           y: event.clientY,
           roundId: prevSnapshot.session.roundId,
+          atMs: performance.now(),
           consumed: false,
         };
       }
@@ -269,21 +271,49 @@ export function PerfectSecondGame() {
     [engine],
   );
 
-  // Prevent the second click (detail >= 2) of a double-click on Stop from
-  // accidentally triggering Retry at the same screen coordinates.
-  // Deliberate single clicks always have detail === 1 (or 0 for keyboard).
+  // Prevent rapid second touch/click at the same Stop coordinates from
+  // accidentally triggering the newly mounted Retry button immediately after
+  // Stop transitions PLAYING -> COMPLETED. Deliberate subsequent taps/clicks
+  // are never delayed once the pointer has moved away or after a single
+  // short double-tap burst window.
   useEffect(() => {
     if (typeof window === 'undefined' || !engine) {
       return;
     }
-    const handleCaptureRetryDblClick = (event: MouseEvent): void => {
+    const shouldBlockRetryBurst = (clientX: number, clientY: number, detail: number, eventTarget: EventTarget | null): boolean => {
       const stopGesture = lastStopGestureRef.current;
       if (!stopGesture || stopGesture.consumed) {
-        return;
+        return false;
       }
-      if (event.detail < 2) {
-        // Any deliberate single click clears the pending double-click guard.
+      const targetEl = eventTarget instanceof Element ? eventTarget : null;
+      const isRetryTarget =
+        targetEl?.closest('[data-testid="retry-btn"]') !== null;
+      if (!isRetryTarget) {
         lastStopGestureRef.current = null;
+        return false;
+      }
+      const dist = Math.hypot(clientX - stopGesture.x, clientY - stopGesture.y);
+      if (detail >= 2 && dist <= 48 && engine.getSnapshot().session.state === 'COMPLETED') {
+        stopGesture.consumed = true;
+        return true;
+      }
+      if (detail < 2) {
+        // Deliberate single click clears the pending double-click guard.
+        lastStopGestureRef.current = null;
+      }
+      return false;
+    };
+
+    const handleCaptureRetryDblClick = (event: MouseEvent): void => {
+      if (shouldBlockRetryBurst(event.clientX, event.clientY, event.detail, event.target)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    const handleCaptureRetryPointerDown = (event: PointerEvent): void => {
+      const stopGesture = lastStopGestureRef.current;
+      if (!stopGesture || stopGesture.consumed || event.pointerType !== 'touch') {
         return;
       }
       const targetEl = event.target instanceof Element ? event.target : null;
@@ -292,19 +322,22 @@ export function PerfectSecondGame() {
       if (!isRetryTarget) {
         return;
       }
-      const dist = Math.hypot(
-        event.clientX - stopGesture.x,
-        event.clientY - stopGesture.y,
-      );
+      const dist = Math.hypot(event.clientX - stopGesture.x, event.clientY - stopGesture.y);
       if (dist <= 48 && engine.getSnapshot().session.state === 'COMPLETED') {
-        stopGesture.consumed = true;
-        event.preventDefault();
-        event.stopPropagation();
+        const now = performance.now();
+        // Only suppress the second tap of a rapid double-tap burst at identical coordinates.
+        if (now - stopGesture.atMs <= 300) {
+          stopGesture.consumed = true;
+          event.preventDefault();
+          event.stopPropagation();
+        }
       }
     };
 
+    window.addEventListener('pointerdown', handleCaptureRetryPointerDown, true);
     window.addEventListener('click', handleCaptureRetryDblClick, true);
     return () => {
+      window.removeEventListener('pointerdown', handleCaptureRetryPointerDown, true);
       window.removeEventListener('click', handleCaptureRetryDblClick, true);
     };
   }, [engine]);

@@ -1,5 +1,23 @@
 import { expect, type Page } from '@playwright/test';
 
+export interface ExpectedGameEntry {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly url: string;
+}
+
+export const EXPECTED_RELEASED_GAMES: readonly ExpectedGameEntry[] = [
+  { id: 'perfect-circle', slug: 'perfect-circle', title: 'Vẽ vòng tròn', url: '/vi/perfect-circle/' },
+  { id: 'find-center', slug: 'find-center', title: 'Tìm tâm', url: '/vi/find-center/' },
+  { id: 'perfect-second', slug: 'perfect-second', title: 'Đếm 10 giây', url: '/vi/perfect-second/' },
+  { id: 'split-in-half', slug: 'split-in-half', title: 'Chia đôi hình', url: '/vi/split-in-half/' },
+  { id: 'perfect-line', slug: 'perfect-line', title: 'Vẽ đường thẳng', url: '/vi/perfect-line/' },
+  { id: 'perfect-angle', slug: 'perfect-angle', title: 'Ước lượng góc', url: '/vi/perfect-angle/' },
+  { id: 'invisible-ball', slug: 'invisible-ball', title: 'Quả bóng vô hình', url: '/vi/invisible-ball/' },
+  { id: 'perfect-fill', slug: 'perfect-fill', title: 'Đổ đầy chính xác', url: '/vi/perfect-fill/' },
+];
+
 export const ROUTES = {
   HOME: '/',
   PERFECT_CIRCLE: '/vi/perfect-circle/',
@@ -8,6 +26,8 @@ export const ROUTES = {
   SPLIT_IN_HALF: '/vi/split-in-half/',
   PERFECT_LINE: '/vi/perfect-line/',
   PERFECT_ANGLE: '/vi/perfect-angle/',
+  INVISIBLE_BALL: '/vi/invisible-ball/',
+  PERFECT_FILL: '/vi/perfect-fill/',
   BEST: '/vi/best/',
   ABOUT: '/vi/about/',
 } as const;
@@ -98,6 +118,28 @@ export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
       await expect(page.getByTestId('game-canvas')).toBeVisible();
       await expect(
         page.getByRole('heading', { level: 1, name: 'Ước lượng góc' }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: 'invisible-ball',
+    url: ROUTES.INVISIBLE_BALL,
+    title: 'Quả bóng vô hình — Almost100',
+    waitForReady: async (page) => {
+      await expect(page.getByTestId('game-canvas')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Quả bóng vô hình' }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: 'perfect-fill',
+    url: ROUTES.PERFECT_FILL,
+    title: 'Đổ đầy chính xác — Almost100',
+    waitForReady: async (page) => {
+      await expect(page.getByTestId('game-canvas')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Đổ đầy chính xác' }),
       ).toBeVisible();
     },
   },

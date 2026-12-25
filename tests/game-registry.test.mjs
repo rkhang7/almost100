@@ -12,7 +12,7 @@ import {
 
 test('REG-01: registers all 6 playable games in deterministic order', () => {
   const games = listGames();
-  assert.equal(games.length, 6);
+  assert.equal(games.length, 8);
   assert.deepEqual(
     games.map((g) => g.id),
     [
@@ -22,6 +22,8 @@ test('REG-01: registers all 6 playable games in deterministic order', () => {
       'split-in-half',
       'perfect-line',
       'perfect-angle',
+      'invisible-ball',
+      'perfect-fill',
     ],
   );
   assert.deepEqual(
@@ -33,6 +35,8 @@ test('REG-01: registers all 6 playable games in deterministic order', () => {
       'Chia đôi hình',
       'Vẽ đường thẳng',
       'Ước lượng góc',
+      'Quả bóng vô hình',
+      'Đổ đầy chính xác',
     ],
   );
   assert.deepEqual(
@@ -52,7 +56,7 @@ test('REG-03: marks all six games as migrated with 1000x1000 logical grids for G
   const migrated = defaultGameRegistry.listByStatus('migrated');
 
   assert.equal(prototypes.length, 0);
-  assert.equal(migrated.length, 6);
+  assert.equal(migrated.length, 8);
   assert.deepEqual(
     migrated.map((g) => g.id),
     [
@@ -62,6 +66,8 @@ test('REG-03: marks all six games as migrated with 1000x1000 logical grids for G
       'split-in-half',
       'perfect-line',
       'perfect-angle',
+      'invisible-ball',
+      'perfect-fill',
     ],
   );
   for (const game of migrated) {
@@ -144,9 +150,9 @@ test('REG-08: supports adding future games without modifying engine or core regi
   const extended = createGameRegistry([
     ...CORE_GAME_DEFINITIONS,
     {
-      id: 'invisible-ball',
-      slug: 'invisible-ball',
-      title: 'Bóng vô hình',
+      id: 'future-demo-game',
+      slug: 'future-demo-game',
+      title: 'Trò chơi tương lai',
       description: 'Nhấn khi bóng đi qua vạch đích.',
       rulesVersion: 1,
       scoringVersion: 1,
@@ -161,7 +167,7 @@ test('REG-08: supports adding future games without modifying engine or core regi
     },
   ]);
 
-  assert.equal(extended.size(), 7);
-  assert.equal(extended.listByStatus('migrated').length, 7);
-  assert.equal(extended.getById('invisible-ball')?.logicalSize.width, 1000);
+  assert.equal(extended.size(), 9);
+  assert.equal(extended.listByStatus('migrated').length, 9);
+  assert.equal(extended.getById('future-demo-game')?.logicalSize.width, 1000);
 });
