@@ -14,7 +14,15 @@ export function GameMascot({ gameId }: GameMascotProps) {
             ? -8
             : gameId === 'perfect-angle'
               ? 6
-              : -6;
+              : gameId === 'invisible-ball'
+                ? -4
+                : gameId === 'perfect-fill'
+                  ? 5
+                  : gameId === 'color-match'
+                    ? -6
+                    : gameId === 'same-size'
+                      ? 4
+                      : -6;
 
   return (
     <svg
@@ -73,6 +81,33 @@ export function GameMascot({ gameId }: GameMascotProps) {
             <path d="M28 0A28 28 0 0 0 16 -23" fill="none" stroke="#f59e0b" strokeWidth="5" />
             <circle r="8" fill="#231a42" />
           </>
+        ) : gameId === 'invisible-ball' ? (
+          <>
+            <rect x="-86" y="-42" width="172" height="84" rx="20" fill="#e0f2fe" />
+            <rect x="-8" y="-52" width="76" height="104" rx="14" fill="#1e293b" />
+            <path d="M40 -62V62" stroke="#f43f5e" strokeWidth="6" />
+            <circle cx="-44" cy="0" r="24" fill="#38bdf8" />
+            <path d="M-20 0H-10" stroke="#0284c7" strokeWidth="5" strokeDasharray="5 5" />
+          </>
+        ) : gameId === 'perfect-fill' ? (
+          <>
+            <path d="M-50 -62H50L34 62H-34Z" fill="#ecfeff" />
+            <path d="M-40 8H40L34 62H-34Z" fill="#22d3ee" />
+            <path d="M-56 -62H56" stroke="#0e7490" strokeWidth="8" />
+            <path d="M-50 -10H50" stroke="#f43f5e" strokeWidth="5" strokeDasharray="8 6" />
+          </>
+        ) : gameId === 'color-match' ? (
+          <>
+            <rect x="-78" y="-56" width="70" height="112" rx="18" fill="#f472b6" />
+            <rect x="8" y="-56" width="70" height="112" rx="18" fill="#60a5fa" />
+            <circle cx="-43" cy="36" r="9" fill="#fff4af" />
+            <circle cx="43" cy="36" r="9" fill="#a7f3d0" />
+          </>
+        ) : gameId === 'same-size' ? (
+          <>
+            <circle cx="-12" cy="0" r="64" fill="#ede9fe" stroke="#6434dc" strokeWidth="6" strokeDasharray="12 8" />
+            <circle cx="14" cy="0" r="46" fill="#ffedd5" stroke="#ea580c" strokeWidth="6" />
+          </>
         ) : (
           <>
             <path fill="white" d="M-10 -60V-90H10V-60Z" />
@@ -82,10 +117,14 @@ export function GameMascot({ gameId }: GameMascotProps) {
             <path d="M-50 0h8M50 0h-8M0 42v8M0 -50v8M0 -21L26 -37" />
           </>
         )}
-        {[-13, 13].map((x) => (
-          <ellipse key={x} cx={x} cy="-6" rx="4" ry="9" fill="#231a42" />
-        ))}
-        <path d="M-10 11Q0 25 10 11" fill="none" />
+        {gameId === 'color-match' || gameId === 'invisible-ball' || gameId === 'same-size' ? null : (
+          <>
+            {[-13, 13].map((x) => (
+              <ellipse key={x} cx={x} cy="-6" rx="4" ry="9" fill="#231a42" />
+            ))}
+            <path d="M-10 11Q0 25 10 11" fill="none" />
+          </>
+        )}
       </g>
     </svg>
   );

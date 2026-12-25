@@ -8,7 +8,10 @@ import {
   tapOrClick,
   tapOrClickLocator,
 } from './helpers/gameplay';
-import { waitForCanvasResizeSettlement } from './helpers/interaction';
+import {
+  waitForCanvasReady,
+  waitForCanvasResizeSettlement,
+} from './helpers/interaction';
 import {
   assertInsideViewport,
   assertNoHorizontalOverflow,
@@ -403,6 +406,7 @@ test.describe('Responsive UI & Gameplay Experience', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Almost100 là gì?' })).toBeVisible();
 
     await page.goto('/vi/find-center/');
+    await waitForCanvasReady(page, { requirePaintedPixels: true });
     const detected = await detectCircleCenterFromCanvas(page.getByTestId('game-canvas'));
     await tapOrClick(page, isMobile, detected.centerCss.x, detected.centerCss.y);
     await expect(page.getByRole('button', { name: 'Chơi lại' })).toBeVisible();

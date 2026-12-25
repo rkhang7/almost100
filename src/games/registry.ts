@@ -1,4 +1,5 @@
 import { deepFreeze, type GameDefinition, type GameImplementationStatus } from '../core/engine/index.ts';
+import { COLOR_MATCH_DEFINITION } from './color-match/definition.ts';
 import { FIND_CENTER_DEFINITION } from './find-center/definition.ts';
 import type { GameLookupResult, GameRegistry } from './game.types.ts';
 import { INVISIBLE_BALL_DEFINITION } from './invisible-ball/definition.ts';
@@ -7,6 +8,7 @@ import { PERFECT_CIRCLE_DEFINITION } from './perfect-circle/definition.ts';
 import { PERFECT_FILL_DEFINITION } from './perfect-fill/definition.ts';
 import { PERFECT_LINE_DEFINITION } from './perfect-line/definition.ts';
 import { PERFECT_SECOND_DEFINITION } from './perfect-second/definition.ts';
+import { SAME_SIZE_DEFINITION } from './same-size/definition.ts';
 import { SPLIT_IN_HALF_DEFINITION } from './split-in-half/definition.ts';
 
 function validateNonEmptyTrimmed(value: unknown, label: string): string {
@@ -177,7 +179,7 @@ export function createGameRegistry(
 }
 
 /**
- * Authoritative metadata definitions for the 8 playable Almost100 games.
+ * Authoritative metadata definitions for the 10 playable Almost100 games.
  * Only lightweight `definition.ts` modules are imported here so controllers
  * remain strictly lazy-loaded per game route.
  */
@@ -190,6 +192,8 @@ export const CORE_GAME_DEFINITIONS: readonly GameDefinition[] = Object.freeze([
   PERFECT_ANGLE_DEFINITION,
   INVISIBLE_BALL_DEFINITION,
   PERFECT_FILL_DEFINITION,
+  COLOR_MATCH_DEFINITION,
+  SAME_SIZE_DEFINITION,
 ]);
 
 export const defaultGameRegistry: GameRegistry = createGameRegistry(

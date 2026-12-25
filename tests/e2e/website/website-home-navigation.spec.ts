@@ -218,7 +218,7 @@ test.describe('Website Homepage, Navigation & Sharing E2E', () => {
       'Almost100 là gì?',
       'Cách tính điểm',
       'Khi nào đạt 100%?',
-      'Ba thử thách hiện có',
+      'Mười thử thách hiện có',
       'Cách lưu kỷ lục',
       'Giới hạn độ chính xác của thiết bị',
       'Quyền riêng tư',

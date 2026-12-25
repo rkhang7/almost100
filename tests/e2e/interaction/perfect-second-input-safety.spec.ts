@@ -298,6 +298,9 @@ test.describe('P4-02.1 Perfect Second Rapid Double-Input Protection', () => {
     await tapOrClickLocator(page, isMobile, page.getByTestId('active-action-btn'));
     await expect(page.getByTestId('personal-best-value')).toHaveText('99,00%');
 
+    // Advance paused monotonic clock past the 300ms double-tap burst window
+    // before performing a deliberate Retry tap at the same coordinates.
+    await page.clock.fastForward(350);
     // Retry and fire rapid accidental stop attempts inside < 150ms
     await tapOrClickLocator(
       page,

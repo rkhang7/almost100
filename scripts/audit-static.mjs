@@ -28,6 +28,8 @@ const ROUTES_TO_MEASURE = [
   { name: 'perfect-angle', path: '/vi/perfect-angle/' },
   { name: 'invisible-ball', path: '/vi/invisible-ball/' },
   { name: 'perfect-fill', path: '/vi/perfect-fill/' },
+  { name: 'color-match', path: '/vi/color-match/' },
+  { name: 'same-size', path: '/vi/same-size/' },
   { name: 'best', path: '/vi/best/' },
   { name: 'about', path: '/vi/about/' },
 ];
@@ -380,6 +382,13 @@ async function main() {
       ...routeMetrics['perfect-circle'].jsRequestPaths,
       ...routeMetrics['find-center'].jsRequestPaths,
       ...routeMetrics['perfect-second'].jsRequestPaths,
+      ...routeMetrics['split-in-half'].jsRequestPaths,
+      ...routeMetrics['perfect-line'].jsRequestPaths,
+      ...routeMetrics['perfect-angle'].jsRequestPaths,
+      ...routeMetrics['invisible-ball'].jsRequestPaths,
+      ...routeMetrics['perfect-fill'].jsRequestPaths,
+      ...routeMetrics['color-match'].jsRequestPaths,
+      ...routeMetrics['same-size'].jsRequestPaths,
     ],
     outDir: realOutDir,
   });

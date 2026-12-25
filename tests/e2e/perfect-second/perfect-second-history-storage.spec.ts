@@ -9,6 +9,20 @@ import {
   saveP303Screenshot,
 } from './helpers';
 
+async function advancePastBurstWindow(page: import('@playwright/test').Page): Promise<void> {
+  const hasSubMsClock = await page.evaluate(() => {
+    const testClock = (window as unknown as { __psTestClock?: { advance(ms: number): void } }).__psTestClock;
+    if (testClock) {
+      testClock.advance(350);
+      return true;
+    }
+    return false;
+  });
+  if (!hasSubMsClock) {
+    await page.clock.fastForward(350);
+  }
+}
+
 test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
   test('PS-E2E-15: tie-break improvement at 99,99% shows Kỷ lục mới! and millisecond gain', async ({
     page,
@@ -20,6 +34,7 @@ test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
     await expect(page.getByTestId('result-score')).toHaveText('99,99%');
     await expect(page.getByTestId('record-status')).toHaveText('Kỷ lục đầu tiên');
 
+    await advancePastBurstWindow(page);
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Chơi lại' }));
     await playSubMsTimedRound(page, testInfo, 10_000.2);
 
@@ -50,10 +65,13 @@ test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
 
     // Play 4 rounds so only newest 3 appear (10050 -> 9980 -> 10020 -> 9990)
     await playTimedRound(page, testInfo, 10_050);
+    await advancePastBurstWindow(page);
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Chơi lại' }));
     await playTimedRound(page, testInfo, 9_980);
+    await advancePastBurstWindow(page);
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Chơi lại' }));
     await playTimedRound(page, testInfo, 10_020);
+    await advancePastBurstWindow(page);
     await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Chơi lại' }));
     await playTimedRound(page, testInfo, 9_990);
 
@@ -94,7 +112,8 @@ test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
     for (const elapsed of [9_850, 9_920, 9_963]) {
       await playTimedRound(page, testInfo, elapsed);
       if (elapsed !== 9_963) {
-        await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Chơi lại' }));
+        await advancePastBurstWindow(page);
+    await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Chơi lại' }));
       }
     }
 
@@ -109,7 +128,8 @@ test.describe('Perfect Second History, Records, Storage & Copy E2E', () => {
 
     // 3 late rounds
     for (const elapsed of [10_120, 10_080, 10_037]) {
-      await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Chơi lại' }));
+      await advancePastBurstWindow(page);
+    await tapOrClickLocator(page, isMobile, page.getByRole('button', { name: 'Chơi lại' }));
       await playTimedRound(page, testInfo, elapsed);
     }
 

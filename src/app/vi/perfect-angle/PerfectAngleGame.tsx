@@ -1,7 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { CanvasSurface, GameShell } from '../../../components/game/index.ts';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CanvasSurface,
+  GameShell,
+  RecentAttemptsList,
+} from '../../../components/game/index.ts';
+import {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+} from '../../../core/results/index.ts';
 import {
   PERFECT_ANGLE_DEFINITION,
   buildPerfectAngleShareText,
@@ -11,6 +19,7 @@ import {
   type PerfectAngleController,
 } from '../../../games/perfect-angle/index.ts';
 import { useGameEngine } from '../../../hooks/useGameEngine.ts';
+import { formatGenericAttemptComparison } from '../../../lib/attemptComparison.ts';
 import styles from './PerfectAngleGame.module.css';
 
 const REPEAT_ALLOWED_KEYS = [
@@ -53,8 +62,43 @@ export function PerfectAngleGame() {
     });
   }, [activeController]);
 
-  const { session } = snapshot;
+  const { session, previousAttempt, previousBest, lastSaveOutcome } = snapshot;
   const state = session.state;
+
+  const recordImprovementDetail = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      lastSaveOutcome?.decision.reason !== 'improved' ||
+      previousBest === null
+    ) {
+      return null;
+    }
+    const improvedTenths = previousBest.rawError - session.result.rawError;
+    if (!Number.isFinite(improvedTenths) || improvedTenths <= 0) return null;
+    return `Chính xác hơn kỷ lục cũ ${formatTenthsDeg(improvedTenths)}.`;
+  }, [state, session.result, lastSaveOutcome, previousBest]);
+
+  const previousAttemptComparison = useMemo(() => {
+    if (state !== 'COMPLETED' || !session.result || !previousAttempt) return null;
+    if (
+      recordImprovementDetail !== null &&
+      previousBest !== null &&
+      areResultsCanonicallyEqual(previousAttempt, previousBest)
+    ) {
+      return null;
+    }
+    return formatGenericAttemptComparison(
+      comparePreviousAttempt(session.result, previousAttempt),
+      { formatRawDelta: (abs) => formatTenthsDeg(abs) },
+    );
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+
+  const recentAttempts = useMemo(() => {
+    if (!engine) return [];
+    return engine.getHistory().slice(0, 3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, snapshot]);
   const uiState = activeController?.getUIState(snapshot) ?? {
     boardMessage: null,
     isDragging: false,
@@ -126,7 +170,19 @@ export function PerfectAngleGame() {
         accentColor: PERFECT_ANGLE_DEFINITION.accentColor,
       })}
       showRawErrorDescription={false}
+      resultRecordDetail={recordImprovementDetail}
+      resultPreviousAttemptComparison={previousAttemptComparison}
       isPerfectCelebration={state === 'COMPLETED' && session.result?.isPerfect === true}
+      resultRecentContent={
+        state === 'COMPLETED' && recentAttempts.length > 0 ? (
+          <RecentAttemptsList
+            attempts={recentAttempts}
+            formatDetail={(attempt) =>
+              attempt.isPerfect ? '0,0°' : `Lệch ${formatTenthsDeg(attempt.rawError)}`
+            }
+          />
+        ) : null
+      }
       resultSummaryContent={
         state === 'COMPLETED' && evaluation ? (
           <div className={styles.angleSummary} data-testid="angle-result-summary">

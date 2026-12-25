@@ -1,7 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { CanvasSurface, GameShell } from '../../../components/game/index.ts';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CanvasSurface,
+  GameShell,
+  RecentAttemptsList,
+} from '../../../components/game/index.ts';
+import {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+} from '../../../core/results/index.ts';
 import {
   PERFECT_LINE_DEFINITION,
   buildPerfectLineShareText,
@@ -11,6 +19,7 @@ import {
   type PerfectLineController,
 } from '../../../games/perfect-line/index.ts';
 import { useGameEngine } from '../../../hooks/useGameEngine.ts';
+import { formatGenericAttemptComparison } from '../../../lib/attemptComparison.ts';
 import styles from './PerfectLineGame.module.css';
 
 const REPEAT_ALLOWED_KEYS = [
@@ -54,8 +63,44 @@ export function PerfectLineGame() {
     });
   }, [activeController]);
 
-  const { session } = snapshot;
+  const { session, previousAttempt, previousBest, lastSaveOutcome } = snapshot;
   const state = session.state;
+
+  const recordImprovementDetail = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      lastSaveOutcome?.decision.reason !== 'improved' ||
+      previousBest === null
+    ) {
+      return null;
+    }
+    const improvedPp = (previousBest.normalizedError - session.result.normalizedError) * 100;
+    if (!Number.isFinite(improvedPp) || improvedPp <= 0) return null;
+    return improvedPp < 0.01
+      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 điểm %.'
+      : `Chính xác hơn kỷ lục cũ ${improvedPp.toFixed(2).replace('.', ',')} điểm %.`;
+  }, [state, session.result, lastSaveOutcome, previousBest]);
+
+  const previousAttemptComparison = useMemo(() => {
+    if (state !== 'COMPLETED' || !session.result || !previousAttempt) return null;
+    if (
+      recordImprovementDetail !== null &&
+      previousBest !== null &&
+      areResultsCanonicallyEqual(previousAttempt, previousBest)
+    ) {
+      return null;
+    }
+    return formatGenericAttemptComparison(
+      comparePreviousAttempt(session.result, previousAttempt),
+    );
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+
+  const recentAttempts = useMemo(() => {
+    if (!engine) return [];
+    return engine.getHistory().slice(0, 3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, snapshot]);
   const uiState = activeController?.getUIState(snapshot) ?? {
     boardMessage: null,
     isDrawing: false,
@@ -124,7 +169,21 @@ export function PerfectLineGame() {
         accentColor: PERFECT_LINE_DEFINITION.accentColor,
       })}
       showRawErrorDescription={false}
+      resultRecordDetail={recordImprovementDetail}
+      resultPreviousAttemptComparison={previousAttemptComparison}
       isPerfectCelebration={state === 'COMPLETED' && session.result?.isPerfect === true}
+      resultRecentContent={
+        state === 'COMPLETED' && recentAttempts.length > 0 ? (
+          <RecentAttemptsList
+            attempts={recentAttempts}
+            formatDetail={(attempt) =>
+              attempt.isPerfect
+                ? 'Thẳng tuyệt đối'
+                : `Sai số ${formatLineDeviation(attempt.rawError)} đv`
+            }
+          />
+        ) : null
+      }
       resultSummaryContent={
         state === 'COMPLETED' && evaluation ? (
           <div className={styles.lineSummary} data-testid="line-result-summary">

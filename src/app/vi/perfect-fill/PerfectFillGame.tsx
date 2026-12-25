@@ -3,17 +3,25 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { CanvasSurface, GameShell } from '../../../components/game/index.ts';
+import {
+  CanvasSurface,
+  GameShell,
+  RecentAttemptsList,
+} from '../../../components/game/index.ts';
 import {
   isEditableEventTarget,
   normalizePointerInputType,
 } from '../../../core/input/index.ts';
-import { comparePreviousAttempt } from '../../../core/results/index.ts';
+import {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+} from '../../../core/results/index.ts';
 import {
   PERFECT_FILL_DEFINITION,
   buildPerfectFillShareText,
@@ -24,6 +32,7 @@ import {
   type PerfectFillController,
 } from '../../../games/perfect-fill/index.ts';
 import { useGameEngine } from '../../../hooks/useGameEngine.ts';
+import { formatGenericAttemptComparison } from '../../../lib/attemptComparison.ts';
 import styles from './PerfectFillGame.module.css';
 
 export function PerfectFillGame() {
@@ -163,7 +172,7 @@ export function PerfectFillGame() {
     }
   }, []);
 
-  const { session, previousAttempt } = snapshot;
+  const { session, previousAttempt, previousBest, lastSaveOutcome } = snapshot;
   const state = session.state;
   const uiState = activeController?.getUIState(snapshot) ?? {
     challenge: null,
@@ -185,10 +194,40 @@ export function PerfectFillGame() {
     [],
   );
 
-  const comparison =
-    state === 'COMPLETED' && session.result && previousAttempt
-      ? comparePreviousAttempt(session.result, previousAttempt)
-      : null;
+  const recordImprovementDetail = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      lastSaveOutcome?.decision.reason !== 'improved' ||
+      previousBest === null
+    ) {
+      return null;
+    }
+    const improvedUnits = previousBest.rawError - session.result.rawError;
+    if (!Number.isFinite(improvedUnits) || improvedUnits <= 0) return null;
+    return `Chính xác hơn kỷ lục cũ ${formatPercentagePointDiff(improvedUnits)} điểm phần trăm.`;
+  }, [state, session.result, lastSaveOutcome, previousBest]);
+
+  const previousAttemptComparison = useMemo(() => {
+    if (state !== 'COMPLETED' || !session.result || !previousAttempt) return null;
+    if (
+      recordImprovementDetail !== null &&
+      previousBest !== null &&
+      areResultsCanonicallyEqual(previousAttempt, previousBest)
+    ) {
+      return null;
+    }
+    return formatGenericAttemptComparison(
+      comparePreviousAttempt(session.result, previousAttempt),
+      { formatRawDelta: (abs) => `${formatPercentagePointDiff(abs)} điểm %` },
+    );
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+
+  const recentAttempts = useMemo(() => {
+    if (!engine) return [];
+    return engine.getHistory().slice(0, 3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, snapshot]);
 
   const evaluation = uiState.lastEvaluation;
 
@@ -230,7 +269,21 @@ export function PerfectFillGame() {
         accentColor: PERFECT_FILL_DEFINITION.accentColor,
       })}
       showRawErrorDescription={false}
+      resultRecordDetail={recordImprovementDetail}
+      resultPreviousAttemptComparison={previousAttemptComparison}
       isPerfectCelebration={state === 'COMPLETED' && session.result?.isPerfect === true}
+      resultRecentContent={
+        state === 'COMPLETED' && recentAttempts.length > 0 ? (
+          <RecentAttemptsList
+            attempts={recentAttempts}
+            formatDetail={(attempt) =>
+              attempt.isPerfect
+                ? 'Đúng mục tiêu'
+                : `Lệch ${formatPercentagePointDiff(attempt.rawError)} điểm %`
+            }
+          />
+        ) : null
+      }
       resultSummaryContent={
         state === 'COMPLETED' && evaluation ? (
           <div className={styles.resultSummary} data-testid="perfect-fill-summary">

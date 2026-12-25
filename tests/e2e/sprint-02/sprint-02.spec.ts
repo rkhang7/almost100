@@ -1,17 +1,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { ROUTES } from '../helpers/routes';
+import { EXPECTED_RELEASED_GAMES, ROUTES } from '../helpers/routes';
 import { attachRuntimeErrorCollectors } from '../helpers/runtime';
 
 const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots/sprint-02');
 
-test.beforeAll(() => {
+test.beforeAll(async ({ request }) => {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+  for (const route of [
+    ROUTES.HOME,
+    ROUTES.PERFECT_ANGLE,
+    ROUTES.BEST,
+  ]) {
+    await request.get(route);
+  }
 });
 
-test.describe('Sprint 02 — Six Games & Sprint 01 Regressions', () => {
-  test('S02-HOME-01: homepage shows all 6 playable games with zero overflow on desktop and mobile', async ({
+test.describe('Sprint 02 — Released Games & Sprint 01 Regressions', () => {
+  test('S02-HOME-01: homepage shows all released games with zero overflow on desktop and mobile', async ({
     page,
   }) => {
     const collector = attachRuntimeErrorCollectors(page);
@@ -20,21 +27,18 @@ test.describe('Sprint 02 — Six Games & Sprint 01 Regressions', () => {
 
     const grid = page.getByTestId('home-games-grid');
     await expect(grid).toBeVisible();
-    await expect(grid.locator('a[href^="/vi/"]')).toHaveCount(6);
+    await expect(grid.locator('a[href^="/vi/"]')).toHaveCount(
+      EXPECTED_RELEASED_GAMES.length,
+    );
 
-    for (const title of [
-      'Vẽ vòng tròn',
-      'Tìm tâm',
-      'Đếm 10 giây',
-      'Chia đôi hình',
-      'Vẽ đường thẳng',
-      'Ước lượng góc',
-    ]) {
-      await expect(grid.getByRole('heading', { name: title })).toBeVisible();
+    for (const game of EXPECTED_RELEASED_GAMES) {
+      const card = grid.locator(`article:has(a[href="${game.url}"])`);
+      await expect(card).toHaveCount(1);
+      await expect(card.getByRole('heading', { name: game.title })).toBeVisible();
     }
 
     await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'home-desktop-6games.png'),
+      path: path.join(SCREENSHOT_DIR, 'home-desktop-games.png'),
       fullPage: true,
     });
 
@@ -44,7 +48,7 @@ test.describe('Sprint 02 — Six Games & Sprint 01 Regressions', () => {
     );
     expect(overflow).toBe(false);
     await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'home-mobile-6games.png'),
+      path: path.join(SCREENSHOT_DIR, 'home-mobile-games.png'),
       fullPage: true,
     });
 

@@ -205,9 +205,12 @@ test.describe('Static Production Gameplay Verification', () => {
       page.getByTestId('clipboard-fallback').locator('input'),
     ).toHaveValue(/99,63%/);
 
-    // 2. Cross-game navigation -> Perfect Circle -> Cancel via pointercancel (must NOT save)
+    // 2. Cross-game navigation -> G04 Split in Half, then Perfect Circle -> Cancel via pointercancel (must NOT save)
     await tapOrClickLocator(page, isMobile, page.getByTestId('next-game-link'));
-    await expect(page).toHaveURL(/\/vi\/perfect-circle\/$/);
+    await expect(page).toHaveURL(/\/vi\/split-in-half\/$/);
+    await waitForCanvasReady(page, { requirePaintedPixels: true });
+
+    await page.goto(ROUTES.PERFECT_CIRCLE);
     await waitForCanvasReady(page);
 
     const partial = await startPartialLogicalStroke(

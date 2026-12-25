@@ -18,6 +18,9 @@ export interface ResultCardData {
   readonly timingDeltaMs?: number | null;
   /** Optional G01 drawing canvas snapshot (data URL) if already completed. */
   readonly drawingDataUrl?: string | null;
+  /** Optional G09 Color Match completed HEX codes for card illustration. */
+  readonly targetHex?: string | null;
+  readonly selectedHex?: string | null;
 }
 
 function drawRoundedRect(
@@ -131,6 +134,131 @@ function drawDefaultIllustration(
     ctx.lineWidth = 5;
     ctx.strokeStyle = RESULT_CARD_PALETTE.coral;
     ctx.stroke();
+  } else if (data.gameId === 'color-match' && data.targetHex && data.selectedHex) {
+    // Side-by-side flat sRGB swatches matching exact completed colors
+    const swW = 190;
+    const swH = 190;
+    const gap = 36;
+    const leftX = cx - swW - gap / 2;
+    const rightX = cx + gap / 2;
+    const sy = cy - swH / 2;
+
+    drawRoundedRect(ctx, leftX, sy, swW, swH, 24);
+    ctx.fillStyle = data.targetHex;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = RESULT_CARD_PALETTE.ink;
+    ctx.stroke();
+
+    drawRoundedRect(ctx, rightX, sy, swW, swH, 24);
+    ctx.fillStyle = data.selectedHex;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = RESULT_CARD_PALETTE.ink;
+    ctx.stroke();
+  } else if (data.gameId === 'same-size') {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 94, 0, Math.PI * 2);
+    ctx.setLineDash([14, 10]);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = RESULT_CARD_PALETTE.purple;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 76, 0, Math.PI * 2);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ea580c';
+    ctx.stroke();
+  } else if (data.gameId === 'split-in-half') {
+    drawRoundedRect(ctx, cx - 108, cy - 82, 216, 164, 18);
+    ctx.fillStyle = '#a7f3d0';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = RESULT_CARD_PALETTE.ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 96);
+    ctx.lineTo(cx, cy + 96);
+    ctx.setLineDash([12, 8]);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#059669';
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (data.gameId === 'perfect-line') {
+    ctx.beginPath();
+    ctx.moveTo(cx - 120, cy + 50);
+    ctx.lineTo(cx + 120, cy - 50);
+    ctx.lineWidth = 9;
+    ctx.strokeStyle = RESULT_CARD_PALETTE.purple;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx - 120, cy + 50, 20, 0, Math.PI * 2);
+    ctx.fillStyle = '#3b82f6';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = RESULT_CARD_PALETTE.ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 120, cy - 50, 20, 0, Math.PI * 2);
+    ctx.fillStyle = '#10b981';
+    ctx.fill();
+    ctx.stroke();
+  } else if (data.gameId === 'perfect-angle') {
+    ctx.beginPath();
+    ctx.moveTo(cx - 70, cy + 55);
+    ctx.lineTo(cx + 95, cy + 55);
+    ctx.moveTo(cx - 70, cy + 55);
+    ctx.lineTo(cx + 35, cy - 68);
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = RESULT_CARD_PALETTE.ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx - 70, cy + 55, 58, -0.85, 0);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.stroke();
+  } else if (data.gameId === 'invisible-ball') {
+    drawRoundedRect(ctx, cx - 140, cy - 62, 280, 124, 20);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = RESULT_CARD_PALETTE.ink;
+    ctx.stroke();
+    drawRoundedRect(ctx, cx - 10, cy - 72, 118, 144, 16);
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx + 68, cy - 84);
+    ctx.lineTo(cx + 68, cy + 84);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#f43f5e';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx - 76, cy, 28, 0, Math.PI * 2);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fill();
+  } else if (data.gameId === 'perfect-fill') {
+    ctx.beginPath();
+    ctx.moveTo(cx - 76, cy - 92);
+    ctx.lineTo(cx + 76, cy - 92);
+    ctx.lineTo(cx + 52, cy + 92);
+    ctx.lineTo(cx - 52, cy + 92);
+    ctx.closePath();
+    ctx.fillStyle = '#ecfeff';
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#0e7490';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 60, cy + 6);
+    ctx.lineTo(cx + 60, cy + 6);
+    ctx.lineTo(cx + 50, cy + 89);
+    ctx.lineTo(cx - 50, cy + 89);
+    ctx.closePath();
+    ctx.fillStyle = '#22d3ee';
+    ctx.fill();
   } else {
     // G01 fallback circle illustration
     ctx.beginPath();

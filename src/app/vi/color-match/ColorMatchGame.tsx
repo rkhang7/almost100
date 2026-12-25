@@ -1,0 +1,313 @@
+'use client';
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from 'react';
+import {
+  GameShell,
+  RecentAttemptsList,
+} from '../../../components/game/index.ts';
+import {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+} from '../../../core/results/index.ts';
+import {
+  COLOR_MATCH_CHANNEL_MAX,
+  COLOR_MATCH_CHANNEL_MIN,
+  COLOR_MATCH_DEFINITION,
+  buildColorMatchShareText,
+  createColorMatchController,
+  formatRgbDistance,
+  getReadableTextColor,
+  getShareableColorMatchUrl,
+  rgbToCss,
+  type ColorMatchController,
+} from '../../../games/color-match/index.ts';
+import { useGameEngine } from '../../../hooks/useGameEngine.ts';
+import { formatGenericAttemptComparison } from '../../../lib/attemptComparison.ts';
+import styles from './ColorMatchGame.module.css';
+
+const CHANNELS = [
+  { key: 'r' as const, label: 'Đỏ (R)', inputClass: styles.sliderInputRed },
+  { key: 'g' as const, label: 'Xanh lá (G)', inputClass: styles.sliderInputGreen },
+  { key: 'b' as const, label: 'Xanh dương (B)', inputClass: styles.sliderInputBlue },
+];
+
+export function ColorMatchGame() {
+  const controllerRef = useRef<ColorMatchController | null>(null);
+  const [, setUiRevision] = useState(0);
+
+  const controllerFactory = useCallback(() => {
+    const ctrl = createColorMatchController();
+    controllerRef.current = ctrl;
+    return ctrl;
+  }, []);
+
+  const { engine, snapshot, controller, retry, cancel } = useGameEngine({
+    definition: COLOR_MATCH_DEFINITION,
+    controllerFactory,
+  });
+
+  const activeController =
+    (controller as ColorMatchController | null) ?? controllerRef.current;
+
+  useEffect(() => {
+    if (!activeController) return;
+    return activeController.subscribeUI(() => {
+      setUiRevision((rev) => rev + 1);
+    });
+  }, [activeController]);
+
+  const { session, previousAttempt, previousBest, lastSaveOutcome } = snapshot;
+  const state = session.state;
+  const uiState = activeController?.getUIState(snapshot) ?? {
+    challenge: null,
+    selected: { r: 128, g: 128, b: 128 },
+    lastEvaluation: null,
+    validationError: null,
+  };
+
+  const handleSliderChange = useCallback(
+    (channel: 'r' | 'g' | 'b') => (event: ChangeEvent<HTMLInputElement>) => {
+      if (!engine || !activeController) return;
+      const numeric = Number(event.target.value);
+      activeController.setChannel(engine.getRoundContext(), channel, numeric);
+    },
+    [engine, activeController],
+  );
+
+  const handleConfirm = useCallback(() => {
+    if (!engine || !activeController) return;
+    activeController.submit(engine.getRoundContext());
+  }, [engine, activeController]);
+
+  const shareTextBuilder = useCallback(
+    (result: NonNullable<typeof session.result>) => {
+      const origin =
+        typeof window !== 'undefined' ? window.location.origin : null;
+      return buildColorMatchShareText(
+        result,
+        getShareableColorMatchUrl(origin),
+      );
+    },
+    [],
+  );
+
+  const recordImprovementDetail = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      lastSaveOutcome?.decision.reason !== 'improved' ||
+      previousBest === null
+    ) {
+      return null;
+    }
+    const improved = previousBest.rawError - session.result.rawError;
+    if (!Number.isFinite(improved) || improved <= 0) return null;
+    return improved < 0.01
+      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 đơn vị RGB.'
+      : `Chính xác hơn kỷ lục cũ ${formatRgbDistance(improved)} đơn vị RGB.`;
+  }, [state, session.result, lastSaveOutcome, previousBest]);
+
+  const previousAttemptComparison = useMemo(() => {
+    if (state !== 'COMPLETED' || !session.result || !previousAttempt) return null;
+    if (
+      recordImprovementDetail !== null &&
+      previousBest !== null &&
+      areResultsCanonicallyEqual(previousAttempt, previousBest)
+    ) {
+      return null;
+    }
+    return formatGenericAttemptComparison(
+      comparePreviousAttempt(session.result, previousAttempt),
+      { formatRawDelta: (abs) => `${formatRgbDistance(abs)} đơn vị RGB` },
+    );
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+
+  const recentAttempts = useMemo(() => {
+    if (!engine) return [];
+    return engine.getHistory().slice(0, 3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, snapshot]);
+
+  const evaluation = uiState.lastEvaluation;
+  const targetCss = uiState.challenge
+    ? rgbToCss(uiState.challenge.target)
+    : 'rgb(128, 128, 128)';
+  const selectedCss = rgbToCss(uiState.selected);
+
+  return (
+    <GameShell
+      definition={COLOR_MATCH_DEFINITION}
+      engine={engine}
+      snapshot={snapshot}
+      controller={controller}
+      activeStatusLabel={state === 'PLAYING' ? 'Pha RGB' : undefined}
+      onActiveAction={handleConfirm}
+      onRetry={() => {
+        void retry();
+      }}
+      onCancel={(reason) => {
+        cancel(reason);
+      }}
+      resultCopyTextBuilder={shareTextBuilder}
+      resultCardDataBuilder={(result, formattedScore, feedbackText) => ({
+        gameId: COLOR_MATCH_DEFINITION.id,
+        gameTitle: COLOR_MATCH_DEFINITION.title,
+        formattedScore,
+        feedbackText,
+        measuredSummary: evaluation
+          ? evaluation.isPerfect
+            ? `${evaluation.targetHex} — Trùng khớp 100%!`
+            : `${evaluation.selectedHex} so với ${evaluation.targetHex}`
+          : result.summaryText,
+        accentColor: COLOR_MATCH_DEFINITION.accentColor,
+        targetHex: evaluation?.targetHex ?? null,
+        selectedHex: evaluation?.selectedHex ?? null,
+      })}
+      showRawErrorDescription={false}
+      resultRecordDetail={recordImprovementDetail}
+      resultPreviousAttemptComparison={previousAttemptComparison}
+      isPerfectCelebration={
+        state === 'COMPLETED' && session.result?.isPerfect === true
+      }
+      resultRecentContent={
+        state === 'COMPLETED' && recentAttempts.length > 0 ? (
+          <RecentAttemptsList
+            attempts={recentAttempts}
+            formatDetail={(attempt) =>
+              attempt.isPerfect
+                ? 'Trùng khớp tuyệt đối'
+                : `Lệch ${formatRgbDistance(attempt.rawError)} đv RGB`
+            }
+          />
+        ) : null
+      }
+      resultSummaryContent={
+        state === 'COMPLETED' && evaluation ? (
+          <div className={styles.resultSummary} data-testid="color-match-summary">
+            <div className={styles.resultSwatches}>
+              <div
+                className={styles.resultSwatchChip}
+                style={{
+                  backgroundColor: rgbToCss(evaluation.target),
+                  color: getReadableTextColor(evaluation.target),
+                }}
+                data-testid="color-match-target-reveal"
+              >
+                <span>Mẫu</span>
+                <span>{evaluation.targetHex}</span>
+                <span>
+                  rgb({evaluation.target.r}, {evaluation.target.g},{' '}
+                  {evaluation.target.b})
+                </span>
+              </div>
+              <div
+                className={styles.resultSwatchChip}
+                style={{
+                  backgroundColor: rgbToCss(evaluation.selected),
+                  color: getReadableTextColor(evaluation.selected),
+                }}
+                data-testid="color-match-selected-reveal"
+              >
+                <span>Bạn chọn</span>
+                <span>{evaluation.selectedHex}</span>
+                <span>
+                  rgb({evaluation.selected.r}, {evaluation.selected.g},{' '}
+                  {evaluation.selected.b})
+                </span>
+              </div>
+            </div>
+
+            {!evaluation.isPerfect ? (
+              <ul className={styles.channelList} data-testid="color-match-channel-diffs">
+                {evaluation.channelDiffs.map((diff) => (
+                  <li key={diff.channel} className={styles.channelItem}>
+                    <strong>{diff.label.toUpperCase()}:</strong>{' '}
+                    {diff.correctionText}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            <p className={styles.disclaimer}>
+              Đây là thử thách khớp mã màu RGB, không phải bài kiểm tra thị giác y khoa.
+            </p>
+          </div>
+        ) : null
+      }
+      stageSlot={
+        <div className={styles.boardStage}>
+          <div className={styles.swatchPair}>
+            <div className={styles.swatchCard}>
+              <span className={styles.swatchLabel}>Màu mẫu</span>
+              <div
+                className={styles.swatchBox}
+                style={{ backgroundColor: targetCss }}
+                role="img"
+                aria-label="Ô màu mẫu sRGB cần pha theo"
+                data-testid="color-match-target-swatch"
+              />
+            </div>
+            <div className={styles.swatchCard}>
+              <span className={styles.swatchLabel}>Màu của bạn</span>
+              <div
+                className={styles.swatchBox}
+                style={{ backgroundColor: selectedCss }}
+                role="img"
+                aria-label={`Ô màu bạn đang pha: đỏ ${uiState.selected.r}, xanh lá ${uiState.selected.g}, xanh dương ${uiState.selected.b}`}
+                data-testid="color-match-player-swatch"
+              />
+            </div>
+          </div>
+
+          {state === 'PLAYING' ? (
+            <div className={styles.slidersCard}>
+              {CHANNELS.map(({ key, label, inputClass }) => (
+                <div key={key} className={styles.sliderRow}>
+                  <label
+                    htmlFor={`color-match-slider-${key}`}
+                    className={styles.sliderLabel}
+                  >
+                    {label}
+                  </label>
+                  <input
+                    id={`color-match-slider-${key}`}
+                    type="range"
+                    min={COLOR_MATCH_CHANNEL_MIN}
+                    max={COLOR_MATCH_CHANNEL_MAX}
+                    step={1}
+                    value={uiState.selected[key]}
+                    onChange={handleSliderChange(key)}
+                    className={`${styles.sliderInput} ${inputClass}`}
+                    data-testid={`color-match-slider-${key}`}
+                    aria-label={`Điều chỉnh kênh ${label}`}
+                  />
+                  <span
+                    className={styles.sliderValue}
+                    data-testid={`color-match-value-${key}`}
+                  >
+                    {uiState.selected[key]}
+                  </span>
+                </div>
+              ))}
+              {uiState.validationError ? (
+                <p className={styles.validationError} role="alert">
+                  {uiState.validationError}
+                </p>
+              ) : null}
+              <p className={styles.disclaimer}>
+                Thử thách khớp mã màu sRGB giải trí — không phải bài kiểm tra thị giác y khoa.
+              </p>
+            </div>
+          ) : null}
+        </div>
+      }
+    />
+  );
+}

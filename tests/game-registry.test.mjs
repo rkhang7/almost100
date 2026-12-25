@@ -10,9 +10,9 @@ import {
   listGames,
 } from '../src/games/index.ts';
 
-test('REG-01: registers all 6 playable games in deterministic order', () => {
+test('REG-01: registers all 10 playable games in deterministic order', () => {
   const games = listGames();
-  assert.equal(games.length, 8);
+  assert.equal(games.length, 10);
   assert.deepEqual(
     games.map((g) => g.id),
     [
@@ -24,6 +24,8 @@ test('REG-01: registers all 6 playable games in deterministic order', () => {
       'perfect-angle',
       'invisible-ball',
       'perfect-fill',
+      'color-match',
+      'same-size',
     ],
   );
   assert.deepEqual(
@@ -37,6 +39,8 @@ test('REG-01: registers all 6 playable games in deterministic order', () => {
       'Ước lượng góc',
       'Quả bóng vô hình',
       'Đổ đầy chính xác',
+      'Pha màu',
+      'Ghi nhớ kích thước',
     ],
   );
   assert.deepEqual(
@@ -51,12 +55,12 @@ test('REG-02: initial states match G01 READY, G02 PLAYING, and G03 READY', () =>
   assert.equal(getGameById('perfect-second')?.initialState, 'READY');
 });
 
-test('REG-03: marks all six games as migrated with 1000x1000 logical grids for G01 and G02', () => {
+test('REG-03: marks all ten games as migrated with 1000x1000 logical grids for G01, G02, and G10', () => {
   const prototypes = defaultGameRegistry.listByStatus('prototype');
   const migrated = defaultGameRegistry.listByStatus('migrated');
 
   assert.equal(prototypes.length, 0);
-  assert.equal(migrated.length, 8);
+  assert.equal(migrated.length, 10);
   assert.deepEqual(
     migrated.map((g) => g.id),
     [
@@ -68,6 +72,8 @@ test('REG-03: marks all six games as migrated with 1000x1000 logical grids for G
       'perfect-angle',
       'invisible-ball',
       'perfect-fill',
+      'color-match',
+      'same-size',
     ],
   );
   for (const game of migrated) {
@@ -167,7 +173,7 @@ test('REG-08: supports adding future games without modifying engine or core regi
     },
   ]);
 
-  assert.equal(extended.size(), 9);
-  assert.equal(extended.listByStatus('migrated').length, 9);
+  assert.equal(extended.size(), 11);
+  assert.equal(extended.listByStatus('migrated').length, 11);
   assert.equal(extended.getById('future-demo-game')?.logicalSize.width, 1000);
 });

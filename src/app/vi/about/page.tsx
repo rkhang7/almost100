@@ -18,6 +18,20 @@ const GAME_RULE_EXPLANATIONS: Readonly<Record<string, string>> = {
     'Chấm theo khoảng cách Euclid từ vị trí bạn chọn tới tâm thật của hình tròn trên lưới chuẩn 1.000 × 1.000.',
   'perfect-second':
     'Chấm theo độ lệch thời gian tuyệt đối so với mốc 10.000 ms (10 giây), đo bằng đồng hồ độ phân giải cao của trình duyệt.',
+  'split-in-half':
+    'Cắt đa giác lồi bằng đường thẳng số hữu tỷ chính xác và chấm theo chênh lệch diện tích |A − B| so với tổng diện tích A + B.',
+  'perfect-line':
+    'Lấy mẫu 101 điểm dọc nét vẽ từ A đến B, chấm theo độ lệch vuông góc RMS cộng trung bình sai số hai đầu mút so với độ dài AB.',
+  'perfect-angle':
+    'Chấm theo độ lệch tuyệt đối tính bằng phần mười độ (0,1°) so với góc mục tiêu trong khoảng 15°–165°.',
+  'invisible-ball':
+    'Chấm theo độ lệch thời gian tuyệt đối kể từ lúc bóng vào màn che so với thời gian chuẩn T (800–2.500 ms).',
+  'perfect-fill':
+    'Chấm theo độ lệch thể tích trên thang 1.000 đơn vị (10 ms/đơn vị), đổi sang chiều cao chất lỏng theo diện tích tích lũy từng bình.',
+  'color-match':
+    'Chấm theo khoảng cách Euclid trong không gian RGB nguyên 0–255 so với 255√3. Đây là trò khớp mã màu giải trí, không đo thị giác y khoa.',
+  'same-size':
+    'Xem hình tròn mẫu trong 2 giây rồi chỉnh bán kính nguyên (80–400) từ trí nhớ; chấm theo độ chênh bán kính so với bán kính mẫu.',
 };
 
 export default function AboutPage() {
@@ -85,7 +99,7 @@ export default function AboutPage() {
 
         <section aria-labelledby="games-rules-heading">
           <h2 id="games-rules-heading" className={styles.sectionTitle}>
-            Ba thử thách hiện có
+            Mười thử thách hiện có
           </h2>
           <div className={styles.gameGrid}>
             {games.map((game) => (

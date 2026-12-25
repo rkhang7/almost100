@@ -36,7 +36,7 @@ test.describe('Static Production Assets & Links', () => {
     collector.assertNoErrors('STATIC-ASSET-01');
   });
 
-  test('STATIC-ASSET-02: every internal anchor link across all 6 production routes resolves to HTTP 200', async ({
+  test('STATIC-ASSET-02: every internal anchor link across all 13 production routes resolves to HTTP 200', async ({
     page,
     request,
     baseURL,
@@ -76,6 +76,6 @@ test.describe('Static Production Assets & Links', () => {
       }
     }
 
-    expect(checkedHrefs.size).toBeGreaterThanOrEqual(6);
+    expect(checkedHrefs.size).toBeGreaterThanOrEqual(13);
   });
 });

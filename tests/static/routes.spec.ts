@@ -7,7 +7,7 @@ import {
 import { attachRuntimeErrorCollectors } from '../e2e/helpers/runtime';
 
 test.describe('Static Production Routes', () => {
-  test('STATIC-ROUTE-01: all 6 public routes return HTTP 200 on direct navigation and refresh with expected titles and vi lang', async ({
+  test('STATIC-ROUTE-01: all 13 public routes return HTTP 200 on direct navigation and refresh with expected titles and vi lang', async ({
     page,
   }) => {
     const collector = attachRuntimeErrorCollectors(page);

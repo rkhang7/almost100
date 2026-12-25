@@ -1,0 +1,111 @@
+.boardStage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.canvasWrap {
+  width: 100%;
+  max-width: 560px;
+}
+
+.controlsCard {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fffdf6;
+}
+
+.sliderLabel {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sliderInput {
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+  accent-color: #ea580c;
+}
+
+.keyboardHint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #574c74;
+}
+
+.resultSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.metricLine {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: bold;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.legendRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.legendChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fffdf6;
+  font-weight: bold;
+}
+
+.swatchSolid {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px solid #ea580c;
+}
+
+.swatchDashed {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px dashed #6434dc;
+}
+
+.toggleBtn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #fffdf6;
+  color: var(--ink);
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.toggleBtn:hover {
+  background: #f5f3ff;
+}

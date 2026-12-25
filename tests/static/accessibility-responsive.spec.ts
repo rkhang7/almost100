@@ -16,7 +16,11 @@ import {
   getRequiredBox,
   RESPONSIVE_AUDIT_VIEWPORTS,
 } from '../e2e/helpers/responsive';
-import { PRODUCTION_ROUTES, ROUTES } from '../e2e/helpers/routes';
+import {
+  EXPECTED_RELEASED_GAMES,
+  PRODUCTION_ROUTES,
+  ROUTES,
+} from '../e2e/helpers/routes';
 import {
   savePrefixedScreenshotFile,
   saveScreenshotFile,
@@ -36,7 +40,7 @@ const P307_SCREENSHOT_DIR = path.resolve(
 );
 
 test.describe('Static Production Accessibility & Responsive QA', () => {
-  test('STATIC-A11Y-01: semantic headings, landmarks, zoom support, reduced motion, and accessible names across all 6 routes', async ({
+  test('STATIC-A11Y-01: semantic headings, landmarks, zoom support, reduced motion, and accessible names across all 13 routes', async ({
     page,
   }, testInfo) => {
     const isMobile = isMobileProject(testInfo);
@@ -53,7 +57,10 @@ test.describe('Static Production Accessibility & Responsive QA', () => {
       await expect(page.locator('header')).toHaveCount(1);
 
       // Non-game routes expose site footer & nav landmarks
-      if (!route.url.includes('perfect-') && !route.url.includes('find-center')) {
+      const isGameRoute = EXPECTED_RELEASED_GAMES.some(
+        (game) => game.url === route.url,
+      );
+      if (!isGameRoute) {
         await expect(page.locator('footer')).toHaveCount(1);
       }
 
@@ -262,7 +269,7 @@ test.describe('Static Production Accessibility & Responsive QA', () => {
       return;
     }
 
-    // Full 9-viewport matrix check across all 6 routes (run once in desktop project)
+    // Full 9-viewport matrix check across all 13 routes (run once in desktop project)
     for (const vp of RESPONSIVE_AUDIT_VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       for (const route of PRODUCTION_ROUTES) {

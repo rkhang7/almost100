@@ -43,11 +43,17 @@ export function PerfectSecondGame() {
   const ignoreKeyboardClickRef = useRef(false);
   const suppressTrailingDocumentClickRef = useRef(false);
   const clickResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressRetryClickRef = useRef<{
+    x: number;
+    y: number;
+    atMs: number;
+  } | null>(null);
   const lastStopGestureRef = useRef<{
     x: number;
     y: number;
     roundId: number;
     atMs: number;
+    trailingClickPending: boolean;
     consumed: boolean;
   } | null>(null);
 
@@ -96,8 +102,20 @@ export function PerfectSecondGame() {
     };
 
     const handleCapturePointerDown = (): void => {
-      // A brand-new pointerdown always supersedes any previous gesture's suppression.
+      // A brand-new pointerdown ends the previous Stop gesture's trailing click window.
       suppressTrailingDocumentClickRef.current = false;
+      if (lastStopGestureRef.current) {
+        lastStopGestureRef.current.trailingClickPending = false;
+      }
+    };
+
+    const handleCaptureMouseDown = (event: MouseEvent): void => {
+      if (!suppressTrailingDocumentClickRef.current) {
+        return;
+      }
+      // Prevent ghost mousedown synthesized from the Stop touch tap from focusing
+      // the newly mounted Retry button at identical screen coordinates.
+      event.preventDefault();
     };
 
     const handleCaptureClick = (event: MouseEvent): void => {
@@ -138,11 +156,13 @@ export function PerfectSecondGame() {
     };
 
     window.addEventListener('pointerdown', handleCapturePointerDown, true);
+    window.addEventListener('mousedown', handleCaptureMouseDown, true);
     window.addEventListener('click', handleCaptureClick, true);
     window.addEventListener('pointerup', schedulePointerSuppressionReset);
     window.addEventListener('pointercancel', schedulePointerSuppressionReset);
     return () => {
       window.removeEventListener('pointerdown', handleCapturePointerDown, true);
+      window.removeEventListener('mousedown', handleCaptureMouseDown, true);
       window.removeEventListener('click', handleCaptureClick, true);
       window.removeEventListener('pointerup', schedulePointerSuppressionReset);
       window.removeEventListener('pointercancel', schedulePointerSuppressionReset);
@@ -243,14 +263,12 @@ export function PerfectSecondGame() {
         (nextState === 'COMPLETED' || nextState === 'CANCELLED')
       ) {
         suppressTrailingDocumentClickRef.current = true;
-        // Record exact Stop screen coordinates so the second half of an
-        // OS double-click (detail >= 2) at the same point cannot accidentally
-        // activate Retry, without imposing any retry cooldown.
         lastStopGestureRef.current = {
           x: event.clientX,
           y: event.clientY,
           roundId: prevSnapshot.session.roundId,
           atMs: performance.now(),
+          trailingClickPending: true,
           consumed: false,
         };
       }
@@ -305,6 +323,38 @@ export function PerfectSecondGame() {
     };
 
     const handleCaptureRetryDblClick = (event: MouseEvent): void => {
+      const stopGesture = lastStopGestureRef.current;
+      // Consume the Stop tap's own trailing synthetic pointer click (detail >= 1)
+      // at the Stop coordinates without blocking deliberate keyboard activation
+      // (detail === 0). Keep the burst guard armed when detail >= 2 (multi-tap
+      // burst) or while a real second gesture hasn't arrived yet.
+      if (stopGesture?.trailingClickPending && event.detail >= 1) {
+        const targetEl = event.target instanceof Element ? event.target : null;
+        const dist = Math.hypot(event.clientX - stopGesture.x, event.clientY - stopGesture.y);
+        if (dist <= 48 && targetEl?.closest('[data-testid="retry-btn"]') !== null) {
+          stopGesture.trailingClickPending = false;
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.detail < 2) {
+            lastStopGestureRef.current = null;
+          }
+          return;
+        }
+      }
+      const pending = suppressRetryClickRef.current;
+      if (pending) {
+        const targetEl = event.target instanceof Element ? event.target : null;
+        const isRetryTarget =
+          targetEl?.closest('[data-testid="retry-btn"]') !== null;
+        const dist = Math.hypot(event.clientX - pending.x, event.clientY - pending.y);
+        const now = performance.now();
+        suppressRetryClickRef.current = null;
+        if (isRetryTarget && dist <= 48 && now - pending.atMs <= 300) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+      }
       if (shouldBlockRetryBurst(event.clientX, event.clientY, event.detail, event.target)) {
         event.preventDefault();
         event.stopPropagation();
@@ -328,10 +378,18 @@ export function PerfectSecondGame() {
         // Only suppress the second tap of a rapid double-tap burst at identical coordinates.
         if (now - stopGesture.atMs <= 300) {
           stopGesture.consumed = true;
+          suppressTrailingDocumentClickRef.current = true;
+          suppressRetryClickRef.current = {
+            x: event.clientX,
+            y: event.clientY,
+            atMs: now,
+          };
           event.preventDefault();
           event.stopPropagation();
+          return;
         }
       }
+      lastStopGestureRef.current = null;
     };
 
     window.addEventListener('pointerdown', handleCaptureRetryPointerDown, true);
@@ -487,6 +545,7 @@ export function PerfectSecondGame() {
       onActiveActionClick={handleActionClick}
       onRetry={() => {
         lastStopGestureRef.current = null;
+        suppressRetryClickRef.current = null;
         void retry();
       }}
       onCancel={(reason) => {

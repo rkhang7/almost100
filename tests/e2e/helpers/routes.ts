@@ -16,6 +16,8 @@ export const EXPECTED_RELEASED_GAMES: readonly ExpectedGameEntry[] = [
   { id: 'perfect-angle', slug: 'perfect-angle', title: 'Ước lượng góc', url: '/vi/perfect-angle/' },
   { id: 'invisible-ball', slug: 'invisible-ball', title: 'Quả bóng vô hình', url: '/vi/invisible-ball/' },
   { id: 'perfect-fill', slug: 'perfect-fill', title: 'Đổ đầy chính xác', url: '/vi/perfect-fill/' },
+  { id: 'color-match', slug: 'color-match', title: 'Pha màu', url: '/vi/color-match/' },
+  { id: 'same-size', slug: 'same-size', title: 'Ghi nhớ kích thước', url: '/vi/same-size/' },
 ];
 
 export const ROUTES = {
@@ -28,6 +30,8 @@ export const ROUTES = {
   PERFECT_ANGLE: '/vi/perfect-angle/',
   INVISIBLE_BALL: '/vi/invisible-ball/',
   PERFECT_FILL: '/vi/perfect-fill/',
+  COLOR_MATCH: '/vi/color-match/',
+  SAME_SIZE: '/vi/same-size/',
   BEST: '/vi/best/',
   ABOUT: '/vi/about/',
 } as const;
@@ -140,6 +144,28 @@ export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
       await expect(page.getByTestId('game-canvas')).toBeVisible();
       await expect(
         page.getByRole('heading', { level: 1, name: 'Đổ đầy chính xác' }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: 'color-match',
+    url: ROUTES.COLOR_MATCH,
+    title: 'Pha màu — Almost100',
+    waitForReady: async (page) => {
+      await expect(page.getByTestId('color-match-target-swatch')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Pha màu' }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: 'same-size',
+    url: ROUTES.SAME_SIZE,
+    title: 'Ghi nhớ kích thước — Almost100',
+    waitForReady: async (page) => {
+      await expect(page.getByTestId('game-canvas')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Ghi nhớ kích thước' }),
       ).toBeVisible();
     },
   },

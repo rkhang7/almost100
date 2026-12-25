@@ -22,6 +22,8 @@ export { PerfectConfetti } from './PerfectConfetti.tsx';
 export type { PerfectConfettiProps } from './PerfectConfetti.tsx';
 export { ResultCardModal } from './ResultCardModal.tsx';
 export type { ResultCardModalProps } from './ResultCardModal.tsx';
+export { RecentAttemptsList } from './RecentAttemptsList.tsx';
+export type { RecentAttemptsListProps } from './RecentAttemptsList.tsx';
 export {
   buildResultAnimationKey,
   resolveResultAnimationTier,

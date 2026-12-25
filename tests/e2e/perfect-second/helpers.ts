@@ -100,6 +100,13 @@ export async function playSubMsTimedRound(
     'data-game-state',
     'COMPLETED',
   );
+  // Model normal human pause to read the result before any subsequent deliberate
+  // Retry tap when using a manually frozen sub-ms test clock.
+  await page.evaluate(() => {
+    (
+      window as unknown as { __psTestClock?: { advance(ms: number): void } }
+    ).__psTestClock?.advance(350);
+  });
 }
 
 export async function playTimedRound(
@@ -121,4 +128,7 @@ export async function playTimedRound(
     'data-game-state',
     'COMPLETED',
   );
+  // Model normal human pause to read the result before any subsequent deliberate
+  // Retry tap when using a paused Playwright clock.
+  await page.clock.fastForward(350);
 }

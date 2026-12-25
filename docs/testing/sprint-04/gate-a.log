@@ -1,0 +1,1108 @@
+
+> almost100@0.2.0 test
+> node --test tests/*.test.mjs --test-reporter=dot
+
+✔ SESS-01: explicit initialization migrates V1 once and preserves V1 byte-for-byte (5.985333ms)
+✔ SESS-02: repeated ensureInitialized calls (Strict Mode remounts) are strictly idempotent without extra writes (0.167959ms)
+✔ SESS-03: preserves existing modern V2 records during V1 migration (23.211833ms)
+✔ SESS-04: clearing legacy history suppresses re-import across new sessions and reloads (0.577042ms)
+✔ SESS-05: clearAll clears modern groups, preserves clearing suppression, and preserves unrelated keys (1.292875ms)
+✔ SESS-06: clearGroup removes only targeted group while keeping other groups and legacy intact (0.99775ms)
+✔ SESS-07: does not automatically retry writes after a migration or save conflict (0.172083ms)
+✔ SESS-08: reloadFromStorage explicitly syncs external changes without touching V1 (0.573458ms)
+✔ SESS-09: handles unavailable and SecurityError storage without crashing and reports temporary status (0.564584ms)
+✔ SESS-10: subscribers receive notifications on init, save, clear, and reload (1.774208ms)
+✔ SESS-11: clearing when QuotaExceededError occurs reports persisted=false (2.948792ms)
+✔ COMPARE-01: no previous attempt returns NO_PREVIOUS and omits message (5.339708ms)
+✔ COMPARE-02: current result is never compared against itself (0.38925ms)
+✔ COMPARE-03: identical score in different records selects the other record (2.844125ms)
+✔ COMPARE-04: same timestamp different records stay distinct in both persistence modes (6.546292ms)
+✔ COMPARE-05: cancelled round entries are excluded from selection (1.017792ms)
+✔ COMPARE-06: invalid/corrupted round entries are excluded from selection (0.560958ms)
+✔ COMPARE-07: incompatible scoring versions are NOT_COMPARABLE and excluded (1.836917ms)
+✔ COMPARE-08: incompatible rules versions are NOT_COMPARABLE and excluded (2.2455ms)
+✔ COMPARE-09: incompatible input groups and units are excluded (1.153541ms)
+✔ COMPARE-10: legacy records are isolated from modern comparison (0.360208ms)
+✔ COMPARE-11: G01 improved reports percentage points accurately (0.674917ms)
+✔ COMPARE-12: G01 regressed reports percentage-point decrease accurately (0.677583ms)
+✔ COMPARE-13: G01 equal raw accuracy reports exact tie (0.407458ms)
+✔ COMPARE-14: G01 same displayed score (99,99%) with different raw error does NOT claim tie (0.4655ms)
+✔ COMPARE-15: G02 different radius compares in percentage points without raw distance claim (0.66775ms)
+✔ COMPARE-16: G02 same radius reports exact distance improvement (6.78275ms)
+✔ COMPARE-17: G02 previous normalizedError > 1 never prints > 100% reduction (0.776583ms)
+✔ COMPARE-18: G02 both scores clamped to zero uses truthful non-numeric wording (0.572334ms)
+✔ COMPARE-19: G02 move instruction is consistent across all 8 directions plus single axes (0.31575ms)
+✔ COMPARE-20: G02 exact center omits all corrective directions (0.041167ms)
+✔ COMPARE-21: G03 early-to-late switch that reduces |error| is IMPROVED (0.148292ms)
+✔ COMPARE-22: G03 early-to-late switch that increases |error| is REGRESSED (0.181291ms)
+✔ COMPARE-23: G03 equal absolute deviation (early vs late) is UNCHANGED (0.083583ms)
+✔ COMPARE-24: G03 perfect after non-perfect reports exact improvement (0.084708ms)
+✔ COMPARE-25: G03 tiny positive improvement formats as dưới 0,01 ms without +0,00 (0.157083ms)
+✔ COMPARE-26: no negative zero, +0,00, -0,00, NaN, or Infinity in outputs (0.119667ms)
+✔ COMPARE-27: exact 100% invariant preserved — positive error never ties perfect (0.060458ms)
+✔ COMPARE-28: invalid numerical data returns NOT_COMPARABLE safely without throwing (0.086458ms)
+✔ COMPARE-29: GameEngine preserves exact previousAttempt even when history truncates at 20 (77.099459ms)
+✔ COMPARE-30: storage unavailable falls back to memory while keeping comparison accurate (6.348ms)
+✔ TREND-01..09: trend detectors enforce history depth, ties, direction habits, and metadata safety (2.20025ms)
+✔ AUDIT-01: decodeJsStringEscapes decodes hex and unicode escapes produced by SWC/Terser (0.679959ms)
+✔ AUDIT-02: detectEagerGameLoading catches Terser-escaped game payloads even in non-/vi/ shared chunks (0.24ms)
+✔ AUDIT-03: detectEagerGameLoading catches eager game route scripts and passes when home is clean (6.474875ms)
+✔ BUG-P3-07-01: accepts completion when payload unit matches definition unit (8.010542ms)
+✔ BUG-P3-07-02: missing optional payload unit defaults to definition unit (0.408333ms)
+✔ BUG-P3-07-03: rejects mismatched unit without calling saveResult or creating false record (0.268958ms)
+✔ BUG-P3-07-04: rejects empty or whitespace-only unit without saving (0.163333ms)
+✔ BUG-P3-07-05: rejects invalid non-string unit types (null, number, object, boolean) (0.13775ms)
+✔ BUG-P3-07-06: rejects unsupported inputType for game definition while preserving supported inputs (0.42375ms)
+✔ BUG-P3-07-07: preserves legitimate supported input types on perfect-second (0.913792ms)
+✔ BUG-P3-07-08: valid completion succeeds cleanly in same round after rejected payload (0.2865ms)
+✔ BUG-P3-08-01: rejects reproduced contradictory zero-error metadata (10000.0000005 with deltaMs=0, rawError=0) (3.479875ms)
+✔ BUG-P3-08-02: rejects tiny sub-ULP non-zero elapsedMs paired with zero deltaMs or zero rawError (0.599541ms)
+✔ BUG-P3-08-03: rejects non-zero deltaMs that disagrees with elapsedMs - targetMs or rawError within old 1e-6 epsilon (0.345417ms)
+✔ BUG-P3-08-04: preserves legitimate fractional milliseconds and exact 10000 ms (1.247375ms)
+✔ BUG-P3-08-05: preserves valid JSON round-trip results including fractional ms (0.208625ms)
+✔ BUG-P3-09-01: buildPerfectSecondShareText uses neutral deviation wording when metadata is missing (0.1255ms)
+✔ BUG-P3-09-02: buildPerfectSecondShareText uses neutral wording when metadata is invalid or contradictory (0.078375ms)
+✔ BUG-P3-09-03: buildPerfectSecondShareText never claims verified perfect timing from contradictory zero-error metadata (0.071333ms)
+✔ BUG-P3-09-04: buildPerfectSecondShareText handles missing metadata with zero rawError without claiming verified timing (0.097458ms)
+✔ BUG-P3-09-05: buildPerfectSecondShareText preserves early, late, and verified exact 10s messages when valid metadata exists (0.15625ms)
+✔ ENG-STOR-01: first valid completion records first-record and persists (9.921834ms)
+✔ ENG-STOR-02: improved, equal, and worse performances update personal best accurately (3.213167ms)
+✔ ENG-STOR-03: tie in formatted 99,99% score still marks rawError improvement as new record (1.314667ms)
+✔ ENG-STOR-04: cancelled and invalidated rounds never persist or alter personal best (0.653584ms)
+✔ ENG-STOR-05: MemoryStorageAdapter fallback keeps gameplay functional with persisted=false (0.20425ms)
+✔ ENG-STOR-06: QuotaExceededError falls back to memory while preserving completed result (0.214125ms)
+✔ ENG-STOR-07: external storage conflict blocks overwrite and exposes conflict status (0.791167ms)
+✔ ENG-STOR-08: does not automatically invoke V1 legacy migration (0.225625ms)
+✔ ENG-STOR-09: repeated complete calls save at most once per round across retries (0.316292ms)
+✔ ENG-STOR-10: mouse and keyboard completions track independent personal bests (0.316083ms)
+✔ ENG-STOR-11: new GameEngine instance loads persisted personal best on prepare (0.2265ms)
+✔ FC-CTRL-01: prepare lands directly in PLAYING with seeded challenge and zero saved results (1.460292ms)
+✔ FC-CTRL-02: pointerdown does not submit; pointermove keeps float precision; pointerup rounds once and completes (5.790042ms)
+✔ FC-CTRL-03: pointerup outside logical board rejects safely without saving and allows retry in same round (0.626875ms)
+✔ FC-CTRL-04: touch magnifier activates only for touch/pen while dragging and hides on up/cancel/retry/dispose (0.546125ms)
+✔ FC-CTRL-05: keyboard aiming starts independently of center, steps 1 unit per arrow, clamps inside board, and submits on Enter (0.453ms)
+✔ FC-CTRL-06: keyboard aiming clamps strictly within [0, 1000] board boundaries (0.727041ms)
+✔ FC-CTRL-07: blocks pointer-assisted keyboard submission by cancelling with INPUT_CHANGED (0.133333ms)
+✔ FC-CTRL-08: separates keyboard and pointer records and saves exactly once per completion (0.453167ms)
+✔ FC-CTRL-09: stale round callbacks and late pointerup after cancel/retry are rejected safely (0.131708ms)
+✔ FC-CTRL-10: retry preserves personal best and uses injected seedProvider without repeating adjacent geometry (0.356542ms)
+✔ FC-CTRL-11: LocalStorageAdapter persists find-center results across reload and tracks up to 3 recent attempts (7.965041ms)
+✔ FC-CTRL-12: handles QuotaExceededError memory fallback and external storage conflict cleanly (1.141958ms)
+✔ FC-CTRL-13: FIND_CENTER_DEFINITION.loadController dynamically resolves a working controller (0.846833ms)
+✔ FC-CTRL-14: InputAdapter ignores secondary pointers and preserves active primary pointer during Find Center drag (1.781583ms)
+✔ FC-CTRL-15: keyboard aim starts cleanly after an out-of-board pointer release without inheriting pointer coords (0.295542ms)
+✔ FC-CTRL-16: pointer interaction clears active keyboard aim and submits strictly as pointer inputType (0.705375ms)
+✔ FC-CTRL-17: USER_CANCELLED, TAB_HIDDEN, and WINDOW_BLUR cancel PLAYING cleanly without saving (0.336084ms)
+✔ FC-CTRL-18: renderer draws circle only during PLAYING without aim, draws crosshair when aiming, and reveals markers only on COMPLETED (1.504458ms)
+✔ FC-CTRL-19: preserves legacy V1 storage untouched when saving Find Center results (0.262667ms)
+✔ FC-CTRL-20: ignores non-gameplay keyboard keys and modifier chords during PLAYING (0.070375ms)
+✔ FC-CTRL-21: clamps keyboard aim at all 4 board edges (0 and 1000) (9.015791ms)
+✔ FC-CTRL-22: stores numeric and string seeds on completed GameResult cleanly (5.478083ms)
+✔ FC-CTRL-23: createDefaultSeedProvider produces distinct non-empty seeds without Math.random (4.384875ms)
+✔ FC-CTRL-24: renderer draws combined perfect marker and magnifier without revealing true center (1.757625ms)
+✔ FC-CTRL-25: getActivePrompt displays Vietnamese gameplay prompt and clears out-of-board feedback after retry (0.17425ms)
+✔ FC-RULES-01: definition metadata matches PRD and game identity spec (1.543333ms)
+✔ FC-RULES-02: deterministic seeded challenge generation reproduces identical geometry (2.291959ms)
+✔ FC-RULES-03: seed generation varies center and radius across seeds and avoids adjacent repeats (1.057917ms)
+✔ FC-RULES-04: deterministic 1500-seed sweep satisfies all geometry, containment, and integer invariants (15.416542ms)
+✔ FC-RULES-05: radius boundaries and center bounds validation reject invalid radii (0.614875ms)
+✔ FC-RULES-06: normalizes -0 seed and rejects invalid seed values (0.297667ms)
+✔ FC-RULES-07: verifies all required scoring examples for center (500, 500) and radius 250 (1.708333ms)
+✔ FC-RULES-08: scores diagonal offsets and different circle radii (200, 250, 350) accurately (0.33825ms)
+✔ FC-RULES-09: fractional rounding, half-unit boundaries, and negative-zero normalization (0.283958ms)
+✔ FC-RULES-10: outside-circle valid selection scores 0,00% while outside-board is rejected (0.386125ms)
+✔ FC-RULES-11: rejects non-finite coordinates and invalid challenge geometry (0.331208ms)
+✔ FC-RULES-12: supports all 8 directional combinations and exact non-contradictory labels (0.253958ms)
+✔ FC-RULES-13: feedback thresholds cover exact, 1-unit, <=3, <=10, and normalized radii bands (0.19325ms)
+✔ FC-RULES-14: metadata extraction validates valid geometry and rejects tampered/invalid metadata (3.421458ms)
+✔ FC-RULES-15: normalized record comparison never claims raw-error improvement across different radii (1.601834ms)
+✔ FC-RULES-16: extractValidRecentCenterAttempts caps at 3 and ignores invalid/unrelated entries (1.916625ms)
+✔ FC-RULES-17: magnifier placement stays inside viewport and repositions near top/side edges (0.193333ms)
+✔ FC-RULES-18: zoom detail viewport encloses both points and preserves dx:dy ratio and activation threshold (1.20475ms)
+✔ FC-RULES-19: share text and shareable URL match Vietnamese spec and exclude localhost (3.319917ms)
+✔ FC-RULES-20: buildFindCenterShareText avoids claiming verified perfect when metadata is missing or invalid (0.821333ms)
+✔ FC-RULES-21: evaluateFindCenterSelection computes all 8 directional combinations accurately (0.368959ms)
+✔ FC-RULES-22: metadata validation rejects wrong gameId, unit, scale mismatch, out-of-board selection, and out-of-bounds circle (0.331833ms)
+✔ FC-RULES-23: metadata validation rejects tampered rawError and non-integer coordinates (0.714167ms)
+✔ FC-RULES-24: computeFindCenterRecordImprovement returns null for equal, worse, or incompatible results (1.122209ms)
+✔ FC-RULES-25: magnifier placement handles very narrow viewports and bottom-right corner safely (0.227708ms)
+✔ FC-RULES-26: zoom detail viewport handles asymmetric dx/dy ratios without distorting 1:1 scale (0.049125ms)
+✔ FC-RULES-27: board containment allows exact boundary radii 200 and 350 with full stroke margin (0.038792ms)
+✔ FC-RULES-28: scores exact circle circumference boundary (rawError === radius) as 0,00% (0.253042ms)
+✔ FC-RULES-29: supports pointer, touch, pen, and keyboard in supportedInputTypes and rejects invalid pointer coords (0.256125ms)
+✔ CENTER-VIS-01: horizontal left correction vector points left (9.935ms)
+✔ CENTER-VIS-02: horizontal right correction vector points right (1.738666ms)
+✔ CENTER-VIS-03: vertical up correction vector has negative correctionY (0.125ms)
+✔ CENTER-VIS-04: vertical down correction vector has positive correctionY (0.233041ms)
+✔ CENTER-VIS-05: all four diagonal directions map accurately (0.169042ms)
+✔ CENTER-VIS-06: exact center has zero distance, null angle, and no correction text (0.07775ms)
+✔ CENTER-VIS-07: one-unit deviation preserves exact distance 1 (0.063709ms)
+✔ CENTER-VIS-08 & CENTER-VIS-09: zero horizontal and zero vertical omissions (0.527375ms)
+✔ CENTER-VIS-10 & CENTER-VIS-11: Euclidean magnitude and midpoint calculation (0.073458ms)
+✔ CENTER-VIS-12 & CENTER-VIS-13 & CENTER-VIS-14: auto framing fits both points for large and small deviations (101.208459ms)
+✔ CENTER-VIS-15: manual zoom classifies offscreen points accurately (0.199417ms)
+✔ CENTER-VIS-16: exact-center magnifier uses stable framing with no division by zero (0.196209ms)
+✔ CENTER-VIS-17 & CENTER-VIS-18 & CENTER-VIS-19: DPR 1, 2, 3 backing dimensions (0.0925ms)
+✔ CENTER-VIS-20: invalid geometry returns null safely (0.043333ms)
+✔ CENTER-VIS-21..25: keyboard Arrow step 1, Shift+Arrow step 10, clamping, modifiers, integers (5.183458ms)
+✔ CENTER-VIS-26: overlay toggle resets to true on retry/prepare and cancel (0.170666ms)
+✔ CENTER-VIS-27: visual model does not mutate source input (0.068459ms)
+✔ CENTER-VIS-28 & CENTER-VIS-29: arrowhead triangle direction and zero-length safety (0.145584ms)
+✔ CENTER-VIS-30: score unchanged when rendering with overlays hidden vs visible (16.103042ms)
+✔ ENGINE-01: G01 and G03 start in READY state after prepare (4.548708ms)
+✔ ENGINE-02: G02 transitions to PLAYING after synchronous challenge preparation (0.339375ms)
+✔ ENGINE-03: valid start transitions READY to PLAYING with monotonic clock (0.203208ms)
+✔ ENGINE-04: starting an already PLAYING round does not create duplicate session (0.137792ms)
+✔ ENGINE-05: valid completion uses fake clock, preserves unrounded error, and saves once (5.333125ms)
+✔ ENGINE-06: READY cannot generate completed results (0.263042ms)
+✔ ENGINE-07: invalid completion payload is rejected without saving or leaving PLAYING (1.791666ms)
+✔ ENGINE-08: duplicate completion calls are safe and never save duplicate records (0.512708ms)
+✔ ENGINE-09: cancellation transitions and overwrite protection (0.577792ms)
+✔ ENGINE-10: TAB_HIDDEN and POINTER_CANCELLED cancel PLAYING, and COMPLETED cannot be cancelled (0.971959ms)
+✔ ENGINE-11: invalidateToReady resets PLAYING to READY with feedback and zero saved results (0.23775ms)
+✔ ENGINE-12: retry after completion and cancellation creates clean rounds (0.211375ms)
+✔ ENGINE-13: late roundId callbacks and stale async prepare completions are rejected (0.242708ms)
+✔ ENGINE-14: multiple independent engines do not share mutable state (0.143167ms)
+✔ ENGINE-15: dispose prevents further callbacks, state transitions, and storage writes (1.58675ms)
+✔ ENGINE-16: subscribe and unsubscribe notify only active listeners (0.827166ms)
+✔ ENGINE-17: snapshots are deeply frozen and immutable (1.483417ms)
+✔ ENGINE-18: pointer and key dispatchers guard state transitions and attach current roundId (0.806125ms)
+✔ ENGINE-19: subscribeRender notifies render requests and stops after dispose (0.288958ms)
+✔ ENGINE-20: setController disposes prior controller and ignores swaps after dispose (0.220125ms)
+✔ REG-01: registers all 6 playable games in deterministic order (68.2365ms)
+✔ REG-02: initial states match G01 READY, G02 PLAYING, and G03 READY (0.169917ms)
+✔ REG-03: marks all six games as migrated with 1000x1000 logical grids for G01 and G02 (0.401833ms)
+✔ REG-04: safe lookup by ID, slug, and legacy index (0.687667ms)
+✔ REG-05: handles unknown entries and Object.prototype property names safely (14.453167ms)
+✔ REG-06: rejects duplicate IDs, duplicate slugs, and duplicate legacy indexes (51.649875ms)
+✔ REG-07: metadata is deeply frozen and independent from source objects (0.305458ms)
+✔ REG-08: supports adding future games without modifying engine or core registry logic (0.217125ms)
+✔ RESULT-01: creates valid GameResult records for all three existing games (10.465958ms)
+✔ RESULT-02: integrates directly with calculateScore() for derived fields (0.423ms)
+✔ RESULT-03: exact perfect result produces score 100 and isPerfect true (0.241125ms)
+✔ RESULT-04: tiny positive error caps score at 99.99 and sets isPerfect false (1.372875ms)
+✔ RESULT-05: normalizes -0 to +0 in rawError, seed, and meta (0.577208ms)
+✔ RESULT-06: preserves valid numeric underflow (rawError > 0, normalizedError === 0, score === 99.99) (1.777958ms)
+✔ RESULT-07: rejects NaN in rawError and scale (0.35175ms)
+✔ RESULT-08: rejects Infinity and -Infinity in rawError and scale (0.120916ms)
+✔ RESULT-09: rejects invalid scale values (0.113791ms)
+✔ RESULT-10: rejects invalid rawError values and overflow division (0.142625ms)
+✔ RESULT-11: rejects invalid gameId values (0.087959ms)
+✔ RESULT-12: rejects invalid rulesVersion values (0.093375ms)
+✔ RESULT-13: rejects unsupported or invalid scoringVersion explicitly (0.208209ms)
+✔ RESULT-14: rejects invalid playedAt timestamps and accepts canonical UTC ISO strings (0.32575ms)
+✔ RESULT-15: accepts all supported inputTypes and rejects invalid inputType values (0.384958ms)
+✔ RESULT-16: rejects invalid difficulty and unit identifiers (0.336708ms)
+✔ RESULT-17: validates optional seed when supplied and allows omission (0.370791ms)
+✔ RESULT-18: rejects unsupported metadata types and non-plain objects (0.593292ms)
+✔ RESULT-19: rejects cyclic metadata graphs (0.199958ms)
+✔ RESULT-20: rejects missing required properties in createGameResult and isGameResult (1.034583ms)
+✔ RESULT-21: rejects cancelled and unfinished round statuses (0.367208ms)
+✔ RESULT-22: createGameResult ignores externally supplied score fields and isGameResult rejects forged scores (0.2705ms)
+✔ RESULT-23: isGameResult rejects forged normalizedError (including perfect with nonzero normalizedError) (0.25125ms)
+✔ RESULT-24: isGameResult rejects forged isPerfect flags (0.185584ms)
+✔ RESULT-25: handles deeply frozen inputs without throwing (1.602625ms)
+✔ RESULT-26: isolates returned GameResult from caller metadata mutations (0.110167ms)
+✔ RESULT-27: supports clean JSON serialization round-trip (0.13925ms)
+✔ RESULT-28: isGameResult returns false without throwing on arbitrary malformed primitives and objects (0.057167ms)
+✔ RESULT-29: BUG-P3-02 — accepts omitted status property and explicit completed status (0.05675ms)
+✔ RESULT-30: BUG-P3-02 — rejects explicitly supplied status: undefined and status: null (0.049666ms)
+✔ RESULT-31: BUG-P3-02 — rejects invalid status strings and non-own status properties (0.09075ms)
+✔ RESULT-32: BUG-P3-03 — preserves __proto__ own property in meta without prototype pollution (0.076042ms)
+✔ RESULT-33: BUG-P3-03 — preserves special own property names across nested objects and arrays (0.087125ms)
+✔ RESULT-34: BUG-P3-03 — prevents shared mutable references and caller mutation under special keys (0.050209ms)
+✔ RESULT-35: BUG-P3-03 — clones null-prototype metadata into standard plain objects (0.054167ms)
+✔ RESULT-36: BUG-P3-03 — rejects cyclic references and unsupported values under special keys (0.09725ms)
+✔ RESULT-37: BUG-P3-03 — isGameResult validates JSON-parsed metadata containing __proto__ (0.04875ms)
+✔ SESSION-01: formatRoundToken creates deterministic token (1.590083ms)
+✔ SESSION-02: canTransitionSessionState enforces valid READY transitions (0.266083ms)
+✔ SESSION-03: canTransitionSessionState enforces valid PLAYING transitions (0.1425ms)
+✔ SESSION-04: COMPLETED and CANCELLED are terminal states per round (22.508ms)
+✔ SESSION-05: createRoundSession initializes fields cleanly with and without seed (1.209167ms)
+✔ SESSION-06: deepFreeze freezes nested arrays and objects safely (0.091875ms)
+✔ SESSION-07: createFrozenSnapshot isolates snapshot from input object mutations (0.549709ms)
+✔ SESSION-08: synchronous prepare error keeps READY state and exposes preparationError (6.64325ms)
+✔ SESSION-09: asynchronous prepare rejection keeps READY state and exposes preparationError (1.195375ms)
+✔ SESSION-10: setInputType updates active inputType in READY/PLAYING and ignores terminal states (5.618416ms)
+✔ COORD-01: desktop 600x600 CSS maps to 900x900 logical center and corners (2.194584ms)
+✔ COORD-02: mobile 362x362 CSS maps to 900x900 logical coordinates (0.533584ms)
+✔ COORD-03: backing store computes exact pixels for DPR 1, 2, and 3 (0.216791ms)
+✔ COORD-04: preserves floating-point precision without premature rounding (0.11525ms)
+✔ COORD-05: non-square presentation in contain mode avoids geometry distortion (0.096958ms)
+✔ COORD-06: resize updates mapping consistently and round-trips with mapLogicalPointToCss (0.484875ms)
+✔ COORD-07: zero and non-finite dimensions are handled safely without division by zero (0.091541ms)
+✔ COORD-08: out-of-bounds input preserves unclamped coords and provides clamped coords (0.06425ms)
+✔ COORD-09: applyLogicalTransformToContext sets exact 2D transform matrix (0.181625ms)
+✔ INPUT-01: tracks activePointerId, captures pointer, and ignores secondary pointers (1.1645ms)
+✔ INPUT-02: pointercancel and unexpected lostpointercapture trigger cancel cleanly (0.23ms)
+✔ INPUT-03: ignores repeat keydown, ignores editable controls, and detaches all listeners (0.176375ms)
+✔ COORD-10: stretch aspectMode maps non-square container directly without letterboxing (0.058625ms)
+✔ INPUT-04: ignores non-primary mouse buttons and events after detach (0.081583ms)
+✔ G07: deterministic challenge generation and target duration bounds (6.767709ms)
+✔ G07: exact target time gives 100%, 100ms early at T=2000 gives 95.00% (3.960542ms)
+✔ G07: analytical position is frame-rate independent across 30/60/90/120/144 FPS (0.803583ms)
+✔ G07 timeout safety: input immediately before timeout completes, exact/after timeout cancels with zero history (14.654917ms)
+✔ G07 timeout safety: delayed rAF crossing timeout cancels cleanly and ignores subsequent input (0.759084ms)
+✔ MIG-INT-01: migration followed by modern saveResult preserves legacy data (23.22025ms)
+✔ MIG-INT-02: migration followed by page reload simulation retains both modern and legacy records (2.447833ms)
+✔ MIG-INT-03: legacy personal best survives subsequent modern records across reloads (33.587292ms)
+✔ MIG-INT-04: modern personal best survives subsequent V1 migration (0.319834ms)
+✔ MIG-INT-05: legacy history survives clearGroup including clearing the last modern group (0.306042ms)
+✔ MIG-INT-06: maps all three V1 game indices accurately and keeps unknown modern games empty (0.332542ms)
+✔ MIG-INT-07: enforces independent 20-entry history capacity per game across all three games (0.246209ms)
+✔ MIG-INT-08: repeated migration across adapter instances is idempotent and preserves sourceIndex (0.166708ms)
+✔ MIG-INT-09: imported legacy data serializes cleanly alongside modern groups in V2 (1.122833ms)
+✔ MIG-INT-10: legacy score 100 remains unverified and is rejected by GameResult APIs (1.083959ms)
+✔ MIG-INT-11: modern perfect score remains valid and independent from legacy 100 (0.70625ms)
+✔ MIG-INT-12: legacy read APIs return defensive copies isolating internal state (0.266042ms)
+✔ MIG-INT-13: clearLegacyHistory removes imported legacy data, preserves modern data, and suppresses reimport (0.650625ms)
+✔ MIG-INT-14: clearAll after migration removes all records and stores minimal suppression document (1.496375ms)
+✔ MIG-INT-15: no legacy history resurrection after clearLegacyHistory or clearAll across reload and migration retry (0.78125ms)
+✔ MIG-INT-16: clearLegacyHistory reports persisted false when persistent write fails (0.466ms)
+✔ MIG-INT-17: protected future schema or migration version cannot be overwritten by clear or migrate (0.087959ms)
+✔ MIG-INT-18: invalid legacy metadata cannot be silently discarded during persistence while valid modern records remain readable (0.180541ms)
+✔ PARSER-01: parses valid V1 input across all three game IDs (2.358875ms)
+✔ PARSER-02: handles empty array cleanly with zero valid entries (0.455ms)
+✔ PARSER-03: rejects invalid JSON with invalid-source (0.379208ms)
+✔ PARSER-04: rejects null root and non-string JSON inputs (0.771042ms)
+✔ PARSER-05: rejects object root and primitive roots (1.117917ms)
+✔ PARSER-06: rejects invalid game IDs (non-integer, boolean, null, object) (0.363792ms)
+✔ PARSER-07: rejects unknown integer game IDs outside 0..2 (0.209541ms)
+✔ PARSER-08: rejects string game IDs without implicit coercion (0.362ms)
+✔ PARSER-09: rejects missing score property (0.199875ms)
+✔ PARSER-10: rejects string scores without implicit coercion (0.303125ms)
+✔ PARSER-11: rejects negative scores (0.15675ms)
+✔ PARSER-12: rejects scores above 100 (0.141084ms)
+✔ PARSER-13: rejects non-finite values through direct parser input (0.1095ms)
+✔ PARSER-14: normalizes negative zero to +0 (0.333625ms)
+✔ PARSER-15: preserves exact score 100 as an unverified legacy record (0.623625ms)
+✔ PARSER-16: preserves boundary score 99.99 accurately (0.409917ms)
+✔ PARSER-17: preserves legitimate duplicate attempts with distinct sourceIndex values (0.480083ms)
+✔ PARSER-18: skips malformed entries in mixed input while preserving original sourceIndex (0.126709ms)
+✔ PARSER-19: returns history newest-first based on append order (0.088791ms)
+✔ PARSER-20: retains only the latest 20 valid entries per game newest-first (1.612208ms)
+✔ PARSER-21: calculates personal best across all valid entries even when outside latest 20 (0.698166ms)
+✔ PARSER-22: retains the earliest occurrence on equal best scores (0.165333ms)
+✔ PARSER-23: never fabricates modern GameResult fields on parsed legacy records (0.222167ms)
+✔ PARSER-24: rejects prototype-inherited g or n fields and sparse array holes (0.124334ms)
+✔ MIG-STOR-01: migrates V1 when V2 does not exist (5.875333ms)
+✔ MIG-STOR-02: migrates V1 into an existing valid empty V2 document (1.191334ms)
+✔ MIG-STOR-03: preserves existing modern V2 history and personal best during migration (3.305958ms)
+✔ MIG-STOR-04: returns already-migrated without writes and ignores later V1 changes (1.111ms)
+✔ MIG-STOR-05: returns no-source when V1 is missing and does not mark completed (0.352208ms)
+✔ MIG-STOR-06: returns invalid-source for malformed V1 JSON or non-array root without writing (0.414ms)
+✔ MIG-STOR-07: returns no-valid-records for empty V1 array without marking completed (4.54875ms)
+✔ MIG-STOR-08: returns no-valid-records when V1 contains only malformed entries (0.18425ms)
+✔ MIG-STOR-09: protects corrupted V2 documents and returns protected-target (0.122708ms)
+✔ MIG-STOR-10: protects unknown future schemaVersion V2 documents (0.13625ms)
+✔ MIG-STOR-11: protects unknown future migrationVersion and sourceVersion in V2 (0.106542ms)
+✔ MIG-STOR-12: returns storage-unavailable when storage is missing, null, or MemoryStorageAdapter (0.112834ms)
+✔ MIG-STOR-13: handles SecurityError on V2 read, V1 read, and setItem safely (0.189916ms)
+✔ MIG-STOR-14: handles QuotaExceededError on setItem without marking migration completed (0.086666ms)
+✔ MIG-STOR-15: handles failed getItem on V2 or V1 (0.068084ms)
+✔ MIG-STOR-16: handles generic failed setItem without marking completed (0.060375ms)
+✔ MIG-STOR-17: retry after write failure succeeds safely on same and new adapter instances (0.248792ms)
+✔ MIG-STOR-18: preserves almost100.playful.v1 byte-for-byte across migration and clears (0.353958ms)
+✔ MIG-STOR-19: preserves unrelated keys and never calls storage.clear() (0.117875ms)
+✔ MIG-STOR-20: performs no redundant storage writes on repeated migration calls (1.182042ms)
+✔ MIG-STOR-21: aborts with conflict if destination changed before commit (0.89475ms)
+✔ MIG-STOR-22: aborts with conflict if destination changed between init and migrateLegacyV1 (1.21925ms)
+✔ MIG-STOR-23: aborts with protected-target if future schema appears right before commit (0.329791ms)
+✔ MIG-STOR-24: standalone migrateLegacyV1 helper supports storage options and adapter instances (0.553042ms)
+✔ NORM-01: parseNestedRscSegmentRelativePath handles Windows-style and POSIX-style RSC paths (2.189ms)
+✔ NORM-02: parseNestedRscSegmentRelativePath rejects already normalized, non-RSC, and traversal paths (0.310291ms)
+✔ NORM-03: normalizes nested RSC segment files and ignores PNG, JPG, SVG, CSS, JS, HTML, and non-RSC txt (30.453209ms)
+✔ NORM-04: repeated execution is idempotent and preserves existing valid target (18.80175ms)
+✔ NORM-05: POSIX already-flattened output performs zero mutations (13.907625ms)
+✔ NORM-06: missing output directory returns safely without creating files (0.843708ms)
+✔ NORM-07: detects conflicting destination content without overwriting (36.363083ms)
+✔ NORM-08: skips symbolic links and never reads or writes outside output root (15.916292ms)
+✔ G06-01: exact target angle produces rawError 0 and 100.00% (2.177333ms)
+✔ G06-02: reference target 90.0° vs selected 87.3° produces 27 tenths and 98.50% (0.322542ms)
+✔ G06-03: 0.1-degree deviation is non-perfect (0.090458ms)
+✔ G06-04: handles 0°/360° wraparound using smaller angle (0.063292ms)
+✔ G06-05: rejects selection at the vertex (0.336ms)
+✔ G06-06: deterministic seeded generation keeps target in [15, 165] (2.16775ms)
+✔ AUTO-01..AUTO-04: reproduces 64-unit (89,26%) fixture and frames BOTH points in Auto mode (9.575959ms)
+✔ AUTO-05..AUTO-06: near-perfect 0,008-unit (99,99%) fixture is distinguishable in Auto mode (2.53625ms)
+✔ AUTO-07..AUTO-11: zero deviation, closure-only, coincident, missing projection, invalid geometry (0.344292ms)
+✔ AUTO-12..AUTO-14: large deviation, tiny positive deviation, and max safe zoom clamping (0.443292ms)
+✔ AUTO-15..AUTO-19: inward, outward, horizontal, vertical, and diagonal deviations frame identically (0.168916ms)
+✔ AUTO-20..AUTO-23: DPR 1, 2, 3 and resize recompute safe backing & framing (0.450417ms)
+✔ AUTO-24..AUTO-26: manual zoom offscreen classification, no mutation, and reset to Auto (2.536666ms)
+✔ AUTO-27..AUTO-30: finite grid at max zoom, honest labels, no separation distortion, invalid viewport (14.449709ms)
+✔ PC-CTRL-01: initializes in READY state with clean prompt and no target circle rendered (5.272292ms)
+✔ PC-CTRL-02: mouse stroke completes round, saves summary metadata only, and reveals reference circle (9.622833ms)
+✔ PC-CTRL-03: touch and pen input types are tracked in separate personal-best groups (6.663166ms)
+✔ PC-CTRL-04: rejects too-small and too-large starting radii safely in READY without saving (2.87675ms)
+✔ PC-CTRL-05: invalid incomplete stroke returns to READY with Vietnamese feedback and allows immediate retry (1.587541ms)
+✔ PC-CTRL-06: ignores secondary pointer interference during active stroke (1.493208ms)
+✔ PC-CTRL-07: consecutive duplicate moves and repeated endpoint are deduplicated (0.856875ms)
+✔ PC-CTRL-08: exceeding MAX_SAMPLES rejects gesture explicitly without truncating or saving (12.539333ms)
+✔ PC-CTRL-09: duplicate completion and stale roundId callbacks are blocked (3.310792ms)
+✔ PC-CTRL-10: cancellation clears stroke buffer and never persists a record (0.787417ms)
+✔ PC-CTRL-11: renderer hides worst deviation marker on exact perfect results and draws single endpoint marker when closed (0.289917ms)
+✔ PC-CTRL-12: retry clears previous evaluation and preserves personal best (1.746625ms)
+✔ PC-CTRL-13: storage fallback still allows full gameplay and completion (1.124584ms)
+✔ PC-CTRL-14: keeps latest 3 attempts newest-first via engine.getHistory() (60.671333ms)
+✔ PC-CTRL-15: invalid stroke during PLAYING with non-finite coordinate returns safely to READY (0.185292ms)
+✔ PC-CTRL-16: exact 60-point Pythagorean stroke through controller yields 100,00% without epsilon (1.755208ms)
+✔ PC-CTRL-17: live stroke during PLAYING draws raw polyline without reference circle (0.265666ms)
+✔ PC-CTRL-18: user cancellation during PLAYING cancels cleanly without saving (0.092917ms)
+✔ PC-CTRL-19: tab hidden cancellation during active stroke never saves (0.068666ms)
+✔ PC-CTRL-20: dispose safely stops future UI updates and controller mutations (0.087459ms)
+✔ PC-EDGE-01: InputAdapter emits coalesced pointermove samples in order when enabled (1.988084ms)
+✔ PC-EDGE-02: InputAdapter falls back cleanly when getCoalescedEvents returns empty or throws (1.780334ms)
+✔ PC-EDGE-03: InputAdapter ignores coalesced events when useCoalescedEvents is false (0.186208ms)
+✔ PC-EDGE-04: numeric stability avoids catastrophic cancellation near R (0.212416ms)
+✔ PC-EDGE-05: exact point at same R^2 returns exactly 0 deviation (0.110291ms)
+✔ PC-EDGE-06: empty, null-ish, and single-point strokes return INSUFFICIENT_POINTS (1.085292ms)
+✔ PC-EDGE-07: duplicate-only points at valid radius return INSUFFICIENT_POINTS (0.770792ms)
+✔ PC-EDGE-08: counterclockwise wrap-around across -180/+180 seam succeeds (4.351625ms)
+✔ PC-EDGE-09: multiple valid radii (180, 220, 300, 360, 420) evaluate consistently (3.565875ms)
+✔ PC-EDGE-10: segmentCrossesCenter rejects collinear pass-through and allows chord missing O (0.5845ms)
+✔ PC-EDGE-11: isFinitePoint, isInsideBoard, computeDistance, computeSquaredDistance (0.301667ms)
+✔ PC-EDGE-12: normalizeAngleDeg and getAngularBinIndex handle edge angles cleanly (0.137959ms)
+✔ PC-EDGE-13: all 8 circle sectors map screen Y-down accurately (0.15225ms)
+✔ PC-EDGE-14: formatCircleUnits handles 0, tiny, standard, and invalid inputs (0.220792ms)
+✔ PC-EDGE-15: formatClosureGapMessage returns null for exact closure (0.150458ms)
+✔ PC-EDGE-16: formatWorstDeviationMessage covers outward, inward, and tiny deviations (0.144959ms)
+✔ PC-EDGE-17: getPerfectCircleAdvice prefers worst deviation over closure when RMS dominates (0.092417ms)
+✔ PC-EDGE-18: every InvalidStrokeReason maps to a distinct Vietnamese message (0.129292ms)
+✔ PC-EDGE-19: extractPerfectCircleMetadata rejects wrong unit, gameId, and out-of-range fields (15.946417ms)
+✔ PC-EDGE-20: extractPerfectCircleMetadata rejects sampleCount below 24 or above MAX_SAMPLES (0.231375ms)
+✔ PC-EDGE-21: extractValidRecentCircleAttempts caps output at 3 newest entries (0.458042ms)
+✔ PC-EDGE-22: computePerfectCircleRecordImprovement handles same-radius and incompatible cases (0.331208ms)
+✔ PC-EDGE-23: getShareablePerfectCircleUrl rejects file/ftp/loopback and accepts public origins (0.092583ms)
+✔ PC-EDGE-24: controller rejects pointerdown outside board safely in READY (1.982667ms)
+✔ PC-EDGE-25: controller rejects pointerdown directly on center (500, 500) (1.646708ms)
+✔ PC-EDGE-26: controller ignores pointermove and pointerup when not drawing (1.402084ms)
+✔ PC-EDGE-27: controller does not mutate stored coordinates when logical surface resizes (4.475417ms)
+✔ PC-EDGE-28: non-empty closure gap alone produces nonzero error with D=0 (0.73425ms)
+✔ PC-RULES-01: definition metadata matches PRD G01 identity spec (3.220709ms)
+✔ PC-RULES-02: all 8 required scoring formula examples match PRD exactly (0.569459ms)
+✔ PC-RULES-03: computePerfectCircleScore rejects invalid negative or non-finite inputs (0.306708ms)
+✔ PC-RULES-04: exact 60-point integer Pythagorean circle (R=325) achieves true 100,00% (3.494ms)
+✔ PC-RULES-05: shifting final point of exact Pythagorean circle by 1 unit destroys 100% (1.7115ms)
+✔ PC-RULES-06: shifting one interior point off R^2 while keeping endpoints equal destroys 100% (0.419833ms)
+✔ PC-RULES-07: tiny positive radial error and closure gap never round to 100,00% (30.723292ms)
+✔ PC-RULES-08: floating-point Math.sin/cos circle is NOT assumed exactly equidistant (0.930916ms)
+✔ PC-RULES-09: radius lower boundary 180 passes and 179.99 fails RADIUS_TOO_SMALL (0.637834ms)
+✔ PC-RULES-10: radius upper boundary 420 passes and 420.01 fails RADIUS_TOO_LARGE (4.960667ms)
+✔ PC-RULES-11: rejects non-finite coordinates with INVALID_COORDINATE (0.204875ms)
+✔ PC-RULES-12: rejects points outside the 1000x1000 logical board (0.152583ms)
+✔ PC-RULES-13: consecutive duplicate removal and global distinct sample count (0.192625ms)
+✔ PC-RULES-14: rejects fewer than 24 globally distinct points (including repeated loops) (0.21375ms)
+✔ PC-RULES-15: supports both clockwise and counterclockwise circles symmetrically (1.891042ms)
+✔ PC-RULES-16: angular wrap-around across -180/+180 seam works cleanly (2.261458ms)
+✔ PC-RULES-17: rejects straight lines, incomplete arcs, double loops, and backtracking (1.245916ms)
+✔ PC-RULES-18: net angle boundaries 345° and 375° inclusive (2.2385ms)
+✔ PC-RULES-19: total angular movement boundary 410° inclusive (1.248375ms)
+✔ PC-RULES-20: angular step boundary 30° inclusive (0.659459ms)
+✔ PC-RULES-21: center crossing detection catches exact point and segment crossing O (0.109917ms)
+✔ PC-RULES-22: rejects gesture exceeding MAX_SAMPLES without truncating (9.450375ms)
+✔ PC-RULES-23: angular binning picks max abs deviation per 1° bin with earliest tie-break (0.323833ms)
+✔ PC-RULES-24: screen Y-axis sectors identify top/bottom/left/right accurately (0.130667ms)
+✔ PC-RULES-25: distorted ellipse and noisy circle remain valid with lower scores (6.479417ms)
+✔ PC-RULES-26: similar geometry at different sampling densities yields comparable scores (6.657125ms)
+✔ PC-RULES-27: feedback thresholds, closure advice gating, and invalid messages (0.196375ms)
+✔ PC-RULES-28: metadata extraction rejects forged/inconsistent records and keeps no trajectory (3.112417ms)
+✔ PC-RULES-29: normalized record comparison and share text URL handling (1.213ms)
+✔ PC-RULES-30: deterministic 1000-stroke corpus verifies validation and scoring invariants (906.952292ms)
+✔ VIS-UNIT-01: reference projection maps radial point accurately onto fitted circle (4.470542ms)
+✔ VIS-UNIT-02: inward deviation projects outward to reference circle with inward direction (0.73775ms)
+✔ VIS-UNIT-03: outward deviation yields outward direction and exact magnitude (0.136083ms)
+✔ VIS-UNIT-04: exact coincidence returns exact direction and zero deviation (0.074958ms)
+✔ VIS-UNIT-05: zero radial distance does not invent a direction or reference point (0.070458ms)
+✔ VIS-UNIT-06: invalid numeric geometry returns null safely without throwing (0.066708ms)
+✔ VIS-UNIT-07: tiny positive deviation flags isTiny and reports < 0,01 (3.193541ms)
+✔ VIS-UNIT-08: worst point near board edge sets nearBoardEdge true (0.099708ms)
+✔ VIS-UNIT-09: equal maximum deviations are detected deterministically (3.866833ms)
+✔ VIS-UNIT-10: magnifier coordinate mapping centers focusPoint precisely (1.475958ms)
+✔ VIS-UNIT-11: zoom 2x computes exact logical span 120 (0.2465ms)
+✔ VIS-UNIT-12: zoom 8x computes exact logical span 30 (0.119208ms)
+✔ VIS-UNIT-13: zoom 32x computes exact logical span 7.5 and resolves sub-unit errors (0.146375ms)
+✔ VIS-UNIT-14: aspect ratio is strictly preserved on rectangular container sizes (0.319625ms)
+✔ VIS-UNIT-15: high-DPI backing dimensions scale accurately for DPR 1, 2, 3 (0.484375ms)
+✔ VIS-UNIT-16: visual analysis helpers and renderer never mutate original stroke points (6.386209ms)
+✔ VIS-UNIT-17: exact perfect circle produces zero error markers and no fabricated radial advice (0.552916ms)
+✔ VIS-UNIT-18: closure-only error focuses on gap midpoint without fabricating radial error (1.094292ms)
+✔ VIS-UNIT-19: missing geometry returns safe fallback without throwing (0.243916ms)
+✔ VIS-UNIT-20: overlay reset state restores default clean inspection state (1.077709ms)
+✔ G08: analytical volume step boundaries (0, 9, 10, 19, 20, 9999, 10000, >10000 ms) (5.4885ms)
+✔ G08: scoring exact target, underfill (643 vs 650 = 99.30%), overfill (0.431958ms)
+✔ G08: all 4 vessel profiles have exact endpoints and strictly monotonic height (0.351584ms)
+✔ G08: narrow sections rise faster than wide sections (0.634333ms)
+✔ G08: deterministic challenge generation within [200, 800] (0.828916ms)
+✔ G05-01: perfect horizontal, vertical, and diagonal lines yield 100.00% (2.943291ms)
+✔ G05-02: reference E = 5, AB = 500 produces 99.00% (0.431542ms)
+✔ G05-03: rejects empty stroke, too few samples, wrong start/end, and excessive backtracking (0.107167ms)
+✔ G05-04: repeated points are deduplicated before sample count check (0.078458ms)
+✔ G05-05: tiny deviation between endpoints prevents 100.00% via exact cross-product check (0.200167ms)
+✔ G05-06: deterministic challenge stays padded away from board edges (0.618375ms)
+✔ PS-CTRL-01: prepare initializes READY state with null startedAt (5.634875ms)
+✔ PS-CTRL-02: full mouse round uses single authoritative start and stop timestamps (11.387833ms)
+✔ PS-CTRL-03: supports touch, pen, Space, and Enter inputs cleanly (2.75925ms)
+✔ PS-CTRL-04: repeated keydown events are blocked and cannot start or stop (1.237708ms)
+✔ PS-CTRL-05: repeated start calls do not reset startedAt (0.288959ms)
+✔ PS-CTRL-06: repeated stop calls do not save duplicate records (0.480208ms)
+✔ PS-CTRL-07: ignores accidental sub-150ms stop and preserves full elapsed time at or above MIN_STOP_INTERVAL_MS (12.344917ms)
+✔ PS-CTRL-08: rapid retry and stale round context callbacks are rejected safely (0.165625ms)
+✔ PS-CTRL-09: input device switch during PLAYING cancels with INPUT_CHANGED and saves nothing (0.236166ms)
+✔ PS-CTRL-10: Space start followed by Enter stop remains keyboard and completes (0.54025ms)
+✔ PS-CTRL-11: WINDOW_BLUR cancels PLAYING but never READY or COMPLETED, and never double-cancels with TAB_HIDDEN (2.322584ms)
+✔ PS-CTRL-12: negative clock drift is rejected safely without saving corrupt result (0.390208ms)
+✔ PS-CTRL-13: tracks previousBest for exact millisecond improvement on 99,99% ties (2.019083ms)
+✔ PS-CTRL-14: LocalStorageAdapter persists 3 recent attempts and trend across engine reload (7.066875ms)
+✔ PS-CTRL-15: storage quota fallback keeps gameplay working and updates in-memory history (2.691833ms)
+✔ PS-CTRL-16: storage conflict protects external V2 data while completing round in memory (0.749375ms)
+✔ PS-CTRL-17: PERFECT_SECOND_DEFINITION.loadController resolves a working controller (0.696084ms)
+✔ PS-CTRL-18: dispose clears state and ignores subsequent controller triggers (0.226292ms)
+✔ PS-CTRL-19: onKeyDown ignores modifier chords and non-activation keys (2.361792ms)
+✔ PS-CTRL-20: equal and worse results retain existing personal best without false improvement (4.4535ms)
+✔ PS-CTRL-21: preserves V1 storage untouched and never auto-runs V1 migration (1.418459ms)
+✔ PS-CTRL-22: corrupted V2 document activates protected memory fallback without blocking play (6.431833ms)
+✔ PS-CTRL-23: USER_CANCELLED and POINTER_CANCELLED never save results or pollute history (0.3005ms)
+✔ PS-CTRL-24: separates history and personal best across mouse, touch, and keyboard (6.892166ms)
+✔ PS-CTRL-25: onActiveAction fallback completes round cleanly using current inputType (2.438333ms)
+✔ INPUT-01: start at t=0, stop at t=0 stays PLAYING without persisting result (5.790083ms)
+✔ INPUT-02: stop at t=1ms stays PLAYING without persisting result (0.589083ms)
+✔ INPUT-03: stop at t=149ms stays PLAYING without persisting result (0.487375ms)
+✔ INPUT-04: stop at t=149.999ms stays PLAYING without persisting result (0.310417ms)
+✔ INPUT-05: stop at t=150ms completes validly with full 150ms elapsed time (5.575333ms)
+✔ INPUT-06: stop at t=151ms completes validly with full 151ms elapsed time (1.154583ms)
+✔ INPUT-07: ignored stop at 50ms then valid stop at 10000ms awards exact 100% from original start time (1.566792ms)
+✔ INPUT-08: ignored stop at 100ms then valid stop at 10037ms awards 99.63% (0.400417ms)
+✔ INPUT-09: multiple ignored stop attempts leave start time unchanged and persist nothing (0.394ms)
+✔ INPUT-10: cancel during protected interval transitions to CANCELLED and saves no result (0.619333ms)
+✔ INPUT-11: retry after cancellation creates an independent 150ms protection window (1.052042ms)
+✔ INPUT-12: retry after completion creates an independent 150ms protection window (3.353333ms)
+✔ INPUT-13: visibility hidden (TAB_HIDDEN) during protected interval cancels round without result (0.290875ms)
+✔ INPUT-14: controller disposal during protected interval prevents late results (0.200291ms)
+✔ INPUT-15: rapid stop inputs after valid completion produce exactly one persisted result (0.542875ms)
+✔ PS-RULES-01: definition metadata matches PRD and migration spec (2.093125ms)
+✔ PS-RULES-02: all required score examples evaluate and format accurately (4.140416ms)
+✔ PS-RULES-03: exact zero error awards 100,00% and perfect metadata (0.3365ms)
+✔ PS-RULES-04: tiny positive errors never receive 100% and use approximate seconds formatting (0.258125ms)
+✔ PS-RULES-05: early and late deviations preserve signed delta and direction (0.202709ms)
+✔ PS-RULES-06: rejects invalid timestamps and negative elapsed duration (0.806375ms)
+✔ PS-RULES-07: feedback covers all thresholds without contradicting measured time (0.179334ms)
+✔ PS-RULES-08: feedback rejects invalid rawError or deltaMs (0.201708ms)
+✔ PS-RULES-09: recent attempts extracts up to 3 valid newest-first records (2.889958ms)
+✔ PS-RULES-10: filters out invalid timing metadata and unrelated games safely (0.312ms)
+✔ PS-RULES-11: trend detection identifies all-early and all-late across 3 attempts (0.648ms)
+✔ PS-RULES-12: trend returns null for fewer than 3, mixed, or perfect attempts (0.209917ms)
+✔ PS-RULES-13: computes exact millisecond improvement including sub-0.01% ties (1.174417ms)
+✔ PS-RULES-14: shareable URL excludes localhost/loopback and accepts public HTTP(S) origins (0.259083ms)
+✔ PS-RULES-15: share text formats actual result without fabricated achievements (0.335167ms)
+✔ PS-RULES-16: extractValidRecentAttempts respects limit and keeps perfect attempts in list (0.2455ms)
+✔ PS-RULES-17: evaluatePerfectSecondTiming handles zero elapsed time cleanly (0.107917ms)
+✔ PS-RULES-18: preserves sub-millisecond floating precision without rounding before scoring (0.34775ms)
+✔ PS-RULES-19: computeRecordImprovementMs rejects incompatible groups or mismatched scales (1.08925ms)
+✔ PS-RULES-20: getShareableGameUrl preserves valid custom ports and rejects unsafe schemes (0.194958ms)
+✔ PS-RULES-21: extractPerfectSecondMetadata rejects non-finite or tampered rawError values (0.14ms)
+✔ RECORD-01: first record when currentBest is null returns first-record (6.517625ms)
+✔ RECORD-02: improved candidate replaces currentBest (0.271709ms)
+✔ RECORD-03: equal candidate retains currentBest without setting new record (0.128292ms)
+✔ RECORD-04: worse candidate retains currentBest (0.1155ms)
+✔ RECORD-05: perfect record beats any imperfect record (0.126333ms)
+✔ RECORD-06: equal perfect records across different scales tie and retain existing best (0.091792ms)
+✔ RECORD-07: Example D — perfect result beats underflowed positive rawError (0.103083ms)
+✔ RECORD-08: Example A — same displayed score 99.99% resolves by raw error (0.075542ms)
+✔ RECORD-09: both scores capped at 99.99 across differing scales still order accurately (0.073833ms)
+✔ RECORD-10: both scores floored at 0 still compare by error rather than clamped score (0.134625ms)
+✔ RECORD-11: Example B — different scales with exact equivalent ratios are equal (0.1615ms)
+✔ RECORD-12: Example C — different scales compare normalized error (0.06025ms)
+✔ RECORD-13: extremely large numbers compare accurately without overflow (0.090084ms)
+✔ RECORD-14: extremely small numbers and underflowed ratios compare accurately (0.086041ms)
+✔ RECORD-15: floating-point ratio collisions resolve via exact ratio fallback (0.05325ms)
+✔ RECORD-16: incompatible gameIds return incompatible and retain currentBest (0.07425ms)
+✔ RECORD-17: Example G — incompatible rulesVersion returns incompatible (0.043042ms)
+✔ RECORD-18: Example F — incompatible difficulty returns incompatible (0.091125ms)
+✔ RECORD-19: Example E — incompatible inputType returns incompatible (0.066833ms)
+✔ RECORD-20: incompatible unit returns incompatible (0.055708ms)
+✔ RECORD-21: Example H — different playedAt timestamps remain comparable and do not break ties (0.063625ms)
+✔ RECORD-22: different seeds remain comparable (0.058958ms)
+✔ RECORD-23: getRecordGroup extracts exact 6-field compatibility key (0.382583ms)
+✔ RECORD-24: rejects invalid candidate in compareGameResults, evaluateRecord, and getRecordGroup (0.288542ms)
+✔ RECORD-25: rejects invalid existing currentBest in compareGameResults and evaluateRecord (0.074583ms)
+✔ RECORD-26: preserves comparison symmetry across all outcomes (1.275959ms)
+✔ RECORD-27: preserves transitivity across scales, underflow, and collisions (4.528125ms)
+✔ RECORD-28: does not mutate input objects during comparison or evaluation (0.429166ms)
+✔ RECORD-29: retains original best reference on ties across repeated evaluations (0.320542ms)
+✔ RECORD-30: deterministic comparison matrix verifies pairwise ordering across representative results (1.139875ms)
+✔ RP-UNIT-01: formatMaxDeviationLabel expresses direction separately from magnitude and avoids −< 0,01 (1.475ms)
+✔ RP-UNIT-02: getFindCenterCorrectionHint points from selected coordinate toward true center (0.268416ms)
+✔ RP-UNIT-03: computeFindCenterRecordImprovement omits misleading percentages above 100% (6.592ms)
+✔ RP-UNIT-04: perfect-circle advice returns null for exact 100% and avoids closure hint when gap is 0 (0.417375ms)
+✔ RP-UNIT-05: timing formatters handle early, late, exact zero, and tiny non-zero deviations (0.566541ms)
+✔ FORMAT-01: Zero error displays 0,00% (6.947417ms)
+✔ FORMAT-02: Positive extremely small error displays < 0,01% (0.098709ms)
+✔ FORMAT-03: Error 0.001% displays < 0,01% (0.307625ms)
+✔ FORMAT-04: Error 0.00999% displays < 0,01% (1.942291ms)
+✔ FORMAT-05: Error 0.01% displays 0,01% (105.03475ms)
+✔ FORMAT-06: Error 0.1% displays 0,10% (0.452375ms)
+✔ FORMAT-07: Normal decimal rounding formats 1.234% as 1,23% (0.088125ms)
+✔ FORMAT-08: Score 100 when raw error = 0 (0.482542ms)
+✔ FORMAT-09: Positive raw error never displays 100% (8.345333ms)
+✔ FORMAT-10: Score 99.99% formats accurately (0.325958ms)
+✔ FORMAT-11: Score 0% formats accurately (0.130917ms)
+✔ FORMAT-12: NaN handling returns safe fallback (0.267125ms)
+✔ FORMAT-13: Infinity handling returns safe fallback (0.296083ms)
+✔ FORMAT-14: Negative zero handling never shows minus sign (0.218084ms)
+✔ FORMAT-15: Milliseconds formatting handles zero, sub-resolution, and integers (0.08675ms)
+✔ FORMAT-16: Seconds formatting uses 3 decimal digits with comma separator (0.055708ms)
+✔ FORMAT-17: Vietnamese decimal separator uses comma across formatters (0.159083ms)
+✔ FORMAT-18: Rounding boundary near 100% never rounds up to 100,00% (0.028917ms)
+✔ FORMAT-19: Invalid negative error handling returns safe fallback (0.024291ms)
+✔ FORMAT-20: Positive error below displayed time resolution avoids exact 10,000 s illusion (0.134333ms)
+✔ FORMAT-21: Out-of-range negative score returns fallback (0.102333ms)
+✔ FORMAT-22: Out-of-range score above 100 returns fallback (0.155625ms)
+✔ FORMAT-23: Negative score with rawError 0 returns fallback (0.09525ms)
+✔ FORMAT-24: Score above 100 with rawError 0 returns fallback (0.064ms)
+✔ FORMAT-25: -Number.MIN_VALUE score returns fallback (0.060458ms)
+✔ FORMAT-26: Number.MAX_VALUE score returns fallback (0.055958ms)
+✔ FORMAT-27: String score is rejected without coercion (0.05375ms)
+✔ FORMAT-28: Null score returns fallback (0.054167ms)
+✔ FORMAT-29: Score 100 with Number.MIN_VALUE error caps at 99,99% (0.068458ms)
+✔ FORMAT-30: Score 100 with rawError 0 displays 100,00% (0.056417ms)
+✔ FORMAT-31: Score 100 with negative rawError returns fallback (0.052ms)
+✔ FORMAT-32: Out-of-range score with includePercent false returns fallback (0.06325ms)
+✔ error 0 scale 10000 (2.667792ms)
+✔ error 0.1 scale 10000 (0.162708ms)
+✔ error 37 scale 10000 (0.049292ms)
+✔ error 5 scale 250 (0.042875ms)
+✔ error 12 scale 250 (0.0435ms)
+✔ error 1 scale 1 (0.065791ms)
+✔ error 2 scale 1 (0.046083ms)
+✔ invalid (0.751459ms)
+✔ CORE-01: rawError = 0, scale = 10000 yields score 100 and isPerfect = true (10.215625ms)
+✔ CORE-02: rawError = -0 normalizes to positive zero and isPerfect = true (0.204708ms)
+✔ CORE-03: rawError = 37, scale = 10000 yields score approximately 99.63 (0.624333ms)
+✔ CORE-04: rawError = 0.1, scale = 10000 yields score = 99.99 and isPerfect = false (0.231208ms)
+✔ CORE-05: rawError = Number.MIN_VALUE, scale = 10000 (underflow) yields score <= 99.99 and isPerfect = false (1.452208ms)
+✔ CORE-06: rawError = scale yields score = 0 (0.135209ms)
+✔ CORE-07: rawError > scale yields score = 0 (0.053709ms)
+✔ CORE-08: rawError = 5, scale = 250 yields score = 98 (0.101292ms)
+✔ CORE-09: rawError = 12, scale = 250 yields score approximately 95.2 (0.302ms)
+✔ CORE-10: different scales with same normalizedError produce same score (0.438625ms)
+✔ CORE-11: same rawError with different scales produce different normalizedError and score (0.122875ms)
+✔ CORE-12: rawError precision is preserved without rounding (0.069917ms)
+✔ CORE-13: normalizedError precision is preserved without rounding (0.028667ms)
+✔ CORE-14: reject negative rawError with RangeError (0.558667ms)
+✔ CORE-15: reject zero scale with RangeError (0.153084ms)
+✔ CORE-16: reject negative scale with RangeError (0.089709ms)
+✔ CORE-17: reject NaN rawError with RangeError (0.131375ms)
+✔ CORE-18: reject NaN scale with RangeError (0.087375ms)
+✔ CORE-19: reject Infinity rawError with RangeError (0.201417ms)
+✔ CORE-20: reject Infinity scale with RangeError (0.141916ms)
+✔ CORE-21: reject missing fields with TypeError (0.151125ms)
+✔ CORE-22: reject null or non-object input with TypeError (0.134292ms)
+✔ CORE-23: reject string numerical values with TypeError (0.157542ms)
+✔ CORE-24: reject normalizedError overflow with RangeError (0.093083ms)
+✔ CORE-25: input object must not be mutated (0.127292ms)
+✔ CORE-26: repeated identical inputs produce identical results (0.878958ms)
+✔ CORE-27: score monotonicity when rawError increases and scale remains fixed (0.223541ms)
+✔ CORE-28: every valid score is finite and within [0, 100] (0.276875ms)
+✔ CORE-29: existing score() adapter returns the same score as calculateScore() (0.625958ms)
+✔ CORE-30: distinct tiny positive rawErrors cap at 99.99 while preserving rawError and normalizedError (0.154375ms)
+✔ PARITY-01: formatScore matches legacy for exact 100 and rawError = 0 (3.398ms)
+✔ PARITY-02: formatScore matches legacy for includePercent: false (0.959792ms)
+✔ PARITY-03: formatScore matches legacy for tiny positive rawError capping at 99,99% (0.407291ms)
+✔ PARITY-04: formatScore matches legacy when rawError is omitted (0.273708ms)
+✔ PARITY-05: formatScore matches legacy for negative zero combinations (0.105584ms)
+✔ PARITY-06: formatScore matches legacy for out-of-range scores (0.08375ms)
+✔ PARITY-07: formatScore matches legacy for invalid score and rawError types/values (0.073042ms)
+✔ PARITY-08: formatScore matches legacy for options null/undefined/includePercent: true (0.061625ms)
+✔ PARITY-09: formatPercentError matches legacy for zero and negative zero (0.089333ms)
+✔ PARITY-10: formatPercentError matches legacy for tiny positive values below 0.01 (0.983792ms)
+✔ PARITY-11: formatPercentError matches legacy for boundary and rounded values (0.168167ms)
+✔ PARITY-12: formatPercentError matches legacy for invalid values (0.056541ms)
+✔ PARITY-13: formatMilliseconds matches legacy for zero and negative zero (0.295541ms)
+✔ PARITY-14: formatMilliseconds matches legacy for sub-0.01 thresholds (0.119ms)
+✔ PARITY-15: formatMilliseconds matches legacy for integer, decimal, and thousands values (0.45475ms)
+✔ PARITY-16: formatMilliseconds matches legacy for invalid values (0.304125ms)
+✔ PARITY-17: formatSeconds matches legacy for zero and negative zero (1.163042ms)
+✔ PARITY-18: formatSeconds matches legacy for standard time values (0.50975ms)
+✔ PARITY-19: formatSeconds matches legacy for approximate 10,000 s marker (0.52525ms)
+✔ PARITY-20: formatSeconds matches legacy for invalid inputs (1.247ms)
+✔ PARITY-21: formatTimeDeviation matches legacy for zero and negative zero (0.271ms)
+✔ PARITY-22: formatTimeDeviation matches legacy for early (negative) deltas (0.223583ms)
+✔ PARITY-23: formatTimeDeviation matches legacy for late (positive) deltas (0.216459ms)
+✔ PARITY-24: formatTimeDeviation matches legacy for invalid inputs (0.08225ms)
+✔ PARITY-25: formatSignedUnit matches legacy for zero and negative zero (0.16075ms)
+✔ PARITY-26: formatSignedUnit matches legacy for positive and negative integers (0.073292ms)
+✔ PARITY-27: formatSignedUnit matches legacy for decimal rounding (0.036958ms)
+✔ PARITY-28: formatSignedUnit matches legacy for invalid inputs (0.247125ms)
+✔ PARITY-29: formatScore matches legacy across comprehensive deterministic matrix (0.648416ms)
+✔ PARITY-30: formatSeconds matches legacy across comprehensive deterministic matrix (0.502375ms)
+✔ FMT-01: formatScore formats exact perfect score with rawError 0 as 100,00% (8.248584ms)
+✔ FMT-02: formatScore supports includePercent: false (0.861916ms)
+✔ FMT-03: formatScore prevents 100,00% for tiny positive rawError (0.288291ms)
+✔ FMT-04: formatScore prevents 100,00% for Number.MIN_VALUE rawError (0.146833ms)
+✔ FMT-05: formatScore preserves legacy rounding guard when rawError is omitted (0.181083ms)
+✔ FMT-06: formatScore normalizes negative zero (0.124ms)
+✔ FMT-07: formatScore rejects NaN and +/-Infinity with fallback (0.0635ms)
+✔ FMT-08: formatScore rejects scores outside [0, 100] and negative rawError (0.046792ms)
+✔ FMT-09: formatScore rejects null, undefined, and invalid primitive types (0.06475ms)
+✔ FMT-10: formatPercentError formats zero, sub-threshold, and normal values in vi-VN (0.155459ms)
+✔ FMT-11: formatPercentError rejects invalid inputs (0.056459ms)
+✔ FMT-12: formatMilliseconds formats thresholds and Vietnamese decimals/grouping (0.151333ms)
+✔ FMT-13: formatMilliseconds rejects invalid inputs (0.045583ms)
+✔ FMT-14: formatSeconds formats 3 decimal places with comma separator (0.089667ms)
+✔ FMT-15: formatSeconds prefixes approximate marker when non-zero error rounds to 10,000 s (0.038708ms)
+✔ FMT-16: formatSeconds rejects invalid inputs (0.034333ms)
+✔ FMT-17: formatTimeDeviation formats exact, early, and late deviations (0.291875ms)
+✔ FMT-18: formatTimeDeviation rejects invalid inputs (0.14775ms)
+✔ FMT-19: formatSignedUnit handles positive, negative, zero, negative zero, and rounding (0.213042ms)
+✔ FMT-20: formatSignedUnit rejects invalid inputs (0.052458ms)
+✔ FMT-21: formatScoreResult formats valid perfect ScoreResult (2.134625ms)
+✔ FMT-22: formatScoreResult formats valid imperfect and zero-score ScoreResult (0.338292ms)
+✔ FMT-23: formatScoreResult accepts numeric underflow when isPerfect is false (0.159084ms)
+✔ FMT-24: formatScoreResult rejects positive rawError claiming isPerfect: true (0.081584ms)
+✔ FMT-25: formatScoreResult rejects positive rawError with score 100 even when normalizedError is 0 (0.086917ms)
+✔ FMT-26: formatScoreResult rejects rawError === 0 with isPerfect: false or score !== 100 (0.189375ms)
+✔ FMT-27: formatScoreResult rejects non-perfect score === 100 (1.784291ms)
+✔ FMT-28: formatScoreResult rejects null, undefined, arrays, and primitives (0.110625ms)
+✔ FMT-29: formatScoreResult rejects missing or non-finite fields (0.180041ms)
+✔ FMT-30: formatScoreResult rejects out-of-range score or negative fields (0.128458ms)
+✔ FMT-31: formatScoreResult does not mutate frozen ScoreResult input (0.833542ms)
+✔ FMT-32: integration with calculateScore for perfect and normal scores (0.239375ms)
+✔ FMT-33: integration with calculateScore guarantees Number.MIN_VALUE underflow never displays 100,00% (0.116959ms)
+✔ FMT-34: Vietnamese decimal separator is comma across all decimal formatters (0.093042ms)
+✔ FMT-35: formatScoreResult handles negative zero score and rawError (0.183125ms)
+✔ FMT-36: formatScore handles options null safely without throwing (0.081458ms)
+✔ FMT-37: formatScoreResult rejects perfect result with normalizedError 0.1 (0.064042ms)
+✔ FMT-38: formatScoreResult rejects perfect result with normalizedError 1 (0.060291ms)
+✔ FMT-39: formatScoreResult rejects perfect result with normalizedError Number.MIN_VALUE (0.063541ms)
+✔ FMT-40: formatScoreResult accepts valid perfect result with normalizedError 0 (0.06525ms)
+✔ FMT-41: formatScoreResult accepts valid perfect result with negative zero rawError and normalizedError (0.062875ms)
+✔ FMT-42: calculateScore underflow with Number.MIN_VALUE / Number.MAX_VALUE remains valid imperfect 99,99% (0.205708ms)
+✔ FMT-43: formatScoreResult rejects malformed perfect result even with includePercent: false (0.183083ms)
+✔ FMT-44: formatScoreResult does not mutate frozen malformed ScoreResult (0.114167ms)
+✔ G04-01: exact vertical split of rectangle yields 50/50 and 100.00% (34.06175ms)
+✔ G04-02: exact horizontal split of rectangle yields 50/50 and 100.00% (0.278708ms)
+✔ G04-03: unequal split 49.8% vs 50.2% produces 99.60% (0.36ms)
+✔ G04-04: diagonal cut through rectangle vertices yields exact 50/50 and conserves area (0.129458ms)
+✔ G04-05: triangle and irregular convex polygon cuts conserve total area (0.199666ms)
+✔ G04-06: rejects identical points, outside cut, tangent cut, and invalid polygon (0.14175ms)
+✔ G04-07: tiny nonzero error never becomes 100.00% (0.247583ms)
+✔ G04-08: deterministic seeded generation produces valid convex integer polygons (0.997667ms)
+✔ S01-CHART-01: exact timing sits at center 0.5 (1.983792ms)
+✔ S01-CHART-02: early timing sits left, late timing sits right (1.492375ms)
+✔ S01-CHART-03: handles extremely small and extremely large errors safely (0.236417ms)
+✔ S01-CHART-04: normalizes -0 deltaMs to exact 0 (0.07525ms)
+✔ S01-ANIM-01: resolveResultAnimationTier strictly enforces rawError === 0 for perfect (4.893125ms)
+✔ S01-ANIM-02: buildResultAnimationKey is stable for same result (0.230958ms)
+✔ S01-FB-01: G03 feedback below 90% is directional and encouraging (0.108875ms)
+✔ S01-SHARE-01: rejects localhost, private LAN, credentials, and file URLs (0.591959ms)
+✔ S01-SHARE-02: buildSharedResultText omits unsafe URL and formats Vietnamese text (0.1385ms)
+✔ S01-CARD-01: card layout is 1080x1080 and wraps overflowing Vietnamese text (0.26125ms)
+✔ S01-CHALLENGE-01: parses valid challenge link and rejects malformed/unsupported ones (0.623708ms)
+✔ S01-CHALLENGE-02: deterministic generation and safe URL building without coordinates (14.751791ms)
+✔ S01-03: hardened hostname validation rejects trailing dots, IPv6 mapped, local TLDs, single-label (3.914667ms)
+✔ STATIC-SRV-01: validateStaticExportDir fails with actionable message when out/ is missing (6.402417ms)
+✔ STATIC-SRV-02: serves index.html, trailing slashes, query strings, RSC txt, and 404 on missing paths (344.067083ms)
+✔ STATIC-SRV-03: blocks directory traversal, dotfiles, .env, and symlink escapes (42.62025ms)
+✔ CONFLICT-01: BUG-P3-06 reproduction — stale adapter saveResult after clearAll cannot restore deleted legacy history (8.343583ms)
+✔ CONFLICT-02: legacy history remains absent after clearAll across repeated stale writes (0.73275ms)
+✔ CONFLICT-03: legacy history does not reappear after clearLegacyHistory when stale adapter saves (0.881292ms)
+✔ CONFLICT-04: stale save cannot overwrite newer personal best written by another adapter (4.35875ms)
+✔ CONFLICT-05: stale save cannot delete newly added unrelated groups (0.927708ms)
+✔ CONFLICT-06: stale clearGroup cannot overwrite newer data (2.062583ms)
+✔ CONFLICT-07: stale clearAll cannot remove newer data (1.716ms)
+✔ CONFLICT-08: stale clearLegacyHistory cannot overwrite newer data (1.552083ms)
+✔ CONFLICT-09: migrateLegacyV1 detects changed destination and exposes conflict status (0.588834ms)
+✔ CONFLICT-10: initial null snapshot followed by externally created valid V2 triggers conflict (0.300333ms)
+✔ CONFLICT-11: valid V2 followed by external removal triggers conflict on save, clearGroup, and clearAll (0.266958ms)
+✔ CONFLICT-12: valid V2 followed by another valid V2 (migration marker change) triggers conflict (0.786125ms)
+✔ CONFLICT-13: consecutive saves from the same adapter update baseline and succeed cleanly (0.346042ms)
+✔ CONFLICT-14: successful clearAll followed by a new save from the same adapter succeeds for both unmigrated and migrated paths (1.196208ms)
+✔ CONFLICT-15: failed writes do not advance synchronization baseline (1.842ms)
+✔ CONFLICT-16: conflict returns persisted false and exposes memory fallback with conflict reason (0.757042ms)
+✔ CONFLICT-17: conflict preserves newly completed candidate in in-memory store (0.181ms)
+✔ CONFLICT-18: repeated stale operations on a conflicted adapter remain blocked (6.298166ms)
+✔ CONFLICT-19: fresh adapter loads latest persistent snapshot after another adapter conflicted (0.326875ms)
+✔ CONFLICT-20: unsupported future schema protection takes precedence over conflict and preserves disk (0.269167ms)
+✔ CONFLICT-21: corrupted data protection takes precedence over conflict and preserves disk (0.644875ms)
+✔ CONFLICT-22: almost100.playful.v1 remains unchanged byte-for-byte across all conflict scenarios (1.262084ms)
+✔ CONFLICT-23: unrelated storage keys remain untouched and storage.clear() is never called (0.71775ms)
+✔ CONFLICT-24: verifies zero setItem and zero removeItem calls occur during conflict paths (0.313083ms)
+✔ INT-01: full pipeline ScoreCalculator -> createGameResult -> LocalStorageAdapter -> reload (19.622333ms)
+✔ INT-02: ScoreFormatter formats persisted GameResult records accurately after reload (1.795625ms)
+✔ INT-03: resolves two 99.99% scores by exact rawError across storage and reload (1.025875ms)
+✔ INT-04: perfect score beats imperfect scores and persists protection across reload (3.135041ms)
+✔ INT-05: numeric underflow survives JSON persistence and still loses to exact perfect score (5.06175ms)
+✔ INT-06: reload after history truncation retains newest 20 and preserves earlier personal best (19.121375ms)
+✔ INT-07: maintains separate personal records per inputType while ignoring seed differences (0.993625ms)
+✔ INT-08: clearing one group or all data preserves legacy V1 and unrelated keys across reload (0.948667ms)
+✔ INT-09: complete persistent-to-memory fallback preserves prior and new results without crashing (0.420667ms)
+✔ INT-10: differing scales compare via normalizedError/exact ratio and persist winner across reload (3.082708ms)
+✔ LOCAL-01: initializes cleanly on empty storage in persistent mode without writing eagerly (1.150292ms)
+✔ LOCAL-02: saves results and reloads history and personal best across instances (10.639334ms)
+✔ LOCAL-03: persists V2 schema with schemaVersion separate from scoringVersion (22.38975ms)
+✔ LOCAL-04: JSON round-trip preserves exact numeric precision and special meta keys including __proto__ (34.241625ms)
+✔ LOCAL-05: preserves personal best across reload even after 20+ newer worse results evict it from history (57.108ms)
+✔ LOCAL-06: falls back to memory mode when storage is unavailable or null (0.228208ms)
+✔ LOCAL-07: handles SecurityError on getItem by entering memory mode with security reason (0.137ms)
+✔ LOCAL-08: handles SecurityError on globalThis.localStorage property access safely (0.085084ms)
+✔ LOCAL-09: handles QuotaExceededError on setItem, switches to memory, and retains prior + new results (0.323584ms)
+✔ LOCAL-10: handles generic read failure on getItem (0.130083ms)
+✔ LOCAL-11: handles generic write failure on setItem and retains existing + new results in memory (0.20675ms)
+✔ LOCAL-12: reports removal failure when removeItem or clearGroup setItem fails (0.431667ms)
+✔ LOCAL-13: detects corrupted JSON and switches to memory mode non-destructively (0.566667ms)
+✔ LOCAL-14: detects unsupported schemaVersion (future or legacy) without overwriting stored data (0.509333ms)
+✔ LOCAL-15: rejects forged scores, forged isPerfect, cancelled results, invalid timestamps, and unsupported scoringVersion in persisted JSON (0.410458ms)
+✔ LOCAL-16: recovers true personal best when persisted best is worse than a valid history entry (0.224417ms)
+✔ LOCAL-17: rejects records belonging to another group and does not fabricate best from invalid data (0.0945ms)
+✔ LOCAL-18: merges duplicate group collisions safely and strips unvalidated extra fields (1.14475ms)
+✔ LOCAL-19: preserves legacy almost100.playful.v1 key and unrelated application keys across all operations (0.837292ms)
+✔ LOCAL-20: clearGroup updates persisted storage for remaining groups and clearAll removes V2 key (0.3395ms)
+✔ LOCAL-21: clearGroup on non-existent group returns cleared false without writing (0.046917ms)
+✔ LOCAL-22: non-empty groups array with zero valid group shapes is treated as corrupted-data (0.062458ms)
+✔ LOCAL-23: clearGroup in memory fallback mode does not overwrite unsupported stored data (0.052583ms)
+✔ LOCAL-24: preserves loaded valid results after mid-session write failure when reload happens (0.37975ms)
+✔ LOCAL-25: createStorageAdapter factory supports dependency injection and SSR-safe defaults (0.061334ms)
+✔ LOCAL-26: rejects invalid GameResult and RecordGroup inputs in LocalStorageAdapter (0.250875ms)
+✔ MEM-01: empty storage returns empty groups, empty history, null best, and memory status (2.871083ms)
+✔ MEM-02: first completed result becomes personal best and first history entry (5.785291ms)
+✔ MEM-03: better result updates personal best and prepends history (0.736292ms)
+✔ MEM-04: equal performance retains existing personal best and keeps both attempts in history (0.378583ms)
+✔ MEM-05: worse result retains existing personal best and records attempt in history (2.574875ms)
+✔ MEM-06: perfect result beats near-perfect result and remains protected from non-perfect results (1.604166ms)
+✔ MEM-07: retains exact capacity of 20 newest results per group (3.159875ms)
+✔ MEM-08: 21st result evicts only the oldest result from history (8.514875ms)
+✔ MEM-09: personal best is preserved independently even after falling out of 20-item history (5.218834ms)
+✔ MEM-10: isolates records across multiple games (0.328416ms)
+✔ MEM-11: maintains separate personal records for each inputType (1.938334ms)
+✔ MEM-12: maintains separate groups for different difficulties (0.450083ms)
+✔ MEM-13: maintains separate groups for different rulesVersion values (0.601625ms)
+✔ MEM-14: maintains separate groups for different units without delimiter collision (0.530125ms)
+✔ MEM-15: out-of-order insertion orders history newest-first by canonical playedAt (0.206541ms)
+✔ MEM-16: identical timestamps preserve independent repeated attempts in deterministic newest-saved-first order (2.856792ms)
+✔ MEM-17: different seeds do not fragment a RecordGroup (1.080834ms)
+✔ MEM-18: clearGroup removes only target group history and best while preserving others (0.523708ms)
+✔ MEM-19: clearAll resets all groups, history, and bests (0.330125ms)
+✔ MEM-20: defensive copies prevent caller mutations from affecting stored history or best (0.28ms)
+✔ MEM-21: rejects invalid, forged, or cancelled results and invalid RecordGroup queries (1.194416ms)
+✔ MEM-22: separate MemoryStorageAdapter instances maintain completely isolated state (0.311542ms)
+✔ PROTECT-01: default adapter uses STORAGE_KEY_V2 exclusively for getItem, setItem, and removeItem (6.7305ms)
+✔ PROTECT-02: explicit V1 storageKey cannot redirect reads and rejects before any storage call (0.672958ms)
+✔ PROTECT-03: explicit V1 storageKey cannot redirect writes via constructor or createStorageAdapter (0.164042ms)
+✔ PROTECT-04: explicit V1 storageKey cannot redirect removal (0.087792ms)
+✔ PROTECT-05: arbitrary or malformed storageKey configuration is rejected before any storage operation (0.154584ms)
+✔ PROTECT-06: legacy V1 key survives saveResult untouched (0.63425ms)
+✔ PROTECT-07: legacy V1 key survives clearGroup untouched (2.049ms)
+✔ PROTECT-08: legacy V1 key survives clearAll untouched and clear() is never invoked (0.400458ms)
+✔ PROTECT-09: unrelated application keys survive clearAll untouched (0.489208ms)
+✔ PROTECT-10: unsupported future schema survives clearAll without removeItem or setItem (0.258625ms)
+✔ PROTECT-11: corrupted JSON survives clearAll without removeItem or setItem (0.119375ms)
+✔ PROTECT-12: failed initial getItem prevents persistent deletion on clearAll (0.119666ms)
+✔ PROTECT-13: SecurityError prevents any destructive setItem or removeItem operations (0.3765ms)
+✔ PROTECT-14: valid V2 clearAll succeeds, removes only V2 key, and preserves V1 and unrelated keys (1.803583ms)
+✔ PROTECT-15: failed removeItem on valid V2 clearAll reports persisted: false and failure reason (0.68775ms)
+✔ PROTECT-16: in-memory results can still be cleared during protected fallback while preserving persistent data (0.220125ms)
+✔ PROTECT-17: future schema introduced after initialization survives clearAll (0.151875ms)
+✔ PROTECT-18: future schema introduced after initialization survives saveResult and clearGroup (0.248791ms)
+✔ PROTECT-19: corrupted JSON introduced after initialization survives saveResult and clearAll (0.1345ms)
+✔ PROTECT-20: partially corrupted V2 document recovers valid entries in memory without discarding stored data on save or clear (0.208167ms)
+✔ PROTECT-21: after quota failure on valid V2, clearAll revalidates stored doc and blocks deletion if future schema appeared (0.913833ms)
+✔ WEB-01: registry-driven links and featured game resolve from registry order (0.887958ms)
+✔ WEB-02: cross-game navigation order cycles through registry games cleanly (0.098083ms)
+✔ WEB-03: Vietnamese input method labels cover all supported input types (0.06475ms)
+✔ WEB-04: record group display labels stay separate and disambiguate differing rules or difficulties (0.344916ms)
+✔ WEB-05: homepage summaries keep input categories and legacy records strictly separate (5.07225ms)
+✔ WEB-06: empty personal records view model returns hasAnyRecords false and lists all 3 unplayed games (0.188167ms)
+✔ WEB-07: extractRecordDisplayDetails extracts valid Perfect Circle metadata accurately (0.44575ms)
+✔ WEB-08: extractRecordDisplayDetails extracts valid Find Center metadata accurately (0.367458ms)
+✔ WEB-09: extractRecordDisplayDetails extracts valid Perfect Second metadata and sub-resolution precision (0.299084ms)
+✔ WEB-10: extractRecordDisplayDetails rejects malformed metadata without fabricating values (0.269125ms)
+✔ WEB-11: buildPersonalRecordsViewModel preserves legacy 100 as unverified and keeps newest-first 20-cap + independent best (15.820334ms)
+✔ WEB-12: describeStorageStatus covers all storage modes with concise Vietnamese text and no raw exceptions (0.373333ms)
+✔ WEB-13: formatPlayedAtLocal formats canonical UTC ISO cleanly without mutating input (0.096667ms)
+✔ WEB-14: LocalStorageAdapter preserves storage key integrity during personal records queries (0.148209ms)
+✔ WEB-15: buildHomepageGameSummaries omits games with no records and orders supported input categories (0.259417ms)
+✔ WEB-16: buildHomepageGameSummaries keeps differing rulesVersion and difficulty groups distinct (0.091875ms)
+✔ WEB-17: buildPersonalRecordsViewModel omits cleared legacy history when suppressed (0.144584ms)
+✔ WEB-18: buildPersonalRecordsViewModel tracks unplayedGames accurately alongside played games (0.162875ms)
+✔ WEB-19: extractRecordDisplayDetails handles exact zero-error Perfect Circle without negative zero (0.069625ms)
+✔ WEB-20: extractRecordDisplayDetails handles exact zero-error Find Center and Perfect Second (0.089583ms)
+✔ WEB-21: buildPersonalRecordsViewModel keeps legacy and modern rankings completely separate (0.180208ms)
+✔ WEB-22: extractRecordDisplayDetails handles unknown future game unit gracefully (0.050208ms)
+ℹ tests 827
+ℹ suites 0
+ℹ pass 827
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4173.35625
+
+Running 22 tests using 1 worker
+
+  ✓   1 [desktop-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:14:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-HOME-01: homepage shows all released games with zero overflow on desktop and mobile (1.5s)
+  ✓   2 [desktop-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:51:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S01-04: G02 challenge mode preserves geometry and does not pollute normal personal best (4.5s)
+  ✓   3 [desktop-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:132:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-G04-01: Split in Half gameplay, result, overlay toggle, and screenshot (2.0s)
+  ✓   4 [desktop-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:170:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-G05-01: Perfect Line rejects invalid short stroke and screenshots (1.3s)
+[WebServer] ⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+  ✘   5 [desktop-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:196:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-G06-01: Perfect Angle keyboard adjustment, completion, and screenshot (2.5s)
+  ✓   6 [desktop-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:235:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-RESP-01: zero horizontal overflow across 5 viewports on new games (11.1s)
+  ✓   7 [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:62:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-03: G05 Perfect Line completes via valid pointer path on desktop and mobile with history and comparison (1.8s)
+  ✘   8 [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:154:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-04: G04 and G06 show comparison, latest 3 history, copy result, and PNG card modal (30.4s)
+  ✓   9 [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:214:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-06: G02 friend challenge uses actual generated seed URL and isolates normal storage (2.8s)
+  ✓  10 [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:280:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G07: Invisible Ball lifecycle, timing, early cancel, hidden tab, replay, history, and screenshots (2.7s)
+  ✘  11 [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:362:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G08: Perfect Fill hold/release mouse/touch/keyboard, pointercancel, full auto-complete, and history (7.6s)
+  ✓  12 [mobile-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:14:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-HOME-01: homepage shows all released games with zero overflow on desktop and mobile (983ms)
+  ✓  13 [mobile-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:51:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S01-04: G02 challenge mode preserves geometry and does not pollute normal personal best (3.1s)
+  ✓  14 [mobile-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:132:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-G04-01: Split in Half gameplay, result, overlay toggle, and screenshot (1.2s)
+  ✓  15 [mobile-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:170:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-G05-01: Perfect Line rejects invalid short stroke and screenshots (783ms)
+  ✓  16 [mobile-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:196:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-G06-01: Perfect Angle keyboard adjustment, completion, and screenshot (1.6s)
+  ✓  17 [mobile-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:235:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-RESP-01: zero horizontal overflow across 5 viewports on new games (11.3s)
+  ✓  18 [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:62:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-03: G05 Perfect Line completes via valid pointer path on desktop and mobile with history and comparison (2.0s)
+  ✘  19 [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:154:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-04: G04 and G06 show comparison, latest 3 history, copy result, and PNG card modal (30.2s)
+  ✓  20 [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:214:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-06: G02 friend challenge uses actual generated seed URL and isolates normal storage (2.7s)
+  ✘  21 [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:280:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G07: Invisible Ball lifecycle, timing, early cancel, hidden tab, replay, history, and screenshots (7.6s)
+  ✘  22 [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:362:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G08: Perfect Fill hold/release mouse/touch/keyboard, pointercancel, full auto-complete, and history (6.4s)
+
+
+  1) [desktop-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:196:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-G06-01: Perfect Angle keyboard adjustment, completion, and screenshot 
+
+    Error: S02-G06-01: unexpected failed requests: [{"url":"http://127.0.0.1:3100/vi/perfect-angle/?_rsc=CHF7y5BrVvGDJqV8","reason":"net::ERR_ABORTED","isNavigationAbort":false,"isSpeculativePrefetchAbort":false},{"url":"http://127.0.0.1:3100/_next/static/webpack/1e7e2af191943a7a.webpack.hot-update.json","reason":"net::ERR_ABORTED","isNavigationAbort":false,"isSpeculativePrefetchAbort":false}]
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "isNavigationAbort": false,
+    +     "isSpeculativePrefetchAbort": false,
+    +     "reason": "net::ERR_ABORTED",
+    +     "url": "http://127.0.0.1:3100/vi/perfect-angle/?_rsc=CHF7y5BrVvGDJqV8",
+    +   },
+    +   Object {
+    +     "isNavigationAbort": false,
+    +     "isSpeculativePrefetchAbort": false,
+    +     "reason": "net::ERR_ABORTED",
+    +     "url": "http://127.0.0.1:3100/_next/static/webpack/1e7e2af191943a7a.webpack.hot-update.json",
+    +   },
+    + ]
+
+       at helpers/runtime.ts:141
+
+      139 |         unexpectedFailures,
+      140 |         `${contextLabel}: unexpected failed requests: ${JSON.stringify(unexpectedFailures)}`,
+    > 141 |       ).toEqual([]);
+          |         ^
+      142 |       expect(
+      143 |         errorResponses,
+      144 |         `${contextLabel}: HTTP >= 400 responses: ${JSON.stringify(errorResponses)}`,
+        at Object.assertNoErrors (/Users/rkhang7/Desktop/SourceCode/Test/AI/almost100/tests/e2e/helpers/runtime.ts:141:9)
+        at /Users/rkhang7/Desktop/SourceCode/Test/AI/almost100/tests/e2e/sprint-02/sprint-02.spec.ts:232:15
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/sprint-02-sprint-02-Sprint-3784c-t-completion-and-screenshot-desktop-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/sprint-02-sprint-02-Sprint-3784c-t-completion-and-screenshot-desktop-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/sprint-02-sprint-02-Sprint-3784c-t-completion-and-screenshot-desktop-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/sprint-02-sprint-02-Sprint-3784c-t-completion-and-screenshot-desktop-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:154:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-04: G04 and G06 show comparison, latest 3 history, copy result, and PNG card modal 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByTestId('close-result-card-btn')
+
+
+      183 |     await page.getByTestId('open-result-card-btn').click();
+      184 |     await expect(page.getByTestId('result-card-modal')).toBeVisible();
+    > 185 |     await page.getByTestId('close-result-card-btn').click();
+          |                                                     ^
+      186 |
+      187 |     // G06 Perfect Angle: 2 rounds -> comparison & recent attempts + PNG modal
+      188 |     await page.goto(ROUTES.PERFECT_ANGLE);
+        at /Users/rkhang7/Desktop/SourceCode/Test/AI/almost100/tests/e2e/sprint-04/gate-a-regressions.spec.ts:185:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-cbc1c-y-result-and-PNG-card-modal-desktop-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/sprint-04-gate-a-regressio-cbc1c-y-result-and-PNG-card-modal-desktop-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-cbc1c-y-result-and-PNG-card-modal-desktop-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/sprint-04-gate-a-regressio-cbc1c-y-result-and-PNG-card-modal-desktop-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:362:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G08: Perfect Fill hold/release mouse/touch/keyboard, pointercancel, full auto-complete, and history 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('previous-attempt-comparison')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('previous-attempt-comparison') with timeout 5000ms
+      - waiting for getByTestId('previous-attempt-comparison')
+
+
+      437 |     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'COMPLETED');
+      438 |     await expect(page.getByTestId('recent-attempt-item')).toHaveCount(2);
+    > 439 |     await expect(page.getByTestId('previous-attempt-comparison')).toBeVisible();
+          |                                                                   ^
+      440 |
+      441 |     collector.assertNoErrors('G08');
+      442 |   });
+        at /Users/rkhang7/Desktop/SourceCode/Test/AI/almost100/tests/e2e/sprint-04/gate-a-regressions.spec.ts:439:67
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-e4ef3-l-auto-complete-and-history-desktop-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/sprint-04-gate-a-regressio-e4ef3-l-auto-complete-and-history-desktop-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-e4ef3-l-auto-complete-and-history-desktop-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/sprint-04-gate-a-regressio-e4ef3-l-auto-complete-and-history-desktop-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:154:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-04: G04 and G06 show comparison, latest 3 history, copy result, and PNG card modal 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByTestId('close-result-card-btn')
+
+
+      183 |     await page.getByTestId('open-result-card-btn').click();
+      184 |     await expect(page.getByTestId('result-card-modal')).toBeVisible();
+    > 185 |     await page.getByTestId('close-result-card-btn').click();
+          |                                                     ^
+      186 |
+      187 |     // G06 Perfect Angle: 2 rounds -> comparison & recent attempts + PNG modal
+      188 |     await page.goto(ROUTES.PERFECT_ANGLE);
+        at /Users/rkhang7/Desktop/SourceCode/Test/AI/almost100/tests/e2e/sprint-04/gate-a-regressions.spec.ts:185:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-cbc1c-y-result-and-PNG-card-modal-mobile-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/sprint-04-gate-a-regressio-cbc1c-y-result-and-PNG-card-modal-mobile-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-cbc1c-y-result-and-PNG-card-modal-mobile-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/sprint-04-gate-a-regressio-cbc1c-y-result-and-PNG-card-modal-mobile-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:280:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G07: Invisible Ball lifecycle, timing, early cancel, hidden tab, replay, history, and screenshots 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('game-shell')
+    Expected: "COMPLETED"
+    Received: "READY"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('game-shell') with timeout 5000ms
+      - waiting for getByTestId('game-shell')
+        14 × locator resolved to <div data-game-state="READY" data-testid="game-shell" class="GameShell_shell__TWfbH">…</div>
+           - unexpected value "READY"
+
+
+      354 |     await page.clock.fastForward(3100);
+      355 |     await tapOrClickLocator(page, isMobile, page.getByTestId('active-action-btn'));
+    > 356 |     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'COMPLETED');
+          |                                                  ^
+      357 |     await expect(page.getByTestId('recent-attempt-item')).toHaveCount(2);
+      358 |
+      359 |     collector.assertNoErrors('G07');
+        at /Users/rkhang7/Desktop/SourceCode/Test/AI/almost100/tests/e2e/sprint-04/gate-a-regressions.spec.ts:356:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-d9c55-lay-history-and-screenshots-mobile-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/sprint-04-gate-a-regressio-d9c55-lay-history-and-screenshots-mobile-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-d9c55-lay-history-and-screenshots-mobile-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/sprint-04-gate-a-regressio-d9c55-lay-history-and-screenshots-mobile-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:362:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G08: Perfect Fill hold/release mouse/touch/keyboard, pointercancel, full auto-complete, and history 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('previous-attempt-comparison')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('previous-attempt-comparison') with timeout 5000ms
+      - waiting for getByTestId('previous-attempt-comparison')
+
+
+      437 |     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'COMPLETED');
+      438 |     await expect(page.getByTestId('recent-attempt-item')).toHaveCount(2);
+    > 439 |     await expect(page.getByTestId('previous-attempt-comparison')).toBeVisible();
+          |                                                                   ^
+      440 |
+      441 |     collector.assertNoErrors('G08');
+      442 |   });
+        at /Users/rkhang7/Desktop/SourceCode/Test/AI/almost100/tests/e2e/sprint-04/gate-a-regressions.spec.ts:439:67
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-e4ef3-l-auto-complete-and-history-mobile-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/sprint-04-gate-a-regressio-e4ef3-l-auto-complete-and-history-mobile-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/sprint-04-gate-a-regressio-e4ef3-l-auto-complete-and-history-mobile-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/sprint-04-gate-a-regressio-e4ef3-l-auto-complete-and-history-mobile-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    [desktop-chromium] › tests/e2e/sprint-02/sprint-02.spec.ts:196:3 › Sprint 02 — Released Games & Sprint 01 Regressions › S02-G06-01: Perfect Angle keyboard adjustment, completion, and screenshot 
+    [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:154:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-04: G04 and G06 show comparison, latest 3 history, copy result, and PNG card modal 
+    [desktop-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:362:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G08: Perfect Fill hold/release mouse/touch/keyboard, pointercancel, full auto-complete, and history 
+    [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:154:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › S02-04: G04 and G06 show comparison, latest 3 history, copy result, and PNG card modal 
+    [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:280:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G07: Invisible Ball lifecycle, timing, early cancel, hidden tab, replay, history, and screenshots 
+    [mobile-chromium] › tests/e2e/sprint-04/gate-a-regressions.spec.ts:362:3 › Sprint 04 Gate A — S02-03, S02-04, S02-06, G07 & G08 › G08: Perfect Fill hold/release mouse/touch/keyboard, pointercancel, full auto-complete, and history 
+  16 passed (2.4m)
+
+To open last HTML report run:
+
+  npx playwright show-report
+

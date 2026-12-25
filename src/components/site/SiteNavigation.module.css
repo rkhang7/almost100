@@ -322,8 +322,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
   align-items: stretch;
 }
 
@@ -365,10 +365,10 @@
 
 .cardTitle {
   font-family: 'Arial Black', Arial, sans-serif;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
   font-weight: 1000;
-  line-height: 1.1;
-  font-size: clamp(23px, 2.2vw, 32px);
+  line-height: 1.15;
+  font-size: clamp(19px, 1.65vw, 22px);
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -496,7 +496,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 959px) {
+@media (max-width: 1180px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;

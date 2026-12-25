@@ -142,6 +142,9 @@ test.describe('Previous Attempt Comparison & Contextual Feedback (P4-02.3)', () 
     await expect(page.getByTestId('previous-attempt-comparison')).toHaveCount(0);
 
     // Attempt 2: 10_000.2 ms (beats Attempt 1 == PB -> ONLY ONE comparison line!)
+    await page.evaluate(() => {
+      (window as unknown as { __psTestClock: { advance(ms: number): void } }).__psTestClock.advance(350);
+    });
     await tapOrClickLocator(page, isMobile, page.getByTestId('retry-btn'));
     await playSubMsTimedRound(page, testInfo, 10_000.2);
     await expect(page.getByTestId('result-score')).toHaveText('99,99%');
@@ -155,6 +158,9 @@ test.describe('Previous Attempt Comparison & Contextual Feedback (P4-02.3)', () 
     });
 
     // Attempt 3: exact 10_000.0 ms -> 100,00% celebration
+    await page.evaluate(() => {
+      (window as unknown as { __psTestClock: { advance(ms: number): void } }).__psTestClock.advance(350);
+    });
     await tapOrClickLocator(page, isMobile, page.getByTestId('retry-btn'));
     await playSubMsTimedRound(page, testInfo, 10_000.0);
     await expect(page.getByTestId('result-score')).toHaveText('100,00%');
@@ -375,6 +381,9 @@ test.describe('Previous Attempt Comparison & Contextual Feedback (P4-02.3)', () 
     // G03: valid round -> cancelled round -> refresh -> valid round still compares accurately
     await openPerfectSecondWithClock(page);
     await playTimedRound(page, testInfo, 10_040);
+    // Advance paused monotonic clock past the 300ms double-tap burst window
+    // before performing a deliberate Retry tap at the same coordinates.
+    await page.clock.fastForward(350);
     await tapOrClickLocator(page, isMobile, page.getByTestId('retry-btn'));
     await page.getByTestId('active-action-btn').click();
     await page.clock.fastForward(1_200);

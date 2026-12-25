@@ -252,6 +252,21 @@ export function createInvisibleBallController(): InvisibleBallController {
       }
 
       const occlusionTs = getOcclusionTimestampMs(startTimestampMs, activeChallenge);
+      const timeoutAtMs =
+        startTimestampMs +
+        activeChallenge.visibleDurationMs +
+        activeChallenge.targetHiddenMs +
+        activeChallenge.timeoutAfterTargetMs;
+      if (ts >= timeoutAtMs) {
+        hasCompletedOrCancelled = true;
+        phase = 'CANCELLED';
+        earlyCancelMessage =
+          'Hết thời gian chờ. Lượt chơi đã bị hủy và không lưu điểm.';
+        stopRaf();
+        ctx.cancel('USER_CANCELLED');
+        notifyUI();
+        return;
+      }
       if (ts < occlusionTs) {
         hasCompletedOrCancelled = true;
         phase = 'CANCELLED';

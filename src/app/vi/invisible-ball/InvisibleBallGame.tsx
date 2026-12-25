@@ -3,17 +3,25 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { CanvasSurface, GameShell } from '../../../components/game/index.ts';
+import {
+  CanvasSurface,
+  GameShell,
+  RecentAttemptsList,
+} from '../../../components/game/index.ts';
 import {
   isEditableEventTarget,
   normalizePointerInputType,
 } from '../../../core/input/index.ts';
-import { comparePreviousAttempt } from '../../../core/results/index.ts';
+import {
+  areResultsCanonicallyEqual,
+  comparePreviousAttempt,
+} from '../../../core/results/index.ts';
 import {
   INVISIBLE_BALL_DEFINITION,
   buildInvisibleBallShareText,
@@ -23,11 +31,13 @@ import {
   type InvisibleBallController,
 } from '../../../games/invisible-ball/index.ts';
 import { useGameEngine } from '../../../hooks/useGameEngine.ts';
+import { formatGenericAttemptComparison } from '../../../lib/attemptComparison.ts';
 import styles from './InvisibleBallGame.module.css';
 
 export function InvisibleBallGame() {
   const controllerRef = useRef<InvisibleBallController | null>(null);
   const ignorePointerClickRef = useRef(false);
+  const suppressTrailingDocumentClickRef = useRef(false);
   const [, setUiRevision] = useState(0);
 
   const controllerFactory = useCallback(() => {
@@ -75,14 +85,48 @@ export function InvisibleBallGame() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [engine, activeController]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleCapturePointerDown = (): void => {
+      suppressTrailingDocumentClickRef.current = false;
+    };
+    const handleCaptureMouseDown = (event: MouseEvent): void => {
+      if (!suppressTrailingDocumentClickRef.current) return;
+      event.preventDefault();
+    };
+    const handleCaptureClick = (event: MouseEvent): void => {
+      if (!suppressTrailingDocumentClickRef.current) return;
+      suppressTrailingDocumentClickRef.current = false;
+      ignorePointerClickRef.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener('pointerdown', handleCapturePointerDown, true);
+    window.addEventListener('mousedown', handleCaptureMouseDown, true);
+    window.addEventListener('click', handleCaptureClick, true);
+    return () => {
+      window.removeEventListener('pointerdown', handleCapturePointerDown, true);
+      window.removeEventListener('mousedown', handleCaptureMouseDown, true);
+      window.removeEventListener('click', handleCaptureClick, true);
+    };
+  }, []);
+
   const handleActionPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLButtonElement>): void => {
       if (!event.isPrimary) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (!engine || !activeController) return;
+      const prevState = engine.getSnapshot().session.state;
       ignorePointerClickRef.current = true;
       const inputType = normalizePointerInputType(event.pointerType);
       activeController.handleInputTrigger(engine.getRoundContext(), inputType);
+      const nextState = engine.getSnapshot().session.state;
+      if (
+        prevState === 'PLAYING' &&
+        (nextState === 'COMPLETED' || nextState === 'CANCELLED')
+      ) {
+        suppressTrailingDocumentClickRef.current = true;
+      }
     },
     [engine, activeController],
   );
@@ -113,7 +157,7 @@ export function InvisibleBallGame() {
     activeController.toggleReveal(engine.getRoundContext());
   }, [engine, activeController]);
 
-  const { session, previousAttempt } = snapshot;
+  const { session, previousAttempt, previousBest, lastSaveOutcome } = snapshot;
   const state = session.state;
   const uiState = activeController?.getUIState(snapshot) ?? {
     phase: 'READY' as const,
@@ -136,10 +180,42 @@ export function InvisibleBallGame() {
     [],
   );
 
-  const comparison =
-    state === 'COMPLETED' && session.result && previousAttempt
-      ? comparePreviousAttempt(session.result, previousAttempt)
-      : null;
+  const recordImprovementDetail = useMemo(() => {
+    if (
+      state !== 'COMPLETED' ||
+      session.result === null ||
+      lastSaveOutcome?.decision.reason !== 'improved' ||
+      previousBest === null
+    ) {
+      return null;
+    }
+    const improvedPp = (previousBest.normalizedError - session.result.normalizedError) * 100;
+    if (!Number.isFinite(improvedPp) || improvedPp <= 0) return null;
+    return improvedPp < 0.01
+      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 điểm %.'
+      : `Chính xác hơn kỷ lục cũ ${improvedPp.toFixed(2).replace('.', ',')} điểm %.`;
+  }, [state, session.result, lastSaveOutcome, previousBest]);
+
+  const previousAttemptComparison = useMemo(() => {
+    if (state !== 'COMPLETED' || !session.result || !previousAttempt) return null;
+    if (
+      recordImprovementDetail !== null &&
+      previousBest !== null &&
+      areResultsCanonicallyEqual(previousAttempt, previousBest)
+    ) {
+      return null;
+    }
+    return formatGenericAttemptComparison(
+      comparePreviousAttempt(session.result, previousAttempt),
+      { formatRawDelta: (abs) => formatHiddenTimingMs(abs) },
+    );
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+
+  const recentAttempts = useMemo(() => {
+    if (!engine) return [];
+    return engine.getHistory().slice(0, 3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, snapshot]);
 
   const evaluation = uiState.lastEvaluation;
 
@@ -181,7 +257,21 @@ export function InvisibleBallGame() {
         accentColor: INVISIBLE_BALL_DEFINITION.accentColor,
       })}
       showRawErrorDescription={false}
+      resultRecordDetail={recordImprovementDetail}
+      resultPreviousAttemptComparison={previousAttemptComparison}
       isPerfectCelebration={state === 'COMPLETED' && session.result?.isPerfect === true}
+      resultRecentContent={
+        state === 'COMPLETED' && recentAttempts.length > 0 ? (
+          <RecentAttemptsList
+            attempts={recentAttempts}
+            formatDetail={(attempt) =>
+              attempt.isPerfect
+                ? 'Đúng tâm bóng'
+                : `Lệch ${formatHiddenTimingMs(attempt.rawError)}`
+            }
+          />
+        ) : null
+      }
       resultSummaryContent={
         state === 'COMPLETED' && evaluation ? (
           <div className={styles.resultSummary} data-testid="invisible-ball-summary">
