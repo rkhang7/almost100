@@ -4,7 +4,17 @@ export interface GameMascotProps {
 
 export function GameMascot({ gameId }: GameMascotProps) {
   const rotation =
-    gameId === 'perfect-circle' ? -12 : gameId === 'find-center' ? 10 : -6;
+    gameId === 'perfect-circle'
+      ? -12
+      : gameId === 'find-center'
+        ? 10
+        : gameId === 'split-in-half'
+          ? -5
+          : gameId === 'perfect-line'
+            ? -8
+            : gameId === 'perfect-angle'
+              ? 6
+              : -6;
 
   return (
     <svg
@@ -41,6 +51,27 @@ export function GameMascot({ gameId }: GameMascotProps) {
               fill="white"
               d="M40 24L54 74L65 61L80 78L91 67L75 51L94 45Z"
             />
+          </>
+        ) : gameId === 'split-in-half' ? (
+          <>
+            <rect x="-68" y="-56" width="136" height="112" rx="14" fill="#a7f3d0" />
+            <path d="M0 -56V56H-54A14 14 0 0 1 -68 42V-42A14 14 0 0 1 -54 -56Z" fill="#6ee7b7" />
+            <path d="M0 -72V72" stroke="#059669" strokeWidth="7" strokeDasharray="12 8" />
+          </>
+        ) : gameId === 'perfect-line' ? (
+          <>
+            <rect x="-78" y="-52" width="156" height="104" rx="22" fill="#dbeafe" />
+            <path d="M-48 22L48 -22" stroke="#6434dc" strokeWidth="9" />
+            <circle cx="-48" cy="22" r="14" fill="#3b82f6" />
+            <circle cx="48" cy="-22" r="14" fill="#10b981" />
+          </>
+        ) : gameId === 'perfect-angle' ? (
+          <>
+            <circle r="72" fill="#fef3c7" />
+            <path d="M0 0L60 0" stroke="#231a42" strokeWidth="8" />
+            <path d="M0 0L34 -50" stroke="#f59e0b" strokeWidth="8" />
+            <path d="M28 0A28 28 0 0 0 16 -23" fill="none" stroke="#f59e0b" strokeWidth="5" />
+            <circle r="8" fill="#231a42" />
           </>
         ) : (
           <>

@@ -14,6 +14,7 @@ import {
 } from '../../../core/results/index.ts';
 import {
   FIND_CENTER_DEFINITION,
+  buildFindCenterChallengeUrl,
   buildFindCenterShareText,
   computeFindCenterRecordImprovement,
   createFindCenterController,
@@ -90,10 +91,14 @@ export function FindCenterGame() {
     if (parsed.status === 'valid') {
       setChallengeSeed(parsed.seed);
       setChallengeNotice(null);
+      engine.setPersistResults(false);
       void engine.retry(parsed.seed);
     } else if (parsed.status === 'invalid') {
       setChallengeSeed(null);
       setChallengeNotice(`${parsed.reason} Đang mở lượt chơi ngẫu nhiên.`);
+      engine.setPersistResults(true);
+    } else {
+      engine.setPersistResults(true);
     }
   }, [engine]);
 
@@ -107,8 +112,9 @@ export function FindCenterGame() {
     setZoomMode('auto');
     setShowProjectionGuides(false);
     setExpandedOpen(false);
+    engine?.setPersistResults(true);
     void retry();
-  }, [retry]);
+  }, [engine, retry]);
 
   const activeController =
     (controller as FindCenterController | null) ?? controllerRef.current;
@@ -301,10 +307,17 @@ export function FindCenterGame() {
     (result: NonNullable<typeof session.result>) => {
       const origin =
         typeof window !== 'undefined' ? window.location.origin : null;
-      const shareUrl = getShareableFindCenterUrl(origin);
+      const activeSeed =
+        challengeSeed ??
+        (result.seed !== undefined && result.seed !== null
+          ? String(result.seed)
+          : null);
+      const shareUrl = activeSeed
+        ? buildFindCenterChallengeUrl(origin, activeSeed)
+        : getShareableFindCenterUrl(origin);
       return buildFindCenterShareText(result, shareUrl);
     },
-    [],
+    [challengeSeed],
   );
 
   const activeStatusLabel =
@@ -372,6 +385,11 @@ export function FindCenterGame() {
       resultPreviousAttemptComparison={previousAttemptComparison}
       isPerfectCelebration={
         state === 'COMPLETED' && session.result?.isPerfect === true
+      }
+      nonPersistentNotice={
+        challengeSeed || !snapshot.persistResults
+          ? 'Chế độ thách đấu · Không tính vào kỷ lục cá nhân'
+          : null
       }
       resultSummaryContent={
         completedDetails ? (

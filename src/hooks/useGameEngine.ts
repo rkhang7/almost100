@@ -61,6 +61,7 @@ function createPreMountSnapshot(
       isPersistent: false,
       reason: 'unavailable',
     },
+    persistResults: true,
     disposed: false,
   };
 }

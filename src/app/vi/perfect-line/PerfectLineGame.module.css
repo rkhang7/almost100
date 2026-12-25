@@ -1,0 +1,55 @@
+.boardStage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+
+.questionLead {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: #231a42;
+}
+
+.keyboardHint {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: #4d426c;
+  line-height: 1.4;
+}
+
+.boardNotice {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.lineSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.metricLine {
+  margin: 0;
+  font-weight: 700;
+  color: #231a42;
+  text-align: center;
+}
+
+.toggleBtn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid #231a42;
+  background: #fff;
+  color: #231a42;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -23,6 +23,9 @@ const ROUTES_TO_MEASURE = [
   { name: 'perfect-circle', path: '/vi/perfect-circle/' },
   { name: 'find-center', path: '/vi/find-center/' },
   { name: 'perfect-second', path: '/vi/perfect-second/' },
+  { name: 'split-in-half', path: '/vi/split-in-half/' },
+  { name: 'perfect-line', path: '/vi/perfect-line/' },
+  { name: 'perfect-angle', path: '/vi/perfect-angle/' },
   { name: 'best', path: '/vi/best/' },
   { name: 'about', path: '/vi/about/' },
 ];

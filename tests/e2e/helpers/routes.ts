@@ -5,6 +5,9 @@ export const ROUTES = {
   PERFECT_CIRCLE: '/vi/perfect-circle/',
   FIND_CENTER: '/vi/find-center/',
   PERFECT_SECOND: '/vi/perfect-second/',
+  SPLIT_IN_HALF: '/vi/split-in-half/',
+  PERFECT_LINE: '/vi/perfect-line/',
+  PERFECT_ANGLE: '/vi/perfect-angle/',
   BEST: '/vi/best/',
   ABOUT: '/vi/about/',
 } as const;
@@ -63,6 +66,39 @@ export const PRODUCTION_ROUTES: readonly ProductionRouteCheck[] = [
     waitForReady: async (page) => {
       await expect(page.getByTestId('timer-surface')).toBeVisible();
       await expect(page.getByRole('button', { name: /Bắt đầu/ })).toBeVisible();
+    },
+  },
+  {
+    name: 'split',
+    url: ROUTES.SPLIT_IN_HALF,
+    title: 'Chia đôi hình | Almost100',
+    waitForReady: async (page) => {
+      await expect(page.getByTestId('game-canvas')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Chia đôi hình' }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: 'line',
+    url: ROUTES.PERFECT_LINE,
+    title: 'Vẽ đường thẳng | Almost100',
+    waitForReady: async (page) => {
+      await expect(page.getByTestId('game-canvas')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Vẽ đường thẳng' }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: 'angle',
+    url: ROUTES.PERFECT_ANGLE,
+    title: 'Ước lượng góc | Almost100',
+    waitForReady: async (page) => {
+      await expect(page.getByTestId('game-canvas')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Ước lượng góc' }),
+      ).toBeVisible();
     },
   },
   {

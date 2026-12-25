@@ -10,19 +10,33 @@ import {
   listGames,
 } from '../src/games/index.ts';
 
-test('REG-01: registers all 3 core prototype games in deterministic order', () => {
+test('REG-01: registers all 6 playable games in deterministic order', () => {
   const games = listGames();
-  assert.equal(games.length, 3);
+  assert.equal(games.length, 6);
   assert.deepEqual(
     games.map((g) => g.id),
-    ['perfect-circle', 'find-center', 'perfect-second'],
+    [
+      'perfect-circle',
+      'find-center',
+      'perfect-second',
+      'split-in-half',
+      'perfect-line',
+      'perfect-angle',
+    ],
   );
   assert.deepEqual(
     games.map((g) => g.title),
-    ['Vẽ vòng tròn', 'Tìm tâm', 'Đếm 10 giây'],
+    [
+      'Vẽ vòng tròn',
+      'Tìm tâm',
+      'Đếm 10 giây',
+      'Chia đôi hình',
+      'Vẽ đường thẳng',
+      'Ước lượng góc',
+    ],
   );
   assert.deepEqual(
-    games.map((g) => g.legacyIndex),
+    games.slice(0, 3).map((g) => g.legacyIndex),
     [0, 1, 2],
   );
 });
@@ -33,15 +47,22 @@ test('REG-02: initial states match G01 READY, G02 PLAYING, and G03 READY', () =>
   assert.equal(getGameById('perfect-second')?.initialState, 'READY');
 });
 
-test('REG-03: marks all three core games as migrated with 1000x1000 logical grids for G01 and G02', () => {
+test('REG-03: marks all six games as migrated with 1000x1000 logical grids for G01 and G02', () => {
   const prototypes = defaultGameRegistry.listByStatus('prototype');
   const migrated = defaultGameRegistry.listByStatus('migrated');
 
   assert.equal(prototypes.length, 0);
-  assert.equal(migrated.length, 3);
+  assert.equal(migrated.length, 6);
   assert.deepEqual(
     migrated.map((g) => g.id),
-    ['perfect-circle', 'find-center', 'perfect-second'],
+    [
+      'perfect-circle',
+      'find-center',
+      'perfect-second',
+      'split-in-half',
+      'perfect-line',
+      'perfect-angle',
+    ],
   );
   for (const game of migrated) {
     assert.equal(game.implementationStatus, 'migrated');
@@ -123,10 +144,10 @@ test('REG-08: supports adding future games without modifying engine or core regi
   const extended = createGameRegistry([
     ...CORE_GAME_DEFINITIONS,
     {
-      id: 'split-in-half',
-      slug: 'split-in-half',
-      title: 'Chia đôi',
-      description: 'Kẻ một đường chia đôi hình.',
+      id: 'invisible-ball',
+      slug: 'invisible-ball',
+      title: 'Bóng vô hình',
+      description: 'Nhấn khi bóng đi qua vạch đích.',
       rulesVersion: 1,
       scoringVersion: 1,
       difficulty: 'standard',
@@ -140,7 +161,7 @@ test('REG-08: supports adding future games without modifying engine or core regi
     },
   ]);
 
-  assert.equal(extended.size(), 4);
-  assert.equal(extended.listByStatus('migrated').length, 4);
-  assert.equal(extended.getById('split-in-half')?.logicalSize.width, 1000);
+  assert.equal(extended.size(), 7);
+  assert.equal(extended.listByStatus('migrated').length, 7);
+  assert.equal(extended.getById('invisible-ball')?.logicalSize.width, 1000);
 });

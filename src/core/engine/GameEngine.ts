@@ -83,6 +83,7 @@ export class GameEngine {
   private previousAttempt: GameResult | null = null;
   private lastSaveOutcome: SaveResultOutcome | null = null;
   private rawErrorDescription: string | null = null;
+  private persistResults: boolean;
   private snapshot: GameEngineSnapshot;
   private disposed = false;
 
@@ -91,6 +92,7 @@ export class GameEngine {
     this.storage = options.storage ?? new MemoryStorageAdapter();
     this.clock = options.clock ?? createSystemClock();
     this.controller = options.controller ?? null;
+    this.persistResults = options.persistResults ?? true;
 
     const initialInputType =
       options.initialInputType ?? this.definition.defaultInputType;
@@ -117,6 +119,19 @@ export class GameEngine {
     };
   }
 
+  public isPersistingResults(): boolean {
+    return this.persistResults;
+  }
+
+  public setPersistResults(enabled: boolean): void {
+    const next = Boolean(enabled);
+    if (this.persistResults === next || this.disposed) {
+      return;
+    }
+    this.persistResults = next;
+    this.commitSnapshot();
+  }
+
   private buildFrozenSnapshot(): GameEngineSnapshot {
     const group = this.getRecordGroupForInput(this.session.inputType);
     const best = this.storage.getBest(group);
@@ -128,6 +143,7 @@ export class GameEngine {
       lastSaveOutcome: this.lastSaveOutcome,
       rawErrorDescription: this.rawErrorDescription,
       storageStatus: this.storage.getStorageStatus(),
+      persistResults: this.persistResults,
       disposed: this.disposed,
     });
   }
@@ -454,13 +470,19 @@ export class GameEngine {
       };
     }
 
-    const group = this.getRecordGroupForInput(result.inputType);
-    const priorBest = this.storage.getBest(group);
-    const priorHistory = this.storage.getHistory(group);
-    const priorAttempt = selectPreviousValidAttempt(result, priorHistory, {
-      alreadyPersisted: false,
-    });
-    const saveOutcome = this.storage.saveResult(result);
+    let priorBest: GameResult | null = null;
+    let priorAttempt: GameResult | null = null;
+    let saveOutcome: SaveResultOutcome | null = null;
+
+    if (this.persistResults) {
+      const group = this.getRecordGroupForInput(result.inputType);
+      priorBest = this.storage.getBest(group);
+      const priorHistory = this.storage.getHistory(group);
+      priorAttempt = selectPreviousValidAttempt(result, priorHistory, {
+        alreadyPersisted: false,
+      });
+      saveOutcome = this.storage.saveResult(result);
+    }
 
     this.previousBest = priorBest;
     this.previousAttempt = priorAttempt;

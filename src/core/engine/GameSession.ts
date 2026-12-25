@@ -114,10 +114,11 @@ export function deepFreeze<T>(value: T): T {
 
 export type SnapshotInput = Omit<
   GameEngineSnapshot,
-  'previousBest' | 'previousAttempt'
+  'previousBest' | 'previousAttempt' | 'persistResults'
 > & {
   readonly previousBest?: GameEngineSnapshot['previousBest'];
   readonly previousAttempt?: GameEngineSnapshot['previousAttempt'];
+  readonly persistResults?: boolean;
 };
 
 /**
@@ -132,6 +133,7 @@ export function createFrozenSnapshot(snapshot: SnapshotInput): GameEngineSnapsho
     lastSaveOutcome: snapshot.lastSaveOutcome,
     rawErrorDescription: snapshot.rawErrorDescription,
     storageStatus: { ...snapshot.storageStatus },
+    persistResults: snapshot.persistResults ?? true,
     disposed: snapshot.disposed,
   });
 }

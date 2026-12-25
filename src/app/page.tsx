@@ -13,7 +13,7 @@ import styles from '../components/site/SiteNavigation.module.css';
 export const metadata: Metadata = {
   title: 'Almost100 — Bạn có thể đạt 100%?',
   description:
-    'Những thử thách độ chính xác tưởng chừng đơn giản: Vẽ vòng tròn, Tìm tâm và Đếm 10 giây.',
+    'Sáu thử thách độ chính xác tưởng chừng đơn giản: Vẽ vòng tròn, Tìm tâm, Đếm 10 giây, Chia đôi hình, Vẽ đường thẳng và Ước lượng góc.',
 };
 
 export default function Home() {

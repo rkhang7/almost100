@@ -1,0 +1,79 @@
+.boardStage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+
+.questionLead {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: #231a42;
+}
+
+.keyboardHint {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: #4d426c;
+  line-height: 1.4;
+}
+
+.boardNotice {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.splitSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ratioRow {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ratioChip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #231a42;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #231a42;
+}
+
+.ratioChipA {
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.ratioChipB {
+  background: rgba(99, 102, 241, 0.24);
+}
+
+.toggleBtn {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid #231a42;
+  background: #fff;
+  color: #231a42;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.diffLine {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #231a42;
+}

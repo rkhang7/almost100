@@ -14,6 +14,12 @@ export const GAME_EAGER_LOAD_SIGNATURES = [
     marker: 'Bạn đã dừng sớm cả 3 lượt gần nhất.',
   },
   { gameId: 'perfect-second', marker: 'Chỉ thiếu chưa đầy 1 mili giây!' },
+  { gameId: 'split-in-half', marker: 'Chia đôi hoàn hảo tuyệt đối!' },
+  { gameId: 'split-in-half', marker: 'Đường cắt phải đi qua bên trong đa giác.' },
+  { gameId: 'perfect-line', marker: 'Đường thẳng hoàn hảo tuyệt đối!' },
+  { gameId: 'perfect-line', marker: 'Nét vẽ quay ngược quá nhiều so với hướng từ A đến B.' },
+  { gameId: 'perfect-angle', marker: 'Góc chính xác tuyệt đối!' },
+  { gameId: 'perfect-angle', marker: 'Hãy kéo ra xa khỏi đỉnh góc.' },
 ];
 
 /**

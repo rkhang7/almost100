@@ -1,8 +1,11 @@
 import { deepFreeze, type GameDefinition, type GameImplementationStatus } from '../core/engine/index.ts';
 import { FIND_CENTER_DEFINITION } from './find-center/definition.ts';
 import type { GameLookupResult, GameRegistry } from './game.types.ts';
+import { PERFECT_ANGLE_DEFINITION } from './perfect-angle/definition.ts';
 import { PERFECT_CIRCLE_DEFINITION } from './perfect-circle/definition.ts';
+import { PERFECT_LINE_DEFINITION } from './perfect-line/definition.ts';
 import { PERFECT_SECOND_DEFINITION } from './perfect-second/definition.ts';
+import { SPLIT_IN_HALF_DEFINITION } from './split-in-half/definition.ts';
 
 function validateNonEmptyTrimmed(value: unknown, label: string): string {
   if (typeof value !== 'string') {
@@ -172,14 +175,17 @@ export function createGameRegistry(
 }
 
 /**
- * Authoritative metadata definitions for the initial 3 Almost100 games.
- * All three core games are migrated with standalone static-export routes;
- * legacy `prototype.html` was retired from production in P3-06.
+ * Authoritative metadata definitions for the 6 playable Almost100 games.
+ * Only lightweight `definition.ts` modules are imported here so controllers
+ * remain strictly lazy-loaded per game route.
  */
 export const CORE_GAME_DEFINITIONS: readonly GameDefinition[] = Object.freeze([
   PERFECT_CIRCLE_DEFINITION,
   FIND_CENTER_DEFINITION,
   PERFECT_SECOND_DEFINITION,
+  SPLIT_IN_HALF_DEFINITION,
+  PERFECT_LINE_DEFINITION,
+  PERFECT_ANGLE_DEFINITION,
 ]);
 
 export const defaultGameRegistry: GameRegistry = createGameRegistry(

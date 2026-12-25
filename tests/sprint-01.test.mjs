@@ -236,3 +236,30 @@ test('S01-CHALLENGE-02: deterministic generation and safe URL building without c
     'https://example.com/vi/find-center/?v=1&seed=4281',
   );
 });
+
+test('S01-03: hardened hostname validation rejects trailing dots, IPv6 mapped, local TLDs, single-label', () => {
+  assert.equal(isLocalOrPrivateHostname('localhost.'), true);
+  assert.equal(isLocalOrPrivateHostname('sub.localhost.'), true);
+  assert.equal(isLocalOrPrivateHostname('myhost.local'), true);
+  assert.equal(isLocalOrPrivateHostname('app.internal'), true);
+  assert.equal(isLocalOrPrivateHostname('router.lan'), true);
+  assert.equal(isLocalOrPrivateHostname('nas.home.arpa'), true);
+  assert.equal(isLocalOrPrivateHostname('intranet'), true);
+  assert.equal(isLocalOrPrivateHostname('169.254.1.1'), true);
+  assert.equal(isLocalOrPrivateHostname('100.64.0.1'), true);
+  assert.equal(isLocalOrPrivateHostname('[::1]'), true);
+  assert.equal(isLocalOrPrivateHostname('::'), true);
+  assert.equal(isLocalOrPrivateHostname('[fe80::1]'), true);
+  assert.equal(isLocalOrPrivateHostname('[fd12:3456::1]'), true);
+  assert.equal(isLocalOrPrivateHostname('::ffff:127.0.0.1'), true);
+  assert.equal(isLocalOrPrivateHostname('::ffff:192.168.1.5'), true);
+  assert.equal(isLocalOrPrivateHostname('::ffff:10.0.0.1'), true);
+  assert.equal(isLocalOrPrivateHostname('::ffff:7f00:1'), true);
+  assert.equal(isLocalOrPrivateHostname('::ffff:8.8.8.8'), false);
+  assert.equal(isLocalOrPrivateHostname('almost100.example.com'), false);
+  assert.equal(isShareablePublicOrigin('http://localhost.:3000'), false);
+  assert.equal(isShareablePublicOrigin('http://[::1]:3000'), false);
+  assert.equal(isShareablePublicOrigin('https://user:pass@almost100.example.com'), false);
+  assert.equal(isShareablePublicOrigin('javascript:alert(1)'), false);
+  assert.equal(isShareablePublicOrigin('data:text/html,hi'), false);
+});

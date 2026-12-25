@@ -114,6 +114,7 @@ export interface GameEngineSnapshot {
   readonly lastSaveOutcome: SaveResultOutcome | null;
   readonly rawErrorDescription: string | null;
   readonly storageStatus: StorageStatus;
+  readonly persistResults: boolean;
   readonly disposed: boolean;
 }
 
@@ -127,7 +128,7 @@ export type EngineCompleteOutcome =
   | {
       readonly accepted: true;
       readonly snapshot: GameEngineSnapshot;
-      readonly saveOutcome: SaveResultOutcome;
+      readonly saveOutcome: SaveResultOutcome | null;
     }
   | {
       readonly accepted: false;
@@ -191,6 +192,7 @@ export interface GameEngineOptions {
   readonly controller?: GameController | null;
   readonly initialSeed?: GameResultSeed;
   readonly initialInputType?: InputType;
+  readonly persistResults?: boolean;
 }
 
 export type GameEngineListener = (snapshot: GameEngineSnapshot) => void;

@@ -1,44 +1,139 @@
 const IPV4_REGEX = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 
+function isPrivateOrLocalIpv4Octets(a: number, b: number, c: number, d: number): boolean {
+  if (
+    !Number.isInteger(a) || a < 0 || a > 255 ||
+    !Number.isInteger(b) || b < 0 || b > 255 ||
+    !Number.isInteger(c) || c < 0 || c > 255 ||
+    !Number.isInteger(d) || d < 0 || d > 255
+  ) {
+    return true;
+  }
+  if (a === 127 || a === 10 || a === 0) {
+    return true;
+  }
+  if (a === 192 && b === 168) {
+    return true;
+  }
+  if (a === 172 && b >= 16 && b <= 31) {
+    return true;
+  }
+  if (a === 169 && b === 254) {
+    return true;
+  }
+  if (a === 100 && b >= 64 && b <= 127) {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Checks whether a hostname is a private/local/non-public host that must NEVER
  * appear in shared URLs.
  */
 export function isLocalOrPrivateHostname(hostname: string): boolean {
-  const lower = hostname.trim().toLowerCase();
-  if (!lower) {
+  let normalized = hostname.trim().toLowerCase();
+  if (!normalized) {
     return true;
   }
+
+  // Strip trailing dots (e.g., "localhost.")
+  normalized = normalized.replace(/\.+$/, '');
+  if (!normalized) {
+    return true;
+  }
+
+  // Strip IPv6 brackets
+  if (normalized.startsWith('[') && normalized.endsWith(']')) {
+    normalized = normalized.slice(1, -1);
+  }
+  if (!normalized) {
+    return true;
+  }
+
   if (
-    lower === 'localhost' ||
-    lower.endsWith('.localhost') ||
-    lower.endsWith('.local') ||
-    lower === '0.0.0.0' ||
-    lower === '::1' ||
-    lower === '[::1]'
+    normalized === 'localhost' ||
+    normalized.endsWith('.localhost') ||
+    normalized.endsWith('.local') ||
+    normalized.endsWith('.internal') ||
+    normalized.endsWith('.lan') ||
+    normalized.endsWith('.home') ||
+    normalized.endsWith('.home.arpa') ||
+    normalized.endsWith('.localdomain')
   ) {
     return true;
   }
-  const ipv4Match = lower.match(IPV4_REGEX);
+
+  // Single-label hostnames (no dot and not an IPv6 literal)
+  if (!normalized.includes('.') && !normalized.includes(':')) {
+    return true;
+  }
+
+  // IPv4 literal check
+  const ipv4Match = normalized.match(IPV4_REGEX);
   if (ipv4Match) {
     const a = Number(ipv4Match[1]);
     const b = Number(ipv4Match[2]);
-    if (a === 127 || a === 10 || a === 0) {
+    const c = Number(ipv4Match[3]);
+    const d = Number(ipv4Match[4]);
+    return isPrivateOrLocalIpv4Octets(a, b, c, d);
+  }
+
+  // IPv6 literal checks
+  if (normalized.includes(':')) {
+    if (
+      normalized === '::' ||
+      normalized === '::1' ||
+      normalized === '0:0:0:0:0:0:0:1' ||
+      normalized === '0:0:0:0:0:0:0:0'
+    ) {
       return true;
     }
-    if (a === 192 && b === 168) {
+
+    // Unique Local Addresses (fc00::/7)
+    if (normalized.startsWith('fc') || normalized.startsWith('fd')) {
       return true;
     }
-    if (a === 172 && b >= 16 && b <= 31) {
+
+    // Link-local addresses (fe80::/10)
+    if (
+      normalized.startsWith('fe8') ||
+      normalized.startsWith('fe9') ||
+      normalized.startsWith('fea') ||
+      normalized.startsWith('feb')
+    ) {
       return true;
     }
-    if (a === 169 && b === 254) {
-      return true;
+
+    // IPv4-mapped IPv6 dotted form: ::ffff:a.b.c.d (or 0:0:0:0:0:ffff:a.b.c.d)
+    const mappedDotted = normalized.match(
+      /^(?:::ffff:|0:0:0:0:0:ffff:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/,
+    );
+    if (mappedDotted) {
+      return isPrivateOrLocalIpv4Octets(
+        Number(mappedDotted[1]),
+        Number(mappedDotted[2]),
+        Number(mappedDotted[3]),
+        Number(mappedDotted[4]),
+      );
+    }
+
+    // IPv4-mapped IPv6 hex-pair form: ::ffff:xxxx:yyyy
+    const mappedHex = normalized.match(
+      /^(?:::ffff:|0:0:0:0:0:ffff:)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/,
+    );
+    if (mappedHex) {
+      const hi = Number.parseInt(mappedHex[1], 16);
+      const lo = Number.parseInt(mappedHex[2], 16);
+      return isPrivateOrLocalIpv4Octets(
+        (hi >> 8) & 0xff,
+        hi & 0xff,
+        (lo >> 8) & 0xff,
+        lo & 0xff,
+      );
     }
   }
-  if (lower.startsWith('[fc') || lower.startsWith('[fd') || lower.startsWith('[fe80')) {
-    return true;
-  }
+
   return false;
 }
 

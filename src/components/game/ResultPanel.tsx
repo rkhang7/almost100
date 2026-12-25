@@ -44,6 +44,7 @@ export interface ResultPanelProps {
   readonly recentContent?: ReactNode;
   readonly extraContent?: ReactNode;
   readonly isPerfectCelebration?: boolean;
+  readonly nonPersistentNotice?: string | null;
   readonly cardDataBuilder?: (
     result: GameResult,
     formattedScore: string,
@@ -79,6 +80,7 @@ export function ResultPanel({
   recentContent,
   extraContent,
   isPerfectCelebration = false,
+  nonPersistentNotice = null,
   cardDataBuilder,
 }: ResultPanelProps) {
   const [copyState, setCopyState] = useState<ResultCopyState>('idle');
@@ -181,6 +183,11 @@ export function ResultPanel({
       {resolvedSummary ? <ResultSummary>{resolvedSummary}</ResultSummary> : null}
 
       {/* E. Personal best information */}
+      {nonPersistentNotice ? (
+        <div className={styles.recordBlock} data-testid="non-persistent-notice">
+          <p className={styles.recordDetail}>{nonPersistentNotice}</p>
+        </div>
+      ) : (
       <div className={styles.recordBlock}>
         <div className={styles.recordRow} data-testid="record-indication">
           {isPerfectCelebration && result.isPerfect ? (
@@ -253,6 +260,7 @@ export function ResultPanel({
           </p>
         ) : null}
       </div>
+      )}
 
       {/* F. Primary and secondary actions */}
       <ResultActions

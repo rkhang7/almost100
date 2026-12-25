@@ -43,7 +43,14 @@ test('WEB-01: registry-driven links and featured game resolve from registry orde
   const games = listGames();
   assert.deepEqual(
     games.map((g) => getGamePath(g.slug)),
-    ['/vi/perfect-circle/', '/vi/find-center/', '/vi/perfect-second/'],
+    [
+      '/vi/perfect-circle/',
+      '/vi/find-center/',
+      '/vi/perfect-second/',
+      '/vi/split-in-half/',
+      '/vi/perfect-line/',
+      '/vi/perfect-angle/',
+    ],
   );
   assert.equal(getFeaturedGame().id, 'perfect-circle');
   assert.equal(getGamePath(getFeaturedGame().slug), '/vi/perfect-circle/');
@@ -52,7 +59,8 @@ test('WEB-01: registry-driven links and featured game resolve from registry orde
 test('WEB-02: cross-game navigation order cycles through registry games cleanly', () => {
   assert.equal(getNextGame('perfect-circle')?.id, 'find-center');
   assert.equal(getNextGame('find-center')?.id, 'perfect-second');
-  assert.equal(getNextGame('perfect-second')?.id, 'perfect-circle');
+  assert.equal(getNextGame('perfect-second')?.id, 'split-in-half');
+  assert.equal(getNextGame('perfect-angle')?.id, 'perfect-circle');
   assert.equal(getNextGame('non-existent'), null);
 });
 
@@ -152,7 +160,7 @@ test('WEB-06: empty personal records view model returns hasAnyRecords false and 
   assert.equal(vm.hasAnyRecords, false);
   assert.equal(vm.modernGames.length, 0);
   assert.equal(vm.legacyGames.length, 0);
-  assert.equal(vm.unplayedGames.length, 3);
+  assert.equal(vm.unplayedGames.length, 6);
 });
 
 test('WEB-07: extractRecordDisplayDetails extracts valid Perfect Circle metadata accurately', () => {
@@ -525,7 +533,13 @@ test('WEB-18: buildPersonalRecordsViewModel tracks unplayedGames accurately alon
   assert.equal(vm.modernGames[0].game.id, 'perfect-circle');
   assert.deepEqual(
     vm.unplayedGames.map((g) => g.id),
-    ['find-center', 'perfect-second'],
+    [
+      'find-center',
+      'perfect-second',
+      'split-in-half',
+      'perfect-line',
+      'perfect-angle',
+    ],
   );
 });
 
