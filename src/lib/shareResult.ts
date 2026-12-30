@@ -200,22 +200,29 @@ export interface SharedResultTextInput {
   readonly challengeContext?: string | null;
   readonly challengePrompt?: string;
   readonly shareUrl?: string | null;
+  readonly locale?: 'vi' | 'en';
 }
 
 /**
- * Builds concise, consistent Vietnamese share text for any Almost100 game.
+ * Builds concise, consistent localized share text for any Almost100 game.
  * Only appends `shareUrl` when it passes public-origin safety checks.
  */
 export function buildSharedResultText(input: SharedResultTextInput): string {
+  const isEn = input.locale === 'en';
   const lines: string[] = [
     `Almost100 — ${input.gameTitle}`,
-    `Tôi đạt ${input.formattedScore}!`,
+    isEn ? `I scored ${input.formattedScore}!` : `Tôi đạt ${input.formattedScore}!`,
     input.deviationLine,
   ];
   if (input.challengeContext) {
     lines.push(input.challengeContext);
   }
-  lines.push(input.challengePrompt ?? 'Bạn có thể chính xác hơn tôi không?');
+  lines.push(
+    input.challengePrompt ??
+      (isEn
+        ? 'Can you be more accurate than me?'
+        : 'Bạn có thể chính xác hơn tôi không?'),
+  );
   if (input.shareUrl && isShareablePublicOrigin(input.shareUrl)) {
     lines.push(input.shareUrl);
   }

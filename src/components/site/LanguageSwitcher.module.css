@@ -1,0 +1,59 @@
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: #f3effc;
+  border: 2px solid #231a42;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #231a42;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.option:hover {
+  background: rgba(108, 71, 255, 0.14);
+}
+
+.option:focus-visible {
+  outline: 3px solid #6c47ff;
+  outline-offset: 2px;
+}
+
+.active {
+  background: #231a42;
+  color: #ffffff;
+}
+
+.active:hover {
+  background: #231a42;
+}
+
+@media (max-width: 480px) {
+  .option {
+    min-width: 34px;
+    min-height: 36px;
+    padding: 0 7px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition: none;
+  }
+}

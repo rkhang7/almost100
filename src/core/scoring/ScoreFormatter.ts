@@ -2,24 +2,54 @@ import type { ScoreFormatOptions, ScoreResult } from './scoring.types.ts';
 
 const INVALID_FALLBACK = '—';
 
-const scoreFmt = new Intl.NumberFormat('vi-VN', {
+const scoreFmtVi = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const scoreFmtEn = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
-const msFmt = new Intl.NumberFormat('vi-VN', {
+const msFmtVi = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+const msFmtEn = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
 });
 
-const secFmt = new Intl.NumberFormat('vi-VN', {
+const secFmtVi = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
+});
+const secFmtEn = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 3,
   maximumFractionDigits: 3,
 });
 
-const intFmt = new Intl.NumberFormat('vi-VN', {
+const intFmtVi = new Intl.NumberFormat('vi-VN', {
   maximumFractionDigits: 0,
 });
+const intFmtEn = new Intl.NumberFormat('en-US', {
+  maximumFractionDigits: 0,
+});
+
+export type FormatLocale = 'vi' | 'en';
+
+function getScoreFmt(locale: FormatLocale = 'vi') {
+  return locale === 'en' ? scoreFmtEn : scoreFmtVi;
+}
+function getMsFmt(locale: FormatLocale = 'vi') {
+  return locale === 'en' ? msFmtEn : msFmtVi;
+}
+function getSecFmt(locale: FormatLocale = 'vi') {
+  return locale === 'en' ? secFmtEn : secFmtVi;
+}
+function getIntFmt(locale: FormatLocale = 'vi') {
+  return locale === 'en' ? intFmtEn : intFmtVi;
+}
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -37,9 +67,10 @@ function normalizeZero(value: number): number {
 export function formatScore(
   scoreValue: number,
   rawError?: number,
-  options?: ScoreFormatOptions
+  options?: ScoreFormatOptions & { readonly locale?: FormatLocale }
 ): string {
   const includePercent = options?.includePercent !== false;
+  const locale = options?.locale ?? 'vi';
 
   if (!isFiniteNumber(scoreValue) || scoreValue < 0 || scoreValue > 100) {
     return INVALID_FALLBACK;
@@ -58,47 +89,47 @@ export function formatScore(
   }
 
   normalizedScore = normalizeZero(normalizedScore);
-  return scoreFmt.format(normalizedScore) + (includePercent ? '%' : '');
+  return getScoreFmt(locale).format(normalizedScore) + (includePercent ? '%' : '');
 }
 
 /**
- * Formats a non-negative percentage error using vi-VN conventions.
+ * Formats a non-negative percentage error using vi-VN or en-US conventions.
  */
-export function formatPercentError(percentValue: number): string {
+export function formatPercentError(percentValue: number, locale: FormatLocale = 'vi'): string {
   if (!isFiniteNumber(percentValue) || percentValue < 0) {
     return INVALID_FALLBACK;
   }
   if (percentValue === 0) {
-    return '0,00%';
+    return locale === 'en' ? '0.00%' : '0,00%';
   }
   if (percentValue < 0.01) {
-    return '< 0,01%';
+    return locale === 'en' ? '< 0.01%' : '< 0,01%';
   }
-  return scoreFmt.format(percentValue) + '%';
+  return getScoreFmt(locale).format(percentValue) + '%';
 }
 
 /**
- * Formats a non-negative percentage-point magnitude using vi-VN conventions.
- * Tiny positive values (< 0.01) return `'< 0,01'` instead of rounding down to `'0,00'`.
+ * Formats a non-negative percentage-point magnitude using vi-VN or en-US conventions.
+ * Tiny positive values (< 0.01) return `'< 0,01'` / `'< 0.01'` instead of rounding down to 0.
  */
-export function formatPercentagePoints(pointsValue: number): string {
+export function formatPercentagePoints(pointsValue: number, locale: FormatLocale = 'vi'): string {
   if (!isFiniteNumber(pointsValue) || pointsValue < 0) {
     return INVALID_FALLBACK;
   }
   const normalized = normalizeZero(pointsValue);
   if (normalized === 0) {
-    return '0,00';
+    return locale === 'en' ? '0.00' : '0,00';
   }
   if (normalized < 0.01) {
-    return '< 0,01';
+    return locale === 'en' ? '< 0.01' : '< 0,01';
   }
-  return scoreFmt.format(normalized);
+  return getScoreFmt(locale).format(normalized);
 }
 
 /**
- * Formats a non-negative millisecond duration/error using vi-VN conventions.
+ * Formats a non-negative millisecond duration/error using vi-VN or en-US conventions.
  */
-export function formatMilliseconds(msValue: number): string {
+export function formatMilliseconds(msValue: number, locale: FormatLocale = 'vi'): string {
   if (!isFiniteNumber(msValue) || msValue < 0) {
     return INVALID_FALLBACK;
   }
@@ -106,16 +137,20 @@ export function formatMilliseconds(msValue: number): string {
     return '0 ms';
   }
   if (msValue < 0.01) {
-    return '< 0,01 ms';
+    return locale === 'en' ? '< 0.01 ms' : '< 0,01 ms';
   }
-  return msFmt.format(msValue) + ' ms';
+  return getMsFmt(locale).format(msValue) + ' ms';
 }
 
 /**
- * Formats a non-negative seconds value to 3 decimal places using vi-VN conventions.
- * Prefixes `≈ ` when a non-zero `rawErrorMs` rounds to `10,000`.
+ * Formats a non-negative seconds value to 3 decimal places using vi-VN or en-US conventions.
+ * Prefixes `≈ ` when a non-zero `rawErrorMs` rounds to `10,000` / `10.000`.
  */
-export function formatSeconds(secondsValue: number, rawErrorMs?: number): string {
+export function formatSeconds(
+  secondsValue: number,
+  rawErrorMs?: number,
+  locale: FormatLocale = 'vi'
+): string {
   if (!isFiniteNumber(secondsValue) || secondsValue < 0) {
     return INVALID_FALLBACK;
   }
@@ -124,9 +159,10 @@ export function formatSeconds(secondsValue: number, rawErrorMs?: number): string
   }
 
   const seconds = normalizeZero(secondsValue);
-  const formatted = secFmt.format(seconds);
+  const formatted = getSecFmt(locale).format(seconds);
+  const exactTen = locale === 'en' ? '10.000' : '10,000';
 
-  if (rawErrorMs !== undefined && rawErrorMs !== 0 && formatted === '10,000') {
+  if (rawErrorMs !== undefined && rawErrorMs !== 0 && formatted === exactTen) {
     return '≈ ' + formatted + ' s';
   }
 
@@ -136,24 +172,27 @@ export function formatSeconds(secondsValue: number, rawErrorMs?: number): string
 /**
  * Formats signed timing deviation in milliseconds for the 10-second game.
  */
-export function formatTimeDeviation(deltaMs: number): string {
+export function formatTimeDeviation(deltaMs: number, locale: FormatLocale = 'vi'): string {
   if (!isFiniteNumber(deltaMs)) {
     return INVALID_FALLBACK;
   }
   if (deltaMs === 0) {
-    return 'Chính xác 10 giây.';
+    return locale === 'en' ? 'Exactly 10 seconds.' : 'Chính xác 10 giây.';
   }
-  return (deltaMs < 0 ? 'Sớm ' : 'Muộn ') + formatMilliseconds(Math.abs(deltaMs));
+  if (locale === 'en') {
+    return (deltaMs < 0 ? 'Early ' : 'Late ') + formatMilliseconds(Math.abs(deltaMs), 'en');
+  }
+  return (deltaMs < 0 ? 'Sớm ' : 'Muộn ') + formatMilliseconds(Math.abs(deltaMs), 'vi');
 }
 
 /**
- * Formats a signed integer-rounded unit count using vi-VN conventions.
+ * Formats a signed integer-rounded unit count using vi-VN or en-US conventions.
  */
-export function formatSignedUnit(value: number): string {
+export function formatSignedUnit(value: number, locale: FormatLocale = 'vi'): string {
   if (!isFiniteNumber(value)) {
     return INVALID_FALLBACK;
   }
-  return intFmt.format(normalizeZero(value));
+  return getIntFmt(locale).format(normalizeZero(value));
 }
 
 /**
@@ -162,7 +201,7 @@ export function formatSignedUnit(value: number): string {
  */
 export function formatScoreResult(
   result: ScoreResult,
-  options?: ScoreFormatOptions
+  options?: ScoreFormatOptions & { readonly locale?: FormatLocale }
 ): string {
   if (result === null || typeof result !== 'object' || Array.isArray(result)) {
     return INVALID_FALLBACK;

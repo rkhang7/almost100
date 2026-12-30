@@ -17,6 +17,7 @@ import type {
   GameResult,
 } from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
+import { useDictionary, useLocale } from '../../i18n/LocaleContext.tsx';
 import { getNextGame } from '../../lib/gameNavigation.ts';
 import { CanvasSurface } from './CanvasSurface.tsx';
 import { CancelledPanel } from './CancelledPanel.tsx';
@@ -100,24 +101,30 @@ export function GameShell({
   const { session, best, lastSaveOutcome, rawErrorDescription, storageStatus } =
     snapshot;
 
+  const locale = useLocale();
+  const dict = useDictionary();
+  const gameText = dict.games[definition.id];
+  const displayTitle = gameText?.title ?? definition.title;
+  const displayDescription = gameText?.shortDescription ?? definition.description;
+
   const state = session.state;
   const nextGame = getNextGame(definition.id);
   const activePrompt =
-    controller?.getActivePrompt?.(snapshot) ?? definition.description;
+    controller?.getActivePrompt?.(snapshot) ?? displayDescription;
   const activeActionLabel = controller?.getActiveActionLabel?.(snapshot) ?? null;
-  const formattedBest = best ? formatScoreResult(best) : '—';
+  const formattedBest = best ? formatScoreResult(best, { locale }) : '—';
   const hasActiveActionHandler = Boolean(
     onActiveAction || onActiveActionClick || onActiveActionPointerDown,
   );
   const resolvedStatusLabel = session.isPreparing
-    ? '•••'
-    : activeStatusLabel ?? (state === 'PLAYING' ? 'Đang chơi' : 'Sẵn sàng');
+    ? dict.gameShell.preparing
+    : activeStatusLabel ?? (state === 'PLAYING' ? dict.gameShell.playing : dict.gameShell.ready);
 
   return (
     <div className={styles.shell} data-testid="game-shell" data-game-state={state}>
       <GameHeader onExit={onGoHome} />
-      <main className={styles.main}>
-        <section className={styles.stage} aria-label={definition.title}>
+      <main id="main-content" className={styles.main}>
+        <section className={styles.stage} aria-label={displayTitle}>
           {stageSlot ?? (
             <CanvasSurface
               engine={engine}
@@ -131,12 +138,12 @@ export function GameShell({
               className={styles.title}
               style={{ background: definition.accentColor }}
             >
-              {definition.title}
+              {displayTitle}
             </h1>
 
             {state === 'COMPLETED' && session.result !== null ? (
               <ResultPanel
-                gameTitle={definition.title}
+                gameTitle={displayTitle}
                 result={session.result}
                 best={best}
                 decision={lastSaveOutcome?.decision ?? null}
@@ -191,7 +198,7 @@ export function GameShell({
                 </p>
 
                 <div className={styles.best} data-testid="personal-best-row">
-                  <span>Kỷ lục cá nhân</span>
+                  <span>{dict.gameShell.personalBest}</span>
                   <strong data-testid="personal-best-value">{formattedBest}</strong>
                 </div>
 
@@ -216,7 +223,7 @@ export function GameShell({
                     data-testid="cancel-round-btn"
                     onClick={() => onCancel('USER_CANCELLED')}
                   >
-                    Hủy lượt
+                    {dict.gameShell.cancelRound}
                   </button>
                 </div>
               </>
