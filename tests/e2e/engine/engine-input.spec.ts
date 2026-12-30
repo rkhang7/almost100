@@ -81,7 +81,7 @@ test.describe('InputAdapter & Coordinate Mapping E2E', () => {
 
     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'CANCELLED');
     await expect(page.getByTestId('cancelled-detail')).toContainText(
-      'Thao tác của bạn đã bị gián đoạn.',
+      'Thao tác chạm hoặc kéo bị gián đoạn.',
     );
   });
 
@@ -129,7 +129,7 @@ test.describe('InputAdapter & Coordinate Mapping E2E', () => {
     await page.goto(HARNESS_URL);
     await tapOrClickLocator(page, isMobile, page.getByTestId('harness-complete-imperfect'));
 
-    const copyBtn = page.getByRole('button', { name: 'Thách bạn' });
+    const copyBtn = page.getByRole('button', { name: /Thách bạn|Challenge a friend|Challenge/ });
     await tapOrClickLocator(page, isMobile, copyBtn);
 
     await expect(page.getByTestId('clipboard-fallback')).toBeVisible();
@@ -156,7 +156,7 @@ test.describe('InputAdapter & Coordinate Mapping E2E', () => {
     });
     await page2.goto(HARNESS_URL);
     await tapOrClickLocator(page2, isMobile, page2.getByTestId('harness-complete-imperfect'));
-    await tapOrClickLocator(page2, isMobile, page2.getByRole('button', { name: 'Thách bạn' }));
+    await tapOrClickLocator(page2, isMobile, page2.getByRole('button', { name: /Thách bạn|Challenge a friend|Challenge/ }));
     await expect(page2.getByRole('button', { name: 'Đã sao chép' })).toBeVisible();
     await page2.close();
   });

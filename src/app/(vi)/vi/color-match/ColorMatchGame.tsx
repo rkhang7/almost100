@@ -22,7 +22,10 @@ import {
   COLOR_MATCH_DEFINITION,
   buildColorMatchShareText,
   createColorMatchController,
+  formatChannelCorrection,
+  formatChannelLabel,
   formatRgbDistance,
+  getColorMatchFeedback,
   getReadableTextColor,
   getShareableColorMatchUrl,
   rgbToCss,
@@ -95,10 +98,11 @@ export function ColorMatchGame() {
         typeof window !== 'undefined' ? window.location.origin : null;
       return buildColorMatchShareText(
         result,
-        getShareableColorMatchUrl(origin),
+        getShareableColorMatchUrl(origin, locale),
+        locale,
       );
     },
-    [],
+    [locale],
   );
 
   const recordImprovementDetail = useMemo(() => {
@@ -174,7 +178,9 @@ export function ColorMatchGame() {
         gameId: COLOR_MATCH_DEFINITION.id,
         gameTitle: isEn ? 'Color Match' : COLOR_MATCH_DEFINITION.title,
         formattedScore,
-        feedbackText,
+        feedbackText: evaluation
+          ? getColorMatchFeedback(evaluation.rawError, evaluation.isPerfect, locale)
+          : feedbackText,
         measuredSummary: evaluation
           ? evaluation.isPerfect
             ? isEn
@@ -250,8 +256,8 @@ export function ColorMatchGame() {
               <ul className={styles.channelList} data-testid="color-match-channel-diffs">
                 {evaluation.channelDiffs.map((diff) => (
                   <li key={diff.channel} className={styles.channelItem}>
-                    <strong>{diff.label.toUpperCase()}:</strong>{' '}
-                    {diff.correctionText}
+                    <strong>{formatChannelLabel(diff.channel, locale).toUpperCase()}:</strong>{' '}
+                    {formatChannelCorrection(diff, locale)}
                   </li>
                 ))}
               </ul>

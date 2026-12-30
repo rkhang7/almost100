@@ -108,6 +108,40 @@ function buildChannelDiff(
   });
 }
 
+export function formatChannelLabel(
+  channel: 'r' | 'g' | 'b',
+  locale: 'vi' | 'en',
+): string {
+  if (locale === 'en') {
+    if (channel === 'r') return 'Red (R)';
+    if (channel === 'g') return 'Green (G)';
+    return 'Blue (B)';
+  }
+  if (channel === 'r') return 'Đỏ';
+  if (channel === 'g') return 'Xanh lá';
+  return 'Xanh dương';
+}
+
+export function formatChannelCorrection(
+  diff: Pick<ChannelDiff, 'channel' | 'delta'>,
+  locale: 'vi' | 'en',
+): string {
+  const absDelta = Math.abs(diff.delta);
+  if (locale === 'en') {
+    const label = formatChannelLabel(diff.channel, 'en');
+    if (diff.delta === 0) return `Channel ${label} is exact.`;
+    if (diff.delta < 0) {
+      return `Increase ${label} by ${absDelta} ${absDelta === 1 ? 'unit' : 'units'}.`;
+    }
+    return `Decrease ${label} by ${absDelta} ${absDelta === 1 ? 'unit' : 'units'}.`;
+  }
+  const viLabel =
+    diff.channel === 'r' ? 'đỏ' : diff.channel === 'g' ? 'xanh lá' : 'xanh dương';
+  if (diff.delta === 0) return `Kênh ${viLabel} đã chính xác.`;
+  if (diff.delta < 0) return `Tăng ${viLabel} ${absDelta} đơn vị.`;
+  return `Giảm ${viLabel} ${absDelta} đơn vị.`;
+}
+
 /**
  * Evaluates a player's sRGB color selection against the target color.
  * Formula (approved PRD):

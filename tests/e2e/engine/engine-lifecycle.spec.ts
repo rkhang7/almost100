@@ -133,7 +133,7 @@ test.describe('GameEngine & GameShell Lifecycle E2E', () => {
     await simulateVisibilityHidden(page);
     await expect(page.getByTestId('game-shell')).toHaveAttribute('data-game-state', 'CANCELLED');
     await expect(page.getByTestId('cancelled-detail')).toContainText(
-      'Lượt chơi đã bị hủy vì bạn chuyển sang tab khác.',
+      'Bạn đã chuyển tab giữa chừng nên lượt chơi bị hủy.',
     );
 
     // COMPLETED preserves result on visibility hidden

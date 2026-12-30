@@ -11,11 +11,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   build-and-verify:
     name: Build & Validate Production Export
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     env:
       NEXT_PUBLIC_SITE_ORIGIN: ${{ secrets.NEXT_PUBLIC_SITE_ORIGIN }}
 
@@ -39,10 +43,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install Chromium and Playwright system dependencies
+        run: npx playwright install --with-deps chromium
+
       - name: Run unit tests and typecheck
         run: |
           npm test
           npm run typecheck
+
+      - name: Run deployment script tests
+        run: bash tests/deploy-scripts.test.sh
 
       - name: Build production static export
         run: npm run build
@@ -51,6 +61,14 @@ jobs:
         run: |
           npm run check:encoding
           npm run validate:prod
+
+      - name: Run full Playwright E2E suite (Chromium)
+        run: npm run test:e2e
+
+      - name: Run static production verification and audit
+        run: |
+          npm run test:static
+          npm run audit:static
 
       - name: Upload static export artifact
         uses: actions/upload-artifact@v4
@@ -67,16 +85,30 @@ jobs:
     environment: production
 
     steps:
+      - name: Checkout deploy scripts
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/scripts
+
       - name: Download static export artifact
         uses: actions/download-artifact@v4
         with:
           name: almost100-static-out
           path: out/
 
-      - name: Checkout deploy scripts
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: deploy/scripts
+      - name: Verify downloaded static export artifact
+        run: |
+          for f in out/index.html out/en/index.html out/robots.txt out/sitemap.xml; do
+            if [ ! -s "$f" ]; then
+              echo "ERROR: Missing or empty required artifact file: $f" >&2
+              exit 1
+            fi
+          done
+          if [ ! -d out/_next/static ] || [ -z "$(ls -A out/_next/static 2>/dev/null)" ]; then
+            echo "ERROR: Missing or empty directory: out/_next/static/" >&2
+            exit 1
+          fi
+          echo "Verified all required static export files for commit ${GITHUB_SHA}."
 
       - name: Verify VPS secrets are configured
         env:
@@ -114,9 +146,13 @@ jobs:
         run: |
           SSH_OPTS="-i ~/.ssh/id_deploy -p ${VPS_PORT} -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"
           REMOTE_STAGE="/tmp/almost100-stage-${{ github.run_id }}"
-          ssh ${SSH_OPTS} "${VPS_USER}@${VPS_HOST}" "rm -rf '${REMOTE_STAGE}' && mkdir -p '${REMOTE_STAGE}'"
+          REMOTE_SCRIPTS="/tmp/almost100-scripts-${{ github.run_id }}"
+          ssh ${SSH_OPTS} "${VPS_USER}@${VPS_HOST}" "rm -rf '${REMOTE_STAGE}' '${REMOTE_SCRIPTS}' && mkdir -p '${REMOTE_STAGE}' '${REMOTE_SCRIPTS}'"
           scp -r -P "${VPS_PORT}" -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts out/. "${VPS_USER}@${VPS_HOST}:${REMOTE_STAGE}/"
-          scp -P "${VPS_PORT}" -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts deploy/scripts/deploy-release.sh "${VPS_USER}@${VPS_HOST}:/tmp/deploy-release-${{ github.run_id }}.sh"
+          scp -P "${VPS_PORT}" -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts deploy/scripts/deploy-release.sh deploy/scripts/rollback-release.sh deploy/scripts/lib-release-validation.sh "${VPS_USER}@${VPS_HOST}:${REMOTE_SCRIPTS}/"
           DRY_FLAG=""
-          if [ "${DRY_RUN}" = "true" ]; then DRY_FLAG="--dry-run"; fi
-          ssh ${SSH_OPTS} "${VPS_USER}@${VPS_HOST}" "bash /tmp/deploy-release-${{ github.run_id }}.sh '${REMOTE_STAGE}' ${DRY_FLAG} && rm -rf '${REMOTE_STAGE}' '/tmp/deploy-release-${{ github.run_id }}.sh'"
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "DRY_RUN=true: running deploy-release.sh in --dry-run mode. Production 'current' symlink will NOT be modified."
+            DRY_FLAG="--dry-run"
+          fi
+          ssh ${SSH_OPTS} "${VPS_USER}@${VPS_HOST}" "bash '${REMOTE_SCRIPTS}/deploy-release.sh' '${REMOTE_STAGE}' ${DRY_FLAG} && rm -rf '${REMOTE_STAGE}' '${REMOTE_SCRIPTS}'"
