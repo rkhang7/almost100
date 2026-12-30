@@ -327,7 +327,9 @@ export function FindCenterGame() {
     state === 'PLAYING'
       ? uiState.isPointerDragging || uiState.isKeyboardAiming
         ? '•••'
-        : '1 chạm'
+        : isEn
+          ? '1 tap'
+          : '1 chạm'
       : undefined;
 
   const isMagnifierOpen =

@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Build, Unit, E2E & Static Production Verification
+    name: Build, Encoding, Unit, E2E & Static Verification
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -50,6 +50,9 @@ jobs:
 
       - name: Build production static export
         run: npm run build
+
+      - name: Verify UTF-8 encoding and mojibake absence
+        run: npm run check:encoding
 
       - name: Run Playwright E2E suite (Chromium)
         run: npm run test:e2e

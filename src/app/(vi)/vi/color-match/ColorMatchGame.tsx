@@ -113,9 +113,13 @@ export function ColorMatchGame() {
     const improved = previousBest.rawError - session.result.rawError;
     if (!Number.isFinite(improved) || improved <= 0) return null;
     return improved < 0.01
-      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 đơn vị RGB.'
-      : `Chính xác hơn kỷ lục cũ ${formatRgbDistance(improved)} đơn vị RGB.`;
-  }, [state, session.result, lastSaveOutcome, previousBest]);
+      ? isEn
+        ? 'More accurate than previous best by less than 0.01 RGB units.'
+        : 'Chính xác hơn kỷ lục cũ dưới 0,01 đơn vị RGB.'
+      : isEn
+        ? `More accurate than previous best by ${formatRgbDistance(improved)} RGB units.`
+        : `Chính xác hơn kỷ lục cũ ${formatRgbDistance(improved)} đơn vị RGB.`;
+  }, [state, session.result, lastSaveOutcome, previousBest, isEn]);
 
   const previousAttemptComparison = useMemo(() => {
     if (state !== 'COMPLETED' || !session.result || !previousAttempt) return null;
@@ -128,9 +132,14 @@ export function ColorMatchGame() {
     }
     return formatGenericAttemptComparison(
       comparePreviousAttempt(session.result, previousAttempt),
-      { formatRawDelta: (abs) => `${formatRgbDistance(abs)} đơn vị RGB` },
+      {
+        formatRawDelta: (abs) =>
+          isEn
+            ? `${formatRgbDistance(abs)} RGB units`
+            : `${formatRgbDistance(abs)} đơn vị RGB`,
+      },
     );
-  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
+  }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail, isEn]);
 
   const recentAttempts = useMemo(() => {
     if (!engine) return [];
@@ -150,7 +159,9 @@ export function ColorMatchGame() {
       engine={engine}
       snapshot={snapshot}
       controller={controller}
-      activeStatusLabel={state === 'PLAYING' ? 'Pha RGB' : undefined}
+      activeStatusLabel={
+        state === 'PLAYING' ? (isEn ? 'Mixing RGB' : 'Pha RGB') : undefined
+      }
       onActiveAction={handleConfirm}
       onRetry={() => {
         void retry();
@@ -161,13 +172,17 @@ export function ColorMatchGame() {
       resultCopyTextBuilder={shareTextBuilder}
       resultCardDataBuilder={(result, formattedScore, feedbackText) => ({
         gameId: COLOR_MATCH_DEFINITION.id,
-        gameTitle: COLOR_MATCH_DEFINITION.title,
+        gameTitle: isEn ? 'Color Match' : COLOR_MATCH_DEFINITION.title,
         formattedScore,
         feedbackText,
         measuredSummary: evaluation
           ? evaluation.isPerfect
-            ? `${evaluation.targetHex} — Trùng khớp 100%!`
-            : `${evaluation.selectedHex} so với ${evaluation.targetHex}`
+            ? isEn
+              ? `${evaluation.targetHex} — Exact 100% match!`
+              : `${evaluation.targetHex} — Trùng khớp 100%!`
+            : isEn
+              ? `${evaluation.selectedHex} vs ${evaluation.targetHex}`
+              : `${evaluation.selectedHex} so với ${evaluation.targetHex}`
           : result.summaryText,
         accentColor: COLOR_MATCH_DEFINITION.accentColor,
         targetHex: evaluation?.targetHex ?? null,
@@ -185,8 +200,12 @@ export function ColorMatchGame() {
             attempts={recentAttempts}
             formatDetail={(attempt) =>
               attempt.isPerfect
-                ? 'Trùng khớp tuyệt đối'
-                : `Lệch ${formatRgbDistance(attempt.rawError)} đv RGB`
+                ? isEn
+                  ? 'Exact match'
+                  : 'Trùng khớp tuyệt đối'
+                : isEn
+                  ? `Off by ${formatRgbDistance(attempt.rawError)} RGB units`
+                  : `Lệch ${formatRgbDistance(attempt.rawError)} đv RGB`
             }
           />
         ) : null
@@ -203,7 +222,7 @@ export function ColorMatchGame() {
                 }}
                 data-testid="color-match-target-reveal"
               >
-                <span>Mẫu</span>
+                <span>{isEn ? 'Target' : 'Mẫu'}</span>
                 <span>{evaluation.targetHex}</span>
                 <span>
                   rgb({evaluation.target.r}, {evaluation.target.g},{' '}
@@ -218,7 +237,7 @@ export function ColorMatchGame() {
                 }}
                 data-testid="color-match-selected-reveal"
               >
-                <span>Bạn chọn</span>
+                <span>{isEn ? 'Your mix' : 'Bạn chọn'}</span>
                 <span>{evaluation.selectedHex}</span>
                 <span>
                   rgb({evaluation.selected.r}, {evaluation.selected.g},{' '}
@@ -239,7 +258,9 @@ export function ColorMatchGame() {
             ) : null}
 
             <p className={styles.disclaimer}>
-              Đây là thử thách khớp mã màu RGB, không phải bài kiểm tra thị giác y khoa.
+              {isEn
+                ? 'This is an RGB color-matching challenge, not a medical vision test.'
+                : 'Đây là thử thách khớp mã màu RGB, không phải bài kiểm tra thị giác y khoa.'}
             </p>
           </div>
         ) : null
