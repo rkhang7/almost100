@@ -1,5 +1,6 @@
-﻿'use client';
+'use client';
 
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import type { RecordGroupViewModel } from '../../../../lib/records.ts';
 import styles from './PersonalRecords.module.css';
 
@@ -16,6 +17,8 @@ export function RecordGroupSelector({
   selectedKey,
   onSelect,
 }: RecordGroupSelectorProps) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   if (groups.length === 0) {
     return null;
   }
@@ -27,7 +30,7 @@ export function RecordGroupSelector({
           className={styles.groupSinglePill}
           data-testid={`group-label-${gameId}`}
         >
-          CÃ¡ch nháº­p: {groups[0].displayLabel}
+          {isEn ? `Input: ${groups[0].displayLabel}` : `Cách nhập: ${groups[0].displayLabel}`}
         </span>
       </div>
     );
@@ -37,7 +40,11 @@ export function RecordGroupSelector({
     <div
       className={styles.groupTabs}
       role="tablist"
-      aria-label="Chá»n nhÃ³m ká»· lá»¥c theo cÃ¡ch nháº­p"
+      aria-label={
+        isEn
+          ? 'Select record group by input method'
+          : 'Chọn nhóm kỷ lục theo cách nhập'
+      }
       data-testid={`group-selector-${gameId}`}
     >
       {groups.map((groupVm) => {

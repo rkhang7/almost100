@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useDictionary, useLocale } from '../../../../i18n/LocaleContext.tsx';
 import styles from './PersonalRecords.module.css';
 
 export interface ClearHistoryDialogProps {
@@ -18,6 +19,9 @@ export function ClearHistoryDialog({
   onCancel,
   onConfirm,
 }: ClearHistoryDialogProps) {
+  const locale = useLocale();
+  const dict = useDictionary();
+  const isEn = locale === 'en';
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const cancelBtnRef = useRef<HTMLButtonElement | null>(null);
   const confirmBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -98,17 +102,19 @@ export function ClearHistoryDialog({
         data-testid="clear-history-dialog"
       >
         <h2 id="clear-dialog-title" className={styles.dialogTitle}>
-          Xóa lịch sử chơi?
+          {dict.records.confirmClearTitle}
         </h2>
         <p id="clear-dialog-description" className={styles.dialogBody}>
-          Hành động này sẽ xóa lịch sử và kỷ lục được chọn ({targetLabel}) trên
-          thiết bị này.
+          {isEn
+            ? `This will clear the selected history and personal best (${targetLabel}) on this device.`
+            : `Hành động này sẽ xóa lịch sử và kỷ lục được chọn (${targetLabel}) trên thiết bị này.`}
         </p>
 
         {includeLegacyDisclosure ? (
           <p className={styles.dialogDisclosure} data-testid="legacy-clear-disclosure">
-            Lưu ý: Dữ liệu gốc từ phiên bản cũ trên trình duyệt vẫn được giữ
-            nguyên và sẽ không tự động nhập lại sau khi xóa.
+            {isEn
+              ? 'Note: Original legacy browser data is kept intact and will not be re-imported automatically after clearing.'
+              : 'Lưu ý: Dữ liệu gốc từ phiên bản cũ trên trình duyệt vẫn được giữ nguyên và sẽ không tự động nhập lại sau khi xóa.'}
           </p>
         ) : null}
 

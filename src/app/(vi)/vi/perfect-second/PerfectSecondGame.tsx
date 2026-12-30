@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   useCallback,
@@ -33,11 +33,14 @@ import {
   type PerfectSecondController,
 } from '../../../../games/perfect-second/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { RecentAttempts } from './RecentAttempts.tsx';
 import { TimerSurface } from './TimerSurface.tsx';
 import { TimingDeviation } from './TimingDeviation.tsx';
 
 export function PerfectSecondGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<PerfectSecondController | null>(null);
   const ignorePointerClickRef = useRef(false);
   const ignoreKeyboardClickRef = useRef(false);
@@ -471,8 +474,10 @@ export function PerfectSecondGame() {
     if (improvementMs === null) {
       return null;
     }
-    return `Báº¡n vá»«a chÃ­nh xÃ¡c hÆ¡n ${formatMilliseconds(improvementMs)}.`;
-  }, [state, session.result, lastSaveOutcome, previousBest]);
+    return isEn
+      ? `You were ${formatMilliseconds(improvementMs, 'en')} more accurate.`
+      : `Bạn vừa chính xác hơn ${formatMilliseconds(improvementMs)}.`;
+  }, [isEn, state, session.result, lastSaveOutcome, previousBest]);
 
   const previousAttemptComparison = useMemo(() => {
     if (
@@ -525,12 +530,22 @@ export function PerfectSecondGame() {
   );
 
   const activeStatusLabel =
-    state === 'PLAYING' ? 'â€¢â€¢â€¢' : state === 'READY' ? '10,000 s' : undefined;
+    state === 'PLAYING'
+      ? '•••'
+      : state === 'READY'
+        ? isEn
+          ? '10.000 s'
+          : '10,000 s'
+        : undefined;
 
   const activeActionAriaLabel =
     state === 'PLAYING'
-      ? 'Dá»«ng Ä‘á»“ng há»“ Ä‘áº¿m 10 giÃ¢y'
-      : 'Báº¯t Ä‘áº§u Ä‘áº¿m 10 giÃ¢y';
+      ? isEn
+        ? 'Stop the 10-second timer'
+        : 'Dừng đồng hồ đếm 10 giây'
+      : isEn
+        ? 'Start counting 10 seconds'
+        : 'Bắt đầu đếm 10 giây';
 
   return (
     <GameShell
@@ -560,7 +575,7 @@ export function PerfectSecondGame() {
           formattedScore,
           feedbackText,
           measuredSummary: meta
-            ? `${formatSeconds(meta.elapsedMs / 1000, meta.deltaMs)} Â· ${formatTimeDeviation(meta.deltaMs)}`
+            ? `${formatSeconds(meta.elapsedMs / 1000, meta.deltaMs)} · ${formatTimeDeviation(meta.deltaMs)}`
             : result.summaryText,
           accentColor: PERFECT_SECOND_DEFINITION.accentColor,
           timingDeltaMs: meta?.deltaMs ?? null,

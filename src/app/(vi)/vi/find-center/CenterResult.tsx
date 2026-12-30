@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type {
   AxisDeviationLabels,
@@ -33,7 +33,7 @@ export function CenterResult({
     >
       <p className={styles.correctionHint} data-testid="center-correction-hint">
         {isPerfect
-          ? `TÃ¢m tháº­t trÃ¹ng khá»›p tuyá»‡t Ä‘á»‘i (bÃ¡n kÃ­nh ${radius} Ä‘Æ¡n vá»‹).`
+          ? `Tâm thật trùng khớp tuyệt đối (bán kính ${radius} đơn vị).`
           : correctionHint}
       </p>
       {!isPerfect && moveInstruction ? (
@@ -44,50 +44,50 @@ export function CenterResult({
 
       <div className={styles.deviationGrid}>
         <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Äá»™ lá»‡ch</span>
+          <span className={styles.deviationLabel}>Độ lệch</span>
           <span className={styles.deviationValue} data-testid="center-error-distance">
             {formattedError}
           </span>
         </div>
         <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>BÃ¡n kÃ­nh</span>
+          <span className={styles.deviationLabel}>Bán kính</span>
           <span className={styles.deviationValue} data-testid="center-radius-value">
-            {radius} Ä‘Æ¡n vá»‹
+            {radius} đơn vị
           </span>
         </div>
         <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Äiá»ƒm chá»n lá»‡ch ngang</span>
+          <span className={styles.deviationLabel}>Điểm chọn lệch ngang</span>
           <span className={styles.deviationValue} data-testid="center-dx-label">
             {axisLabels.horizontalText}
           </span>
         </div>
         <div className={styles.deviationCell}>
-          <span className={styles.deviationLabel}>Äiá»ƒm chá»n lá»‡ch dá»c</span>
+          <span className={styles.deviationLabel}>Điểm chọn lệch dọc</span>
           <span className={styles.deviationValue} data-testid="center-dy-label">
             {axisLabels.verticalText}
           </span>
         </div>
       </div>
 
-      <div className={styles.legendRow} aria-label="ChÃº giáº£i Ä‘iá»ƒm Ä‘Ã¡nh dáº¥u">
+      <div className={styles.legendRow} aria-label="Chú giải điểm đánh dấu">
         {isPerfect ? (
           <span className={styles.legendItem}>
             <span className={styles.legendMarkerPerfect} aria-hidden="true" />
-            <span>TÃ¢m tháº­t &amp; Báº¡n chá»n (trÃ¹ng khá»›p)</span>
+            <span>Tâm thật &amp; Bạn chọn (trùng khớp)</span>
           </span>
         ) : (
           <>
             <span className={styles.legendItem}>
               <span className={styles.legendMarkerTrue} aria-hidden="true" />
-              <span>TÃ¢m tháº­t</span>
+              <span>Tâm thật</span>
             </span>
             <span className={styles.legendItem}>
               <span className={styles.legendMarkerSelected} aria-hidden="true" />
-              <span>Báº¡n chá»n</span>
+              <span>Bạn chọn</span>
             </span>
             <span className={styles.legendItem}>
               <span className={styles.legendMarkerArrow} aria-hidden="true" />
-              <span>HÆ°á»›ng Ä‘iá»u chá»‰nh</span>
+              <span>Hướng điều chỉnh</span>
             </span>
           </>
         )}

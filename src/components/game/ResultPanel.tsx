@@ -9,6 +9,7 @@ import type {
   RecordDecision,
 } from '../../core/results/index.ts';
 import { formatScoreResult } from '../../core/scoring/index.ts';
+import { useDictionary, useLocale } from '../../i18n/LocaleContext.tsx';
 import type { ResultCardData } from '../../lib/resultCardCanvas.ts';
 import { shareViaNativeApi } from '../../lib/shareResult.ts';
 import { GameNavigation } from '../site/GameNavigation.tsx';
@@ -56,8 +57,9 @@ function defaultShareText(
   gameTitle: string,
   formattedScore: string,
   summaryText: string,
+  challengePrompt: string,
 ): string {
-  return `Almost100 · ${gameTitle} · ${formattedScore} (${summaryText}) — Bạn thử xem?`;
+  return `Almost100 · ${gameTitle} · ${formattedScore} (${summaryText}) — ${challengePrompt}`;
 }
 
 export function ResultPanel({
@@ -67,7 +69,7 @@ export function ResultPanel({
   decision,
   rawErrorDescription,
   showRawErrorDescription = true,
-  copyButtonLabel = 'Thách bạn',
+  copyButtonLabel,
   shortFeedback,
   nextGame = null,
   onRetry,
@@ -83,6 +85,9 @@ export function ResultPanel({
   nonPersistentNotice = null,
   cardDataBuilder,
 }: ResultPanelProps) {
+  const locale = useLocale();
+  const dict = useDictionary();
+  const resolvedCopyButtonLabel = copyButtonLabel ?? dict.gameShell.copyResult;
   const [copyState, setCopyState] = useState<ResultCopyState>('idle');
   const [cardModalOpen, setCardModalOpen] = useState(false);
   const cardTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -92,12 +97,17 @@ export function ResultPanel({
     setCardModalOpen(false);
   }, [result]);
 
-  const formattedScore = formatScoreResult(result);
-  const displayedBest = best ? formatScoreResult(best) : formattedScore;
+  const formattedScore = formatScoreResult(result, { locale });
+  const displayedBest = best ? formatScoreResult(best, { locale }) : formattedScore;
   const feedbackText = shortFeedback ?? result.summaryText;
   const shareText = copyTextBuilder
     ? copyTextBuilder(result, formattedScore)
-    : defaultShareText(gameTitle, formattedScore, result.summaryText);
+    : defaultShareText(
+        gameTitle,
+        formattedScore,
+        result.summaryText,
+        dict.share.challengePrompt,
+      );
 
   const animationKey = buildResultAnimationKey(result);
   const animationTier = resolveResultAnimationTier(result, formattedScore, decision);
@@ -195,7 +205,7 @@ export function ResultPanel({
               className={`${styles.recordBadge} ${styles.recordBadgePerfect}`}
               data-testid="perfect-celebration"
             >
-              Hoàn hảo 100,00%!
+              {locale === 'en' ? 'Perfect 100.00%!' : 'Hoàn hảo 100,00%!'}
             </div>
           ) : null}
 
@@ -205,7 +215,7 @@ export function ResultPanel({
               data-testid="record-status"
               data-record-reason="first-record"
             >
-              Kỷ lục đầu tiên
+              {dict.gameShell.firstRecord}
             </div>
           ) : null}
 
@@ -215,7 +225,7 @@ export function ResultPanel({
               data-testid="record-status"
               data-record-reason="improved"
             >
-              Kỷ lục mới!
+              {dict.gameShell.newRecord}
             </div>
           ) : null}
 
@@ -225,12 +235,12 @@ export function ResultPanel({
               data-testid="record-status"
               data-record-reason="equal"
             >
-              Bằng kỷ lục cá nhân
+              {dict.gameShell.tiedRecord}
             </div>
           ) : null}
 
           <div className={styles.bestCompact} data-testid="personal-best-row">
-            <span>Kỷ lục cá nhân</span>
+            <span>{dict.gameShell.personalBest}</span>
             <strong data-testid="personal-best-value">{displayedBest}</strong>
           </div>
         </div>
@@ -269,7 +279,7 @@ export function ResultPanel({
           void handleCopy();
         }}
         copyState={copyState}
-        copyButtonLabel={copyButtonLabel}
+        copyButtonLabel={resolvedCopyButtonLabel}
         shareText={shareText}
         onOpenCard={() => setCardModalOpen(true)}
         cardTriggerRef={cardTriggerRef}
@@ -284,7 +294,7 @@ export function ResultPanel({
       {/* I. Lower-priority secondary navigation */}
       <nav
         className={styles.secondaryNav}
-        aria-label="Điều hướng kết quả"
+        aria-label={locale === 'en' ? 'Result navigation' : 'Điều hướng kết quả'}
         data-testid="result-secondary-nav"
       >
         {onGoHome ? (
@@ -293,11 +303,11 @@ export function ResultPanel({
             className={styles.subtleNavBtn}
             onClick={onGoHome}
           >
-            Trang chủ
+            {dict.nav.home}
           </button>
         ) : (
-          <Link href="/" prefetch={false} className={styles.subtleNavBtn}>
-            Trang chủ
+          <Link href={locale === 'en' ? '/en/' : '/'} prefetch={false} className={styles.subtleNavBtn}>
+            {dict.nav.home}
           </Link>
         )}
         <GameNavigation nextGame={nextGame} />

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -19,6 +19,7 @@ import {
   type PerfectAngleController,
 } from '../../../../games/perfect-angle/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { formatGenericAttemptComparison } from '../../../../lib/attemptComparison.ts';
 import styles from './PerfectAngleGame.module.css';
 
@@ -38,6 +39,8 @@ const PREVENT_DEFAULT_KEYS = [
 ] as const;
 
 export function PerfectAngleGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<PerfectAngleController | null>(null);
   const [, setUiRevision] = useState(0);
 
@@ -76,7 +79,7 @@ export function PerfectAngleGame() {
     }
     const improvedTenths = previousBest.rawError - session.result.rawError;
     if (!Number.isFinite(improvedTenths) || improvedTenths <= 0) return null;
-    return `ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© ${formatTenthsDeg(improvedTenths)}.`;
+    return `Chính xác hơn kỷ lục cũ ${formatTenthsDeg(improvedTenths)}.`;
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
   const previousAttemptComparison = useMemo(() => {
@@ -151,7 +154,7 @@ export function PerfectAngleGame() {
       controller={controller}
       activeStatusLabel={
         state === 'PLAYING' && uiState.challenge
-          ? `${uiState.challenge.targetDegrees}Â°`
+          ? `${uiState.challenge.targetDegrees}°`
           : undefined
       }
       onRetry={() => {
@@ -166,7 +169,7 @@ export function PerfectAngleGame() {
         gameTitle: PERFECT_ANGLE_DEFINITION.title,
         formattedScore,
         feedbackText,
-        measuredSummary: `Lá»‡ch ${formatTenthsDeg(result.rawError)}`,
+        measuredSummary: `Lệch ${formatTenthsDeg(result.rawError)}`,
         accentColor: PERFECT_ANGLE_DEFINITION.accentColor,
       })}
       showRawErrorDescription={false}
@@ -178,7 +181,7 @@ export function PerfectAngleGame() {
           <RecentAttemptsList
             attempts={recentAttempts}
             formatDetail={(attempt) =>
-              attempt.isPerfect ? '0,0Â°' : `Lá»‡ch ${formatTenthsDeg(attempt.rawError)}`
+              attempt.isPerfect ? '0,0°' : `Lệch ${formatTenthsDeg(attempt.rawError)}`
             }
           />
         ) : null
@@ -187,16 +190,16 @@ export function PerfectAngleGame() {
         state === 'COMPLETED' && evaluation ? (
           <div className={styles.angleSummary} data-testid="angle-result-summary">
             <p className={styles.metricLine}>
-              GÃ³c Ä‘Ã£ chá»n: {formatTenthsDeg(evaluation.selectedTenths)} Â· Má»¥c tiÃªu:{' '}
+              Góc đã chọn: {formatTenthsDeg(evaluation.selectedTenths)} · Mục tiêu:{' '}
               {formatTenthsDeg(evaluation.targetTenths)}
             </p>
             <p className={styles.metricLine}>
-              Lá»‡ch: {formatTenthsDeg(evaluation.rawError)} (
+              Lệch: {formatTenthsDeg(evaluation.rawError)} (
               {evaluation.isExactPerfect
-                ? 'chÃ­nh xÃ¡c'
+                ? 'chính xác'
                 : evaluation.isTooSmall
-                  ? 'nhá» hÆ¡n má»¥c tiÃªu'
-                  : 'lá»›n hÆ¡n má»¥c tiÃªu'}
+                  ? 'nhỏ hơn mục tiêu'
+                  : 'lớn hơn mục tiêu'}
               )
             </p>
             <button
@@ -205,7 +208,7 @@ export function PerfectAngleGame() {
               onClick={handleToggleOverlays}
               data-testid="angle-overlay-toggle"
             >
-              {uiState.showOverlays ? 'áº¨n tia má»¥c tiÃªu' : 'Hiá»‡n tia má»¥c tiÃªu'}
+              {uiState.showOverlays ? 'Ẩn tia mục tiêu' : 'Hiện tia mục tiêu'}
             </button>
           </div>
         ) : null
@@ -221,7 +224,11 @@ export function PerfectAngleGame() {
             repeatAllowedKeys={REPEAT_ALLOWED_KEYS}
             preventDefaultKeys={PREVENT_DEFAULT_KEYS}
             shouldHandleKeyDown={shouldHandleKeyDown}
-            ariaLabel="Báº£ng trÃ² chÆ¡i Æ¯á»›c lÆ°á»£ng gÃ³c. KÃ©o tia thá»© hai Ä‘á»ƒ táº¡o gÃ³c yÃªu cáº§u. BÃ n phÃ­m: mÅ©i tÃªn chá»‰nh 0,1 Ä‘á»™, Shift + mÅ©i tÃªn chá»‰nh 1 Ä‘á»™, Enter xÃ¡c nháº­n."
+            ariaLabel={
+              isEn
+                ? 'Perfect Angle game board. Drag the second ray to form the target angle. Keyboard: arrows adjust 0.1°, Shift + arrows adjust 1.0°, Enter confirms.'
+                : 'Bảng trò chơi Ước lượng góc. Kéo tia thứ hai để tạo góc yêu cầu. Bàn phím: mũi tên chỉnh 0,1 độ, Shift + mũi tên chỉnh 1 độ, Enter xác nhận.'
+            }
           />
         </div>
       }
@@ -235,10 +242,14 @@ export function PerfectAngleGame() {
           {state === 'PLAYING' && uiState.challenge ? (
             <>
               <div className={styles.targetBadge} data-testid="angle-target-badge">
-                Má»¥c tiÃªu: {uiState.challenge.targetDegrees}Â°
+                {isEn
+                  ? `Target: ${uiState.challenge.targetDegrees}°`
+                  : `Mục tiêu: ${uiState.challenge.targetDegrees}°`}
               </div>
               <p className={styles.keyboardHint}>
-                BÃ n phÃ­m: mÅ©i tÃªn chá»‰nh 0,1Â°, Shift + mÅ©i tÃªn chá»‰nh 1,0Â°, Enter xÃ¡c nháº­n.
+                {isEn
+                  ? 'Keyboard: arrow keys adjust 0.1°, Shift + arrows adjust 1.0°, Enter confirms.'
+                  : 'Bàn phím: mũi tên chỉnh 0,1°, Shift + mũi tên chỉnh 1,0°, Enter xác nhận.'}
               </p>
             </>
           ) : null}

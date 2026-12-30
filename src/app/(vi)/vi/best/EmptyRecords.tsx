@@ -1,8 +1,10 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { listGames } from '../../../../games/registry.ts';
-import { getFeaturedGame, getGamePath } from '../../../../lib/gameNavigation.ts';
+import { getLocalizedGamePath, getLocalizedHomePath } from '../../../../i18n/index.ts';
+import { useDictionary, useLocale } from '../../../../i18n/LocaleContext.tsx';
+import { getFeaturedGame } from '../../../../lib/gameNavigation.ts';
 import styles from './PersonalRecords.module.css';
 
 export interface EmptyRecordsProps {
@@ -10,40 +12,50 @@ export interface EmptyRecordsProps {
 }
 
 export function EmptyRecords({ isTemporaryStorage }: EmptyRecordsProps) {
+  const locale = useLocale();
+  const dict = useDictionary();
+  const isEn = locale === 'en';
   const games = listGames();
   const featured = getFeaturedGame();
+  const featuredTitle = dict.games[featured.id]?.title ?? featured.title;
 
   return (
     <section className={styles.stateCard} data-testid="records-empty-state">
-      <h2 className={styles.emptyTitle}>Báº¡n chÆ°a cÃ³ ká»· lá»¥c nÃ o.</h2>
+      <h2 className={styles.emptyTitle}>{dict.records.emptyTitle}</h2>
       <p className={styles.emptySubtitle}>
-        Chá»n má»™t thá»­ thÃ¡ch Ä‘á»ƒ báº¯t Ä‘áº§u nhÃ©!
+        {dict.records.emptyDescription}
         {isTemporaryStorage
-          ? ' LÆ°u Ã½: Hiá»‡n bá»™ nhá»› thiáº¿t bá»‹ Ä‘ang á»Ÿ cháº¿ Ä‘á»™ táº¡m thá»i trong phiÃªn nÃ y.'
+          ? isEn
+            ? ' Note: Device storage is currently in temporary mode for this session.'
+            : ' Lưu ý: Hiện bộ nhớ thiết bị đang ở chế độ tạm thời trong phiên này.'
           : ''}
       </p>
       <div className={styles.emptyActions}>
         <Link
-          href={getGamePath(featured.slug)}
+          href={getLocalizedGamePath(featured.slug, locale)}
           prefetch={false}
           className={styles.primaryBtnLink}
         >
-          ChÆ¡i {featured.title}
+          {isEn ? `Play ${featuredTitle}` : `Chơi ${featuredTitle}`}
         </Link>
         {games
           .filter((game) => game.id !== featured.id)
           .map((game) => (
             <Link
               key={game.id}
-              href={getGamePath(game.slug)}
+              href={getLocalizedGamePath(game.slug, locale)}
               prefetch={false}
               className={styles.secondaryBtn}
             >
-              {game.title}
+              {dict.games[game.id]?.title ?? game.title}
             </Link>
           ))}
-        <Link href="/" prefetch={false} className={styles.secondaryBtn}>
-          Vá» trang chá»§
+        <Link
+          href={getLocalizedHomePath(locale)}
+          prefetch={false}
+          className={styles.secondaryBtn}
+        >
+          {dict.about.backHome}
         </Link>
       </div>
     </section>

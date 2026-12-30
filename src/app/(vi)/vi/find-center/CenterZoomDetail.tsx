@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -140,7 +140,7 @@ export function CenterZoomDetail({
     >
       <div className={styles.zoomHeader}>
         <h2 id="zoom-detail-heading" className={styles.zoomTitle}>
-          Cáº­n cáº£nh vÃ¹ng tÃ¢m
+          Cận cảnh vùng tâm
         </h2>
         <span className={styles.zoomBadge} data-testid="center-zoom-label">
           {zoomLabel}
@@ -150,7 +150,7 @@ export function CenterZoomDetail({
       <div
         className={styles.zoomBtnRow}
         role="group"
-        aria-label="Chá»n má»©c phÃ³ng Ä‘áº¡i vÃ¹ng tÃ¢m"
+        aria-label="Chọn mức phóng đại vùng tâm"
       >
         <button
           type="button"
@@ -159,7 +159,7 @@ export function CenterZoomDetail({
           data-testid="center-zoom-auto"
           onClick={() => setZoomMode('auto')}
         >
-          Tá»± Ä‘á»™ng
+          Tự động
         </button>
         {CENTER_MAGNIFIER_ZOOM_LEVELS.map((level) => {
           const active = zoomMode === level;
@@ -172,7 +172,7 @@ export function CenterZoomDetail({
               data-testid={`center-zoom-${level}x`}
               onClick={() => setZoomMode(level)}
             >
-              {level}Ã—
+              {level}×
             </button>
           );
         })}
@@ -184,7 +184,7 @@ export function CenterZoomDetail({
             data-testid="center-magnifier-guides-toggle"
             onClick={toggleGuides}
           >
-            ÄÆ°á»ng giÃ³ng
+            Đường gióng
           </button>
         ) : null}
       </div>
@@ -195,7 +195,7 @@ export function CenterZoomDetail({
             ref={canvasRef}
             className={styles.zoomCanvas}
             role="img"
-            aria-label={`HÃ¬nh phÃ³ng Ä‘áº¡i ${zoomLabel} khoáº£ng cÃ¡ch giá»¯a TÃ¢m tháº­t vÃ  Báº¡n chá»n: ${formattedError}`}
+            aria-label={`Hình phóng đại ${zoomLabel} khoảng cách giữa Tâm thật và Bạn chọn: ${formattedError}`}
             data-testid="center-zoom-canvas"
           />
         </div>
@@ -203,24 +203,24 @@ export function CenterZoomDetail({
           {showOverlays ? (
             <>
               <p>
-                <strong>TÃ¢m tháº­t:</strong> ({meta.centerX}, {meta.centerY})
+                <strong>Tâm thật:</strong> ({meta.centerX}, {meta.centerY})
               </p>
               <p>
-                <strong>Báº¡n chá»n:</strong> ({meta.selectedX}, {meta.selectedY})
+                <strong>Bạn chọn:</strong> ({meta.selectedX}, {meta.selectedY})
               </p>
               <p>
-                <strong>LÆ°á»›i:</strong> 1.000 Ã— 1.000
+                <strong>Lưới:</strong> 1.000 × 1.000
               </p>
               {model?.isExactCenter ? (
                 <p data-testid="center-magnifier-perfect">
-                  TrÃ¹ng khá»›p tuyá»‡t Ä‘á»‘i â€” khÃ´ng cÃ³ sai lá»‡ch cáº§n Ä‘iá»u chá»‰nh.
+                  Trùng khớp tuyệt đối — không có sai lệch cần điều chỉnh.
                 </p>
               ) : null}
             </>
           ) : (
             <p>
-              Äang áº©n lá»›p gá»£i Ã½ â€” báº¥m &ldquo;Hiá»‡n gá»£i Ã½&rdquo; Ä‘á»ƒ xem tÃ¢m tháº­t vÃ 
-              mÅ©i tÃªn Ä‘iá»u chá»‰nh.
+              Đang ẩn lớp gợi ý — bấm &ldquo;Hiện gợi ý&rdquo; để xem tâm thật và
+              mũi tên điều chỉnh.
             </p>
           )}
 
@@ -230,8 +230,8 @@ export function CenterZoomDetail({
               data-testid="center-magnifier-offscreen-note"
             >
               <p style={{ margin: '0 0 6px' }}>
-                Äiá»ƒm Ä‘o náº±m ngoÃ i vÃ¹ng phÃ³ng Ä‘áº¡i hiá»‡n táº¡i. Chá»n Tá»± Ä‘á»™ng Ä‘á»ƒ xem cáº£
-                hai Ä‘iá»ƒm.
+                Điểm đo nằm ngoài vùng phóng đại hiện tại. Chọn Tự động để xem cả
+                hai điểm.
               </p>
               <button
                 type="button"
@@ -239,7 +239,7 @@ export function CenterZoomDetail({
                 data-testid="center-zoom-return-auto"
                 onClick={() => setZoomMode('auto')}
               >
-                Vá» Tá»± Ä‘á»™ng
+                Về Tự động
               </button>
             </div>
           ) : null}

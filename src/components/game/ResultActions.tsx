@@ -1,6 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
+import { useDictionary, useLocale } from '../../i18n/LocaleContext.tsx';
 import styles from './GameShell.module.css';
 
 export type ResultCopyState = 'idle' | 'copying' | 'copied' | 'failed';
@@ -24,6 +25,9 @@ export function ResultActions({
   onOpenCard,
   cardTriggerRef,
 }: ResultActionsProps) {
+  const locale = useLocale();
+  const dict = useDictionary();
+
   return (
     <>
       <div className={styles.actions} data-testid="result-actions">
@@ -33,7 +37,7 @@ export function ResultActions({
           data-testid="retry-btn"
           onClick={onRetry}
         >
-          Chơi lại
+          {dict.gameShell.playAgain}
         </button>
         <button
           type="button"
@@ -42,7 +46,7 @@ export function ResultActions({
           disabled={copyState === 'copying'}
           onClick={onCopy}
         >
-          {copyState === 'copied' ? 'Đã sao chép' : copyButtonLabel}
+          {copyState === 'copied' ? dict.gameShell.copied : copyButtonLabel}
         </button>
       </div>
 
@@ -55,7 +59,7 @@ export function ResultActions({
             data-testid="open-result-card-btn"
             onClick={onOpenCard}
           >
-            Tải thẻ ảnh
+            {locale === 'en' ? 'Download image card' : 'Tải thẻ ảnh'}
           </button>
         </div>
       ) : null}
@@ -67,7 +71,9 @@ export function ResultActions({
           aria-live="polite"
           data-testid="clipboard-success"
         >
-          Đã sao chép thử thách! Gửi cho bạn bè ngay nhé.
+          {locale === 'en'
+            ? 'Challenge copied! Send it to your friends.'
+            : 'Đã sao chép thử thách! Gửi cho bạn bè ngay nhé.'}
         </p>
       ) : null}
 
@@ -79,13 +85,19 @@ export function ResultActions({
           data-testid="clipboard-fallback"
         >
           <p className={styles.clipboardFallbackLabel}>
-            Không thể tự sao chép. Hãy sao chép thủ công:
+            {locale === 'en'
+              ? 'Could not copy automatically. Copy manually:'
+              : 'Không thể tự sao chép. Hãy sao chép thủ công:'}
           </p>
           <input
             type="text"
             readOnly
             value={shareText}
-            aria-label="Nội dung kết quả để sao chép"
+            aria-label={
+              locale === 'en'
+                ? 'Result text to copy'
+                : 'Nội dung kết quả để sao chép'
+            }
             className={styles.clipboardFallbackInput}
             onFocus={(event) => event.currentTarget.select()}
           />

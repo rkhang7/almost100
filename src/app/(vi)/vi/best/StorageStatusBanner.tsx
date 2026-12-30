@@ -1,7 +1,8 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import type { StorageStatus } from '../../../../core/storage/index.ts';
+import { useDictionary, useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { describeStorageStatus } from '../../../../lib/gameNavigation.ts';
 import styles from './PersonalRecords.module.css';
 
@@ -14,8 +15,14 @@ export function StorageStatusBanner({
   storageStatus,
   onReloadFromStorage,
 }: StorageStatusBannerProps) {
+  const locale = useLocale();
+  const dict = useDictionary();
+  const isEn = locale === 'en';
   const [confirmingReload, setConfirmingReload] = useState(false);
   const info = describeStorageStatus(storageStatus);
+
+  const title = isEn ? dict.storage.persistentTitle : info.title;
+  const message = isEn ? dict.storage.persistentMessage : info.message;
 
   const bannerClass =
     info.kind === 'conflict'
@@ -36,7 +43,7 @@ export function StorageStatusBanner({
       data-storage-reason={storageStatus.reason ?? 'none'}
     >
       <div className={styles.statusHeader}>
-        <h2 className={styles.statusTitle}>{info.title}</h2>
+        <h2 className={styles.statusTitle}>{title}</h2>
         {info.canReload && !confirmingReload ? (
           <button
             type="button"
@@ -44,23 +51,23 @@ export function StorageStatusBanner({
             data-testid="conflict-reload-btn"
             onClick={() => setConfirmingReload(true)}
           >
-            Táº£i láº¡i tá»« bá»™ nhá»›
+            {dict.storage.reloadButton}
           </button>
         ) : null}
       </div>
-      <p className={styles.statusMessage}>{info.message}</p>
+      <p className={styles.statusMessage}>{message}</p>
 
       {info.canReload && confirmingReload ? (
         <div
           className={styles.reloadPromptBox}
           role="region"
-          aria-label="XÃ¡c nháº­n táº£i láº¡i dá»¯ liá»‡u"
+          aria-label={isEn ? 'Confirm reload' : 'Xác nhận tải lại dữ liệu'}
           data-testid="conflict-reload-warning"
         >
           <p className={styles.reloadPromptText}>
-            Cáº£nh bÃ¡o: Táº£i láº¡i sáº½ bá» qua cÃ¡c káº¿t quáº£ táº¡m chÆ°a lÆ°u trong tab nÃ y
-            Ä‘á»ƒ Ä‘á»“ng bá»™ vá»›i dá»¯ liá»‡u má»›i nháº¥t trÃªn trÃ¬nh duyá»‡t. Báº¡n cÃ³ muá»‘n tiáº¿p
-            tá»¥c?
+            {isEn
+              ? 'Warning: Reloading discards unsaved temporary results in this tab to sync with the latest browser storage. Continue?'
+              : 'Cảnh báo: Tải lại sẽ bỏ qua các kết quả tạm chưa lưu trong tab này để đồng bộ với dữ liệu mới nhất trên trình duyệt. Bạn có muốn tiếp tục?'}
           </p>
           <div className={styles.conflictActions}>
             <button
@@ -68,7 +75,7 @@ export function StorageStatusBanner({
               className={styles.secondaryBtn}
               onClick={() => setConfirmingReload(false)}
             >
-              Há»§y
+              {dict.records.cancel}
             </button>
             <button
               type="button"
@@ -79,7 +86,7 @@ export function StorageStatusBanner({
                 onReloadFromStorage();
               }}
             >
-              XÃ¡c nháº­n táº£i láº¡i
+              {dict.records.confirm}
             </button>
           </div>
         </div>

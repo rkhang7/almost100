@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import {
@@ -233,7 +233,7 @@ export function CenterExpandedModal({
         <div className={styles.modalHeader}>
           <div className={styles.modalTitleGroup}>
             <h2 id="center-expanded-title" className={styles.modalTitle}>
-              Xem lá»›n báº£ng tÃ¬m tÃ¢m
+              Xem lớn bảng tìm tâm
             </h2>
             <span
               className={styles.modalScoreBadge}
@@ -250,7 +250,7 @@ export function CenterExpandedModal({
               data-testid="center-expanded-overlay-toggle"
               onClick={onToggleOverlays}
             >
-              {showOverlays ? 'áº¨n gá»£i Ã½' : 'Hiá»‡n gá»£i Ã½'}
+              {showOverlays ? 'Ẩn gợi ý' : 'Hiện gợi ý'}
             </button>
             {!isPerfect ? (
               <button
@@ -260,7 +260,7 @@ export function CenterExpandedModal({
                 data-testid="center-expanded-guides-toggle"
                 onClick={onToggleProjectionGuides}
               >
-                ÄÆ°á»ng giÃ³ng
+                Đường gióng
               </button>
             ) : null}
             <button
@@ -270,7 +270,7 @@ export function CenterExpandedModal({
               data-testid="center-expanded-close"
               onClick={onClose}
             >
-              ÄÃ³ng
+              Đóng
             </button>
           </div>
         </div>
@@ -280,7 +280,7 @@ export function CenterExpandedModal({
             ref={canvasRef}
             className={styles.modalCanvas}
             role="img"
-            aria-label={`Báº£n xem lá»›n trÃ² chÆ¡i TÃ¬m tÃ¢m Ä‘áº¡t ${formattedScore}. ${model?.correctionSummaryVi ?? ''}`}
+            aria-label={`Bản xem lớn trò chơi Tìm tâm đạt ${formattedScore}. ${model?.correctionSummaryVi ?? ''}`}
             data-testid="center-expanded-canvas"
           />
         </div>
@@ -288,7 +288,7 @@ export function CenterExpandedModal({
         <p className={styles.modalSummary} data-testid="center-expanded-summary">
           {showOverlays
             ? (model?.correctionSummaryVi ?? '')
-            : 'Äang áº©n lá»›p gá»£i Ã½ â€” báº¥m "Hiá»‡n gá»£i Ã½" Ä‘á»ƒ xem tÃ¢m tháº­t vÃ  mÅ©i tÃªn Ä‘iá»u chá»‰nh.'}
+            : 'Đang ẩn lớp gợi ý — bấm "Hiện gợi ý" để xem tâm thật và mũi tên điều chỉnh.'}
         </p>
       </div>
     </div>

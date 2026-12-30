@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type {
   FindCenterAttemptRecord,
@@ -26,7 +26,7 @@ export function RecentCenterAttempts({
       data-testid="recent-attempts"
     >
       <h2 id="recent-center-attempts-heading" className={styles.recentHeading}>
-        3 lÆ°á»£t gáº§n nháº¥t
+        3 lượt gần nhất
       </h2>
       <ol className={styles.recentList}>
         {attempts.map((attempt, index) => (
@@ -38,7 +38,7 @@ export function RecentCenterAttempts({
           >
             <div className={styles.recentPrimary}>
               <span className={styles.recentError}>
-                Äá»™ lá»‡ch {attempt.formattedError} Â· R {attempt.meta.radius}
+                Độ lệch {attempt.formattedError} · R {attempt.meta.radius}
               </span>
               <span className={styles.recentDirection}>
                 {attempt.axisLabels.summaryDirection}

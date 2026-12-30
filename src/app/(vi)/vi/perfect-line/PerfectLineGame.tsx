@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -19,6 +19,7 @@ import {
   type PerfectLineController,
 } from '../../../../games/perfect-line/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { formatGenericAttemptComparison } from '../../../../lib/attemptComparison.ts';
 import styles from './PerfectLineGame.module.css';
 
@@ -39,6 +40,8 @@ const PREVENT_DEFAULT_KEYS = [
 ] as const;
 
 export function PerfectLineGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<PerfectLineController | null>(null);
   const [, setUiRevision] = useState(0);
 
@@ -78,8 +81,8 @@ export function PerfectLineGame() {
     const improvedPp = (previousBest.normalizedError - session.result.normalizedError) * 100;
     if (!Number.isFinite(improvedPp) || improvedPp <= 0) return null;
     return improvedPp < 0.01
-      ? 'ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© dÆ°á»›i 0,01 Ä‘iá»ƒm %.'
-      : `ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© ${improvedPp.toFixed(2).replace('.', ',')} Ä‘iá»ƒm %.`;
+      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 điểm %.'
+      : `Chính xác hơn kỷ lục cũ ${improvedPp.toFixed(2).replace('.', ',')} điểm %.`;
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
   const previousAttemptComparison = useMemo(() => {
@@ -152,7 +155,15 @@ export function PerfectLineGame() {
       engine={engine}
       snapshot={snapshot}
       controller={controller}
-      activeStatusLabel={state === 'PLAYING' ? (uiState.isDrawing ? 'Äang váº½' : 'A â†’ B') : undefined}
+      activeStatusLabel={
+        state === 'PLAYING'
+          ? uiState.isDrawing
+            ? isEn
+              ? 'Drawing'
+              : 'Đang vẽ'
+            : 'A → B'
+          : undefined
+      }
       onRetry={() => {
         void retry();
       }}
@@ -165,7 +176,7 @@ export function PerfectLineGame() {
         gameTitle: PERFECT_LINE_DEFINITION.title,
         formattedScore,
         feedbackText,
-        measuredSummary: `Sai sá»‘ ${formatLineDeviation(result.rawError)} Ä‘Æ¡n vá»‹`,
+        measuredSummary: `Sai số ${formatLineDeviation(result.rawError)} đơn vị`,
         accentColor: PERFECT_LINE_DEFINITION.accentColor,
       })}
       showRawErrorDescription={false}
@@ -178,8 +189,8 @@ export function PerfectLineGame() {
             attempts={recentAttempts}
             formatDetail={(attempt) =>
               attempt.isPerfect
-                ? 'Tháº³ng tuyá»‡t Ä‘á»‘i'
-                : `Sai sá»‘ ${formatLineDeviation(attempt.rawError)} Ä‘v`
+                ? 'Thẳng tuyệt đối'
+                : `Sai số ${formatLineDeviation(attempt.rawError)} đv`
             }
           />
         ) : null
@@ -188,7 +199,7 @@ export function PerfectLineGame() {
         state === 'COMPLETED' && evaluation ? (
           <div className={styles.lineSummary} data-testid="line-result-summary">
             <p className={styles.metricLine}>
-              Äá»™ lá»‡ch RMS: {formatLineDeviation(evaluation.rmsDeviation)} Â· Sai sá»‘ Ä‘áº§u mÃºt:{' '}
+              Độ lệch RMS: {formatLineDeviation(evaluation.rmsDeviation)} · Sai số đầu mút:{' '}
               {formatLineDeviation(evaluation.endpointError)}
             </p>
             <button
@@ -197,7 +208,7 @@ export function PerfectLineGame() {
               onClick={handleToggleOverlays}
               data-testid="line-overlay-toggle"
             >
-              {uiState.showOverlays ? 'áº¨n Ä‘Æ°á»ng tham chiáº¿u' : 'Hiá»‡n Ä‘Æ°á»ng tham chiáº¿u'}
+              {uiState.showOverlays ? 'Ẩn đường tham chiếu' : 'Hiện đường tham chiếu'}
             </button>
           </div>
         ) : null
@@ -213,7 +224,11 @@ export function PerfectLineGame() {
             repeatAllowedKeys={REPEAT_ALLOWED_KEYS}
             preventDefaultKeys={PREVENT_DEFAULT_KEYS}
             shouldHandleKeyDown={shouldHandleKeyDown}
-            ariaLabel="Báº£ng trÃ² chÆ¡i Váº½ Ä‘Æ°á»ng tháº³ng. Váº½ má»™t nÃ©t liÃªn tá»¥c tá»« Ä‘iá»ƒm A Ä‘áº¿n Ä‘iá»ƒm B."
+            ariaLabel={
+              isEn
+                ? 'Perfect Line game board. Draw one continuous line from point A to point B.'
+                : 'Bảng trò chơi Vẽ đường thẳng. Vẽ một nét liên tục từ điểm A đến điểm B.'
+            }
           />
         </div>
       }
@@ -227,10 +242,14 @@ export function PerfectLineGame() {
           {state === 'PLAYING' ? (
             <>
               <p className={styles.questionLead}>
-                Váº½ má»™t nÃ©t tháº³ng liÃªn tá»¥c tá»« A Ä‘áº¿n B.
+                {isEn
+                  ? 'Draw one continuous straight line from A to B.'
+                  : 'Vẽ một nét thẳng liên tục từ A đến B.'}
               </p>
               <p className={styles.keyboardHint}>
-                BÃ n phÃ­m: phÃ­m mÅ©i tÃªn di chuyá»ƒn, Space Ä‘áº·t Ä‘iá»ƒm, Enter ná»™p bÃ i (tÃ­nh nhÃ³m bÃ n phÃ­m riÃªng).
+                {isEn
+                  ? 'Keyboard: arrow keys move, Space places a point, Enter submits (separate keyboard record group).'
+                  : 'Bàn phím: phím mũi tên di chuyển, Space đặt điểm, Enter nộp bài (tính nhóm bàn phím riêng).'}
               </p>
             </>
           ) : null}

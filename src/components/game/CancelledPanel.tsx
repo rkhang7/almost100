@@ -2,15 +2,9 @@
 
 import Link from 'next/link';
 import type { CancelReason } from '../../core/engine/index.ts';
+import { getLocalizedHomePath } from '../../i18n/index.ts';
+import { useDictionary, useLocale } from '../../i18n/LocaleContext.tsx';
 import styles from './GameShell.module.css';
-
-const CANCEL_EXPLANATIONS: Readonly<Record<CancelReason, string>> = {
-  USER_CANCELLED: 'Bạn đã hủy lượt chơi này.',
-  TAB_HIDDEN: 'Lượt chơi đã bị hủy vì bạn chuyển sang tab khác.',
-  WINDOW_BLUR: 'Lượt chơi đã bị hủy vì cửa sổ mất tiêu điểm.',
-  INPUT_CHANGED: 'Lượt chơi đã bị hủy vì bạn đổi phương thức nhập giữa lượt.',
-  POINTER_CANCELLED: 'Thao tác của bạn đã bị gián đoạn.',
-};
 
 export interface CancelledPanelProps {
   readonly cancelReason: CancelReason | null;
@@ -23,31 +17,38 @@ export function CancelledPanel({
   onRetry,
   onGoHome,
 }: CancelledPanelProps) {
+  const locale = useLocale();
+  const dict = useDictionary();
+  const homePath = getLocalizedHomePath(locale);
+  const key = cancelReason ?? 'USER_CANCELLED';
   const reasonText =
-    cancelReason !== null
-      ? CANCEL_EXPLANATIONS[cancelReason]
-      : CANCEL_EXPLANATIONS.USER_CANCELLED;
+    dict.gameShell.cancelReasons[key] ??
+    dict.gameShell.cancelReasons.USER_CANCELLED;
+  const noteText =
+    locale === 'en'
+      ? 'This attempt was not recorded.'
+      : 'Kết quả lượt này không được ghi nhận.';
 
   return (
     <>
       <h2 className={styles.cancelledTitle} data-testid="cancelled-heading">
-        Lượt chơi đã hủy
+        {dict.gameShell.cancelledTitle}
       </h2>
       <div className={styles.detail} aria-live="polite" data-testid="cancelled-detail">
         <p className={styles.cancelReason}>{reasonText}</p>
-        <p className={styles.cancelNote}>Kết quả lượt này không được ghi nhận.</p>
+        <p className={styles.cancelNote}>{noteText}</p>
       </div>
       <div className={styles.actions}>
         <button type="button" className={styles.primaryBtn} onClick={onRetry}>
-          Thử lại
+          {dict.gameShell.retry}
         </button>
         {onGoHome ? (
           <button type="button" className={styles.secondaryBtn} onClick={onGoHome}>
-            Trang chủ
+            {dict.nav.home}
           </button>
         ) : (
-          <Link href="/" prefetch={false} className={styles.actionLink}>
-            Trang chủ
+          <Link href={homePath} prefetch={false} className={styles.actionLink}>
+            {dict.nav.home}
           </Link>
         )}
       </div>

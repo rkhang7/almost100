@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { getGamePath } from '../../../../lib/gameNavigation.ts';
+import { getLocalizedGamePath } from '../../../../i18n/index.ts';
+import { useDictionary, useLocale } from '../../../../i18n/LocaleContext.tsx';
 import type {
   RecordGameViewModel,
   RecordGroupViewModel,
@@ -21,7 +22,10 @@ export function RecordGameCard({
   gameVm,
   onRequestClearGroup,
 }: RecordGameCardProps) {
+  const locale = useLocale();
+  const dict = useDictionary();
   const { game, groups } = gameVm;
+  const gameTitle = dict.games[game.id]?.title ?? game.title;
   const [selectedKey, setSelectedKey] = useState<string>(
     groups[0]?.key ?? '',
   );
@@ -52,15 +56,15 @@ export function RecordGameCard({
           className={styles.gameTitleBadge}
           style={{ background: game.accentColor }}
         >
-          {game.title}
+          {gameTitle}
         </h2>
         <Link
-          href={getGamePath(game.slug)}
+          href={getLocalizedGamePath(game.slug, locale)}
           prefetch={false}
           className={styles.primaryBtnLink}
-          aria-label={`ChÆ¡i láº¡i ${game.title}`}
+          aria-label={`${dict.gameShell.playAgain} ${gameTitle}`}
         >
-          ChÆ¡i láº¡i
+          {dict.gameShell.playAgain}
         </Link>
       </div>
 

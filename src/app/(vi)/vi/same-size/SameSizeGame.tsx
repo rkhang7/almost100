@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   useCallback,
@@ -29,10 +29,13 @@ import {
   type SameSizeController,
 } from '../../../../games/same-size/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { formatGenericAttemptComparison } from '../../../../lib/attemptComparison.ts';
 import styles from './SameSizeGame.module.css';
 
 export function SameSizeGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<SameSizeController | null>(null);
   const canvasWrapRef = useRef<HTMLDivElement | null>(null);
   const initialSizeRef = useRef<{ width: number; height: number } | null>(null);
@@ -191,8 +194,8 @@ export function SameSizeGame() {
     const improvedPp = (previousBest.normalizedError - session.result.normalizedError) * 100;
     if (!Number.isFinite(improvedPp) || improvedPp <= 0) return null;
     return improvedPp < 0.01
-      ? 'ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© dÆ°á»›i 0,01 Ä‘iá»ƒm %.'
-      : `ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© ${improvedPp.toFixed(2).replace('.', ',')} Ä‘iá»ƒm %.`;
+      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 điểm %.'
+      : `Chính xác hơn kỷ lục cũ ${improvedPp.toFixed(2).replace('.', ',')} điểm %.`;
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
   const previousAttemptComparison = useMemo(() => {
@@ -226,8 +229,12 @@ export function SameSizeGame() {
       activeStatusLabel={
         state === 'PLAYING'
           ? uiState.phase === 'MEMORIZING'
-            ? 'Ghi nhá»›...'
-            : 'Chá»‰nh láº¡i'
+            ? isEn
+              ? 'Memorize...'
+              : 'Ghi nhớ...'
+            : isEn
+              ? 'Adjust'
+              : 'Chỉnh lại'
           : undefined
       }
       activeFeedbackMessage={
@@ -248,8 +255,8 @@ export function SameSizeGame() {
         feedbackText,
         measuredSummary: evaluation
           ? evaluation.isPerfect
-            ? `BÃ¡n kÃ­nh ${evaluation.targetRadius} â€” TrÃ¹ng khá»›p!`
-            : `Chá»n ${evaluation.selectedRadius} / Máº«u ${evaluation.targetRadius}`
+            ? `Bán kính ${evaluation.targetRadius} — Trùng khớp!`
+            : `Chọn ${evaluation.selectedRadius} / Mẫu ${evaluation.targetRadius}`
           : result.summaryText,
         accentColor: SAME_SIZE_DEFINITION.accentColor,
       })}
@@ -265,8 +272,8 @@ export function SameSizeGame() {
             attempts={recentAttempts}
             formatDetail={(attempt) =>
               attempt.isPerfect
-                ? 'TrÃ¹ng khá»›p tuyá»‡t Ä‘á»‘i'
-                : `Lá»‡ch ${Math.round(attempt.rawError)} Ä‘Æ¡n vá»‹`
+                ? 'Trùng khớp tuyệt đối'
+                : `Lệch ${Math.round(attempt.rawError)} đơn vị`
             }
           />
         ) : null
@@ -283,11 +290,11 @@ export function SameSizeGame() {
             <div className={styles.legendRow}>
               <span className={styles.legendChip}>
                 <span className={styles.swatchSolid} aria-hidden="true" />
-                HÃ¬nh báº¡n chá»n
+                Hình bạn chọn
               </span>
               <span className={styles.legendChip}>
                 <span className={styles.swatchDashed} aria-hidden="true" />
-                HÃ¬nh máº«u gá»‘c
+                Hình mẫu gốc
               </span>
             </div>
             <button
@@ -296,7 +303,7 @@ export function SameSizeGame() {
               onClick={handleToggleOverlay}
               data-testid="same-size-overlay-toggle"
             >
-              {uiState.showOverlay ? 'áº¨n vÃ²ng tham chiáº¿u' : 'Hiá»‡n vÃ²ng tham chiáº¿u'}
+              {uiState.showOverlay ? 'Ẩn vòng tham chiếu' : 'Hiện vòng tham chiếu'}
             </button>
           </div>
         ) : null
@@ -314,7 +321,11 @@ export function SameSizeGame() {
               definition={SAME_SIZE_DEFINITION}
               surfaceBackground="#fffdf6"
               tabIndex={0}
-              ariaLabel="Báº£ng trÃ² chÆ¡i Ghi nhá»› kÃ­ch thÆ°á»›c. Quan sÃ¡t hÃ¬nh trÃ²n máº«u trong 2 giÃ¢y rá»“i chá»‰nh kÃ­ch thÆ°á»›c hÃ¬nh trÃ²n má»›i."
+              ariaLabel={
+                isEn
+                  ? 'Same Size game board. Observe the target circle for 2 seconds, then adjust the new circle size.'
+                  : 'Bảng trò chơi Ghi nhớ kích thước. Quan sát hình tròn mẫu trong 2 giây rồi chỉnh kích thước hình tròn mới.'
+              }
             />
           </div>
 
@@ -324,7 +335,9 @@ export function SameSizeGame() {
                 htmlFor="same-size-radius-slider"
                 className={styles.sliderLabel}
               >
-                <span>KÃ­ch thÆ°á»›c hÃ¬nh trÃ²n cá»§a báº¡n</span>
+                <span>
+                  {isEn ? 'Your circle size' : 'Kích thước hình tròn của bạn'}
+                </span>
               </label>
               <input
                 id="same-size-radius-slider"
@@ -337,10 +350,16 @@ export function SameSizeGame() {
                 onKeyDown={handleSliderKeyDown}
                 className={styles.sliderInput}
                 data-testid="same-size-slider"
-                aria-label="Äiá»u chá»‰nh kÃ­ch thÆ°á»›c hÃ¬nh trÃ²n"
+                aria-label={
+                  isEn
+                    ? 'Adjust circle size'
+                    : 'Điều chỉnh kích thước hình tròn'
+                }
               />
               <p className={styles.keyboardHint}>
-                BÃ n phÃ­m: phÃ­m mÅ©i tÃªn chá»‰nh Â±1 Ä‘Æ¡n vá»‹, Shift + mÅ©i tÃªn chá»‰nh Â±10 Ä‘Æ¡n vá»‹, Enter xÃ¡c nháº­n.
+                {isEn
+                  ? 'Keyboard: arrow keys adjust ±1 unit, Shift + arrows adjust ±10 units, Enter confirms.'
+                  : 'Bàn phím: phím mũi tên chỉnh ±1 đơn vị, Shift + mũi tên chỉnh ±10 đơn vị, Enter xác nhận.'}
               </p>
             </div>
           ) : null}

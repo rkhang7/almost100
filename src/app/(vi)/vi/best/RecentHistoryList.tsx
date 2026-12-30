@@ -1,5 +1,6 @@
-﻿'use client';
+'use client';
 
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import type { RecordAttemptEntry } from '../../../../lib/records.ts';
 import styles from './PersonalRecords.module.css';
 
@@ -12,6 +13,8 @@ export function RecentHistoryList({
   gameId,
   history,
 }: RecentHistoryListProps) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   if (history.length === 0) {
     return null;
   }
@@ -19,7 +22,9 @@ export function RecentHistoryList({
   return (
     <div className={styles.historySection}>
       <h3 className={styles.historyHeading}>
-        Lá»‹ch sá»­ gáº§n nháº¥t ({history.length}/20 lÆ°á»£t)
+        {isEn
+          ? `Recent history (${history.length}/20 attempts)`
+          : `Lịch sử gần nhất (${history.length}/20 lượt)`}
       </h3>
       <ol
         className={styles.historyList}
@@ -28,7 +33,7 @@ export function RecentHistoryList({
         {history.map((entry, index) => {
           const conciseDetail =
             entry.details.details.length > 0
-              ? ` Â· ${entry.details.details[0].label}: ${entry.details.details[0].value}`
+              ? ` · ${entry.details.details[0].label}: ${entry.details.details[0].value}`
               : '';
 
           return (
@@ -43,7 +48,9 @@ export function RecentHistoryList({
                   {entry.details.formattedScore}
                 </strong>
                 {entry.isCurrentBest ? (
-                  <span className={styles.historyBestPill}>Ká»· lá»¥c</span>
+                  <span className={styles.historyBestPill}>
+                    {isEn ? 'Best' : 'Kỷ lục'}
+                  </span>
                 ) : null}
                 <span className={styles.historyError}>
                   {entry.details.primaryErrorLabel}:{' '}

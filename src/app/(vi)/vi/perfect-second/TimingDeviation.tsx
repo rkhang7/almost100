@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   buildTimingChartModel,
@@ -27,7 +27,7 @@ export function TimingDeviation({
         : `${styles.directionBadge} ${styles.directionLate}`;
 
   const directionPrefix =
-    direction === 'exact' ? 'â˜…' : direction === 'early' ? 'â–²' : 'â–¼';
+    direction === 'exact' ? '★' : direction === 'early' ? '▲' : '▼';
 
   const chart =
     typeof deltaMs === 'number' && Number.isFinite(deltaMs)
@@ -55,7 +55,7 @@ export function TimingDeviation({
           <span className={styles.elapsedChip} data-testid="measured-elapsed">
             {formattedElapsed}
           </span>
-          <span className={styles.targetChip}>Má»¥c tiÃªu 10,000 s</span>
+          <span className={styles.targetChip}>Mục tiêu 10,000 s</span>
         </div>
         <span
           className={badgeClass}
@@ -140,7 +140,7 @@ export function TimingDeviation({
               fill="#1e40af"
               textAnchor="start"
             >
-              Sá»›m
+              Sớm
             </text>
             <text
               x={centerX}
@@ -160,7 +160,7 @@ export function TimingDeviation({
               fill="#9a3412"
               textAnchor="end"
             >
-              Muá»™n
+              Muộn
             </text>
 
             {/* Measured marker */}

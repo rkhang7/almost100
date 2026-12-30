@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -24,7 +24,7 @@ const DEFAULT_CANVAS_CSS_SIZE = 180;
 
 /**
  * High-DPI vector precision magnifier supporting Auto framing (default) and
- * manual zoom levels (2Ã—â€“32Ã—). Redraws only when state or size changes.
+ * manual zoom levels (2×–32×). Redraws only when state or size changes.
  */
 export function CircleMagnifierPanel({
   evaluation,
@@ -150,11 +150,11 @@ export function CircleMagnifierPanel({
       >
         <div className={styles.magnifierHeader}>
           <h2 id="circle-magnifier-heading" className={styles.magnifierTitle}>
-            Cáº­n cáº£nh sai lá»‡ch
+            Cận cảnh sai lệch
           </h2>
         </div>
         <p className={styles.magnifierNotice} data-testid="circle-magnifier-perfect">
-          ÄÃºng tÃ¢m vÃ  khÃ©p kÃ­n tuyá»‡t Ä‘á»‘i â€” khÃ´ng cÃ³ sai lá»‡ch cáº§n phÃ³ng Ä‘áº¡i.
+          Đúng tâm và khép kín tuyệt đối — không có sai lệch cần phóng đại.
         </p>
       </section>
     );
@@ -172,7 +172,7 @@ export function CircleMagnifierPanel({
     >
       <div className={styles.magnifierHeader}>
         <h2 id="circle-magnifier-heading" className={styles.magnifierTitle}>
-          Cáº­n cáº£nh sai lá»‡ch
+          Cận cảnh sai lệch
         </h2>
         <span className={styles.magnifierZoomBadge} data-testid="circle-magnifier-zoom-label">
           {zoomLabel}
@@ -182,7 +182,7 @@ export function CircleMagnifierPanel({
       <div
         className={styles.zoomBtnRow}
         role="group"
-        aria-label="Chá»n má»©c phÃ³ng Ä‘áº¡i"
+        aria-label="Chọn mức phóng đại"
       >
         <button
           type="button"
@@ -191,7 +191,7 @@ export function CircleMagnifierPanel({
           data-testid="circle-zoom-auto"
           onClick={() => onChangeZoomMode('auto')}
         >
-          Tá»± Ä‘á»™ng
+          Tự động
         </button>
         {CIRCLE_MAGNIFIER_ZOOM_LEVELS.map((level) => {
           const active = zoomMode === level;
@@ -204,7 +204,7 @@ export function CircleMagnifierPanel({
               data-testid={`circle-zoom-${level}x`}
               onClick={() => onChangeZoomMode(level)}
             >
-              {level}Ã—
+              {level}×
             </button>
           );
         })}
@@ -216,7 +216,7 @@ export function CircleMagnifierPanel({
             ref={canvasRef}
             className={styles.magnifierCanvas}
             role="img"
-            aria-label={`áº¢nh phÃ³ng Ä‘áº¡i ${zoomLabel} táº¡i ${visualFocus.summaryLabel}`}
+            aria-label={`Ảnh phóng đại ${zoomLabel} tại ${visualFocus.summaryLabel}`}
             data-testid="circle-magnifier-canvas"
           />
         </div>
@@ -241,7 +241,7 @@ export function CircleMagnifierPanel({
           ) : null}
           {visualFocus.gapLength > 0 && visualFocus.kind === 'worst-deviation' ? (
             <p className={styles.magnifierMeta}>
-              Khe há»Ÿ hai Ä‘áº§u: {formatCircleUnits(visualFocus.gapLength)} Ä‘Æ¡n vá»‹.
+              Khe hở hai đầu: {formatCircleUnits(visualFocus.gapLength)} đơn vị.
             </p>
           ) : null}
 
@@ -249,7 +249,7 @@ export function CircleMagnifierPanel({
           viewport?.visibilityStatus === 'actual-offscreen' ? (
             <div className={styles.magnifierTinyNote} data-testid="circle-magnifier-offscreen-note">
               <p style={{ margin: '0 0 6px' }}>
-                Äiá»ƒm chuáº©n náº±m ngoÃ i vÃ¹ng phÃ³ng Ä‘áº¡i. Chá»n Tá»± Ä‘á»™ng Ä‘á»ƒ xem cáº£ hai Ä‘iá»ƒm.
+                Điểm chuẩn nằm ngoài vùng phóng đại. Chọn Tự động để xem cả hai điểm.
               </p>
               <button
                 type="button"
@@ -257,24 +257,24 @@ export function CircleMagnifierPanel({
                 data-testid="circle-zoom-return-auto"
                 onClick={() => onChangeZoomMode('auto')}
               >
-                Vá» Tá»± Ä‘á»™ng
+                Về Tự động
               </button>
             </div>
           ) : null}
 
           {viewport?.visibilityStatus === 'max-zoom-too-small' ? (
             <p className={styles.magnifierTinyNote} data-testid="circle-magnifier-tiny-note">
-              ÄÃ£ Ä‘áº¡t giá»›i háº¡n phÃ³ng Ä‘áº¡i an toÃ n. Sai lá»‡ch quÃ¡ nhá» Ä‘á»ƒ phÃ¢n biá»‡t á»Ÿ má»©c phÃ³ng Ä‘áº¡i nÃ y.
+              Đã đạt giới hạn phóng đại an toàn. Sai lệch quá nhỏ để phân biệt ở mức phóng đại này.
             </p>
           ) : viewport?.visibilityStatus === 'too-small' ? (
             <p className={styles.magnifierTinyNote} data-testid="circle-magnifier-tiny-note">
-              Sai lá»‡ch quÃ¡ nhá» Ä‘á»ƒ phÃ¢n biá»‡t á»Ÿ má»©c phÃ³ng Ä‘áº¡i nÃ y.
+              Sai lệch quá nhỏ để phân biệt ở mức phóng đại này.
             </p>
           ) : null}
 
           {!showOverlays ? (
             <p className={styles.magnifierHint}>
-              Äang áº©n lá»›p gá»£i Ã½ â€” báº¥m &ldquo;Hiá»‡n gá»£i Ã½&rdquo; Ä‘á»ƒ Ä‘á»‘i chiáº¿u vÃ²ng chuáº©n.
+              Đang ẩn lớp gợi ý — bấm &ldquo;Hiện gợi ý&rdquo; để đối chiếu vòng chuẩn.
             </p>
           ) : null}
         </div>

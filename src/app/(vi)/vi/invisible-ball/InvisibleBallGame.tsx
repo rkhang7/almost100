@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   useCallback,
@@ -31,10 +31,13 @@ import {
   type InvisibleBallController,
 } from '../../../../games/invisible-ball/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { formatGenericAttemptComparison } from '../../../../lib/attemptComparison.ts';
 import styles from './InvisibleBallGame.module.css';
 
 export function InvisibleBallGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<InvisibleBallController | null>(null);
   const ignorePointerClickRef = useRef(false);
   const suppressTrailingDocumentClickRef = useRef(false);
@@ -192,8 +195,8 @@ export function InvisibleBallGame() {
     const improvedPp = (previousBest.normalizedError - session.result.normalizedError) * 100;
     if (!Number.isFinite(improvedPp) || improvedPp <= 0) return null;
     return improvedPp < 0.01
-      ? 'ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© dÆ°á»›i 0,01 Ä‘iá»ƒm %.'
-      : `ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© ${improvedPp.toFixed(2).replace('.', ',')} Ä‘iá»ƒm %.`;
+      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 điểm %.'
+      : `Chính xác hơn kỷ lục cũ ${improvedPp.toFixed(2).replace('.', ',')} điểm %.`;
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
   const previousAttemptComparison = useMemo(() => {
@@ -228,8 +231,12 @@ export function InvisibleBallGame() {
       activeStatusLabel={
         state === 'PLAYING'
           ? uiState.phase === 'OCCLUDED_MOTION'
-            ? 'Sau mÃ n che'
-            : 'Äang lÄƒn'
+            ? isEn
+              ? 'Hidden'
+              : 'Sau màn che'
+            : isEn
+              ? 'Rolling'
+              : 'Đang lăn'
           : undefined
       }
       activeFeedbackMessage={
@@ -251,8 +258,8 @@ export function InvisibleBallGame() {
         feedbackText,
         measuredSummary: evaluation
           ? evaluation.isPerfect
-            ? 'ÄÃºng tÃ¢m bÃ³ng!'
-            : `${evaluation.signedErrorMs < 0 ? 'Sá»›m' : 'Muá»™n'} ${formatHiddenTimingMs(evaluation.rawErrorMs)}`
+            ? 'Đúng tâm bóng!'
+            : `${evaluation.signedErrorMs < 0 ? 'Sớm' : 'Muộn'} ${formatHiddenTimingMs(evaluation.rawErrorMs)}`
           : result.summaryText,
         accentColor: INVISIBLE_BALL_DEFINITION.accentColor,
       })}
@@ -266,8 +273,8 @@ export function InvisibleBallGame() {
             attempts={recentAttempts}
             formatDetail={(attempt) =>
               attempt.isPerfect
-                ? 'ÄÃºng tÃ¢m bÃ³ng'
-                : `Lá»‡ch ${formatHiddenTimingMs(attempt.rawError)}`
+                ? 'Đúng tâm bóng'
+                : `Lệch ${formatHiddenTimingMs(attempt.rawError)}`
             }
           />
         ) : null
@@ -277,8 +284,8 @@ export function InvisibleBallGame() {
           <div className={styles.resultSummary} data-testid="invisible-ball-summary">
             <p className={styles.metricLine}>
               {evaluation.isPerfect
-                ? 'Báº¡n dá»«ng chÃ­nh xÃ¡c tuyá»‡t Ä‘á»‘i!'
-                : `Báº¡n báº¥m ${evaluation.signedErrorMs < 0 ? 'sá»›m' : 'muá»™n'} ${formatHiddenTimingMs(evaluation.rawErrorMs)}`}
+                ? 'Bạn dừng chính xác tuyệt đối!'
+                : `Bạn bấm ${evaluation.signedErrorMs < 0 ? 'sớm' : 'muộn'} ${formatHiddenTimingMs(evaluation.rawErrorMs)}`}
             </p>
             <div className={styles.actionRow}>
               <button
@@ -288,7 +295,7 @@ export function InvisibleBallGame() {
                 disabled={uiState.isReplaying}
                 data-testid="invisible-ball-replay-btn"
               >
-                {uiState.isReplaying ? 'Äang phÃ¡t láº¡i...' : 'PhÃ¡t láº¡i mÃ´ phá»ng'}
+                {uiState.isReplaying ? 'Đang phát lại...' : 'Phát lại mô phỏng'}
               </button>
               <button
                 type="button"
@@ -296,7 +303,7 @@ export function InvisibleBallGame() {
                 onClick={handleToggleReveal}
                 data-testid="invisible-ball-reveal-toggle"
               >
-                {uiState.revealHidden ? 'áº¨n Ä‘Æ°á»ng bÃ³ng' : 'Hiá»‡n Ä‘Æ°á»ng bÃ³ng'}
+                {uiState.revealHidden ? 'Ẩn đường bóng' : 'Hiện đường bóng'}
               </button>
             </div>
           </div>
@@ -310,7 +317,11 @@ export function InvisibleBallGame() {
             definition={INVISIBLE_BALL_DEFINITION}
             surfaceBackground="#f0f9ff"
             tabIndex={0}
-            ariaLabel="Báº£ng trÃ² chÆ¡i Quáº£ bÃ³ng vÃ´ hÃ¬nh. Nháº¥n nÃºt Báº¯t Ä‘áº§u rá»“i nháº¥n Dá»«ng bÃ³ng khi tÃ¢m bÃ³ng cháº¡m váº¡ch Ä‘Ã­ch."
+            ariaLabel={
+              isEn
+                ? 'Invisible Ball game board. Press Start, then Stop Ball when the ball center crosses the target line.'
+                : 'Bảng trò chơi Quả bóng vô hình. Nhấn nút Bắt đầu rồi nhấn Dừng bóng khi tâm bóng chạm vạch đích.'
+            }
           />
         </div>
       }

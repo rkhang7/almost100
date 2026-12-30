@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { GameState } from '../../../../core/engine/index.ts';
@@ -33,21 +33,21 @@ export function TimerSurface({
   onPointerCancel,
 }: TimerSurfaceProps) {
   let centerMain = '10,000 s';
-  let centerSub = 'Má»¥c tiÃªu 10 giÃ¢y';
-  let ariaLabel = 'Äá»“ng há»“ má»¥c tiÃªu 10,000 s, sáºµn sÃ ng báº¯t Ä‘áº§u';
+  let centerSub = 'Mục tiêu 10 giây';
+  let ariaLabel = 'Đồng hồ mục tiêu 10,000 s, sẵn sàng bắt đầu';
 
   if (state === 'PLAYING') {
     centerMain = '?';
-    centerSub = 'Äang áº©n Ä‘á»“ng há»“';
-    ariaLabel = 'Äá»“ng há»“ Ä‘ang áº©n trong khi báº¡n tá»± Ä‘áº¿m 10 giÃ¢y';
+    centerSub = 'Đang ẩn đồng hồ';
+    ariaLabel = 'Đồng hồ đang ẩn trong khi bạn tự đếm 10 giây';
   } else if (state === 'COMPLETED' && formattedElapsed !== null) {
     centerMain = formattedElapsed;
-    centerSub = 'Má»¥c tiÃªu 10,000 s';
-    ariaLabel = `Äá»“ng há»“ dá»«ng á»Ÿ ${formattedElapsed}`;
+    centerSub = 'Mục tiêu 10,000 s';
+    ariaLabel = `Đồng hồ dừng ở ${formattedElapsed}`;
   } else if (state === 'CANCELLED') {
-    centerMain = 'â€”';
-    centerSub = 'LÆ°á»£t chÆ¡i Ä‘Ã£ há»§y';
-    ariaLabel = 'Äá»“ng há»“ Ä‘Ã£ dá»«ng do lÆ°á»£t chÆ¡i bá»‹ há»§y';
+    centerMain = '—';
+    centerSub = 'Lượt chơi đã hủy';
+    ariaLabel = 'Đồng hồ đã dừng do lượt chơi bị hủy';
   }
 
   const mainFontSize =

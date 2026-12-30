@@ -1,5 +1,6 @@
-﻿'use client';
+'use client';
 
+import { useDictionary, useLocale } from '../../../../i18n/LocaleContext.tsx';
 import type { RecordGroupViewModel } from '../../../../lib/records.ts';
 import styles from './PersonalRecords.module.css';
 
@@ -14,6 +15,9 @@ export function PersonalBestSummary({
   groupVm,
   onRequestClearGroup,
 }: PersonalBestSummaryProps) {
+  const locale = useLocale();
+  const dict = useDictionary();
+  const isEn = locale === 'en';
   const { best, group, inputLabel, difficultyLabel, bestOutsideRecentHistory } =
     groupVm;
 
@@ -22,6 +26,8 @@ export function PersonalBestSummary({
   }
 
   const showDifficultyTag = group.difficulty !== 'standard';
+  const localizedInputLabel =
+    dict.records.inputLabels[group.inputType] ?? inputLabel;
 
   return (
     <div
@@ -30,7 +36,7 @@ export function PersonalBestSummary({
     >
       <div className={styles.bestTopRow}>
         <div className={styles.bestScoreGroup}>
-          <span className={styles.bestEyebrow}>Ká»· lá»¥c tá»‘t nháº¥t</span>
+          <span className={styles.bestEyebrow}>{dict.records.bestScore}</span>
           <strong
             className={styles.bestScoreValue}
             data-testid={`best-score-${gameId}`}
@@ -41,10 +47,12 @@ export function PersonalBestSummary({
 
         <div className={styles.bestMetaTags}>
           <span className={styles.metaTag} data-testid={`best-input-${gameId}`}>
-            {inputLabel}
+            {localizedInputLabel}
           </span>
           {showDifficultyTag ? (
-            <span className={styles.metaTag}>Äá»™ khÃ³: {difficultyLabel}</span>
+            <span className={styles.metaTag}>
+              {isEn ? `Difficulty: ${difficultyLabel}` : `Độ khó: ${difficultyLabel}`}
+            </span>
           ) : null}
           <span className={styles.metaTag} data-testid={`best-time-${gameId}`}>
             {best.playedAtFormatted}
@@ -77,17 +85,19 @@ export function PersonalBestSummary({
           className={styles.independentNote}
           data-testid={`best-independent-note-${gameId}`}
         >
-          Ká»· lá»¥c cao nháº¥t váº«n Ä‘Æ°á»£c giá»¯ Ä‘á»™c láº­p ngoÃ i danh sÃ¡ch 20 lÆ°á»£t gáº§n nháº¥t.
+          {isEn
+            ? 'Your highest personal best is kept separately outside the 20 most recent attempts.'
+            : 'Kỷ lục cao nhất vẫn được giữ độc lập ngoài danh sách 20 lượt gần nhất.'}
         </p>
       ) : null}
 
       <div className={styles.bestFooterRow}>
         <details className={styles.techDetails}>
-          <summary>ThÃ´ng tin ká»¹ thuáº­t</summary>
+          <summary>{isEn ? 'Technical details' : 'Thông tin kỹ thuật'}</summary>
           <p className={styles.techDetailsBody}>
-            MÃ£ trÃ² chÆ¡i: {group.gameId} Â· Luáº­t v{group.rulesVersion} Â· Cháº¥m
-            Ä‘iá»ƒm v{group.scoringVersion} Â· Äá»™ khÃ³: {difficultyLabel} Â· ÄÆ¡n vá»‹:{' '}
-            {group.unit}
+            {isEn
+              ? `Game ID: ${group.gameId} · Rules v${group.rulesVersion} · Scoring v${group.scoringVersion} · Difficulty: ${difficultyLabel} · Unit: ${group.unit}`
+              : `Mã trò chơi: ${group.gameId} · Luật v${group.rulesVersion} · Chấm điểm v${group.scoringVersion} · Độ khó: ${difficultyLabel} · Đơn vị: ${group.unit}`}
           </p>
         </details>
 
@@ -97,7 +107,7 @@ export function PersonalBestSummary({
           data-testid={`clear-group-btn-${gameId}`}
           onClick={() => onRequestClearGroup(groupVm)}
         >
-          XÃ³a nhÃ³m nÃ y
+          {dict.records.clearGroup}
         </button>
       </div>
     </div>

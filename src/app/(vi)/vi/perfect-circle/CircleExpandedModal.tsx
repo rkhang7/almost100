@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import {
@@ -221,7 +221,7 @@ export function CircleExpandedModal({
         <div className={styles.modalHeader}>
           <div className={styles.modalTitleGroup}>
             <h2 id="circle-expanded-title" className={styles.modalTitle}>
-              Xem lá»›n nÃ©t váº½
+              Xem lớn nét vẽ
             </h2>
             <span className={styles.modalScoreBadge} data-testid="circle-expanded-score">
               {formattedScore}
@@ -235,7 +235,7 @@ export function CircleExpandedModal({
               data-testid="circle-expanded-overlay-toggle"
               onClick={onToggleOverlays}
             >
-              {showOverlays ? 'áº¨n gá»£i Ã½' : 'Hiá»‡n gá»£i Ã½'}
+              {showOverlays ? 'Ẩn gợi ý' : 'Hiện gợi ý'}
             </button>
             <button
               ref={closeBtnRef}
@@ -244,7 +244,7 @@ export function CircleExpandedModal({
               data-testid="circle-expanded-close"
               onClick={onClose}
             >
-              ÄÃ³ng
+              Đóng
             </button>
           </div>
         </div>
@@ -254,7 +254,7 @@ export function CircleExpandedModal({
             ref={canvasRef}
             className={styles.modalCanvas}
             role="img"
-            aria-label={`Báº£n xem lá»›n vÃ²ng trÃ²n Ä‘áº¡t ${formattedScore}. ${visualFocus.summaryLabel}`}
+            aria-label={`Bản xem lớn vòng tròn đạt ${formattedScore}. ${visualFocus.summaryLabel}`}
             data-testid="circle-expanded-canvas"
           />
         </div>

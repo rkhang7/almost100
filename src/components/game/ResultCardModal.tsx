@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useLocale } from '../../i18n/LocaleContext.tsx';
 import type { ResultCardData } from '../../lib/resultCardCanvas.ts';
 import { shareFileViaNativeApi } from '../../lib/shareResult.ts';
 import styles from './GameShell.module.css';
@@ -23,6 +24,8 @@ export function ResultCardModal({
   onClose,
   returnFocusRef,
 }: ResultCardModalProps) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -53,14 +56,18 @@ export function ResultCardModal({
         if (cancelled) {
           return;
         }
-        setStatusMessage('Không thể tạo ảnh kết quả. Vui lòng thử lại.');
+        setStatusMessage(
+          isEn
+            ? 'Could not generate result image. Please try again.'
+            : 'Không thể tạo ảnh kết quả. Vui lòng thử lại.',
+        );
         setLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [open, cardData]);
+  }, [open, cardData, isEn]);
 
   useEffect(() => {
     if (!open) {
@@ -100,7 +107,11 @@ export function ResultCardModal({
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setStatusMessage('Đã tải thẻ kết quả PNG (1080×1080).');
+    setStatusMessage(
+      isEn
+        ? 'Downloaded PNG result card (1080×1080).'
+        : 'Đã tải thẻ kết quả PNG (1080×1080).',
+    );
   };
 
   const handleShareOrDownload = async (): Promise<void> => {
@@ -112,12 +123,16 @@ export function ResultCardModal({
       blob,
       filename,
       `Almost100 — ${cardData.gameTitle}`,
-      `Tôi đạt ${cardData.formattedScore}!`,
+      isEn
+        ? `I scored ${cardData.formattedScore}!`
+        : `Tôi đạt ${cardData.formattedScore}!`,
     );
     if (outcome === 'shared') {
-      setStatusMessage('Đã chia sẻ thẻ kết quả!');
+      setStatusMessage(
+        isEn ? 'Result card shared!' : 'Đã chia sẻ thẻ kết quả!',
+      );
     } else if (outcome === 'cancelled') {
-      setStatusMessage('Đã hủy chia sẻ.');
+      setStatusMessage(isEn ? 'Sharing cancelled.' : 'Đã hủy chia sẻ.');
     } else {
       triggerDownload();
     }
@@ -137,11 +152,19 @@ export function ResultCardModal({
         className={styles.cardModalDialog}
         role="dialog"
         aria-modal="true"
-        aria-label="Xem trước thẻ thành tích Almost100"
+        aria-label={
+          isEn
+            ? 'Almost100 achievement card preview'
+            : 'Xem trước thẻ thành tích Almost100'
+        }
         data-testid="result-card-modal"
       >
         <div className={styles.cardModalHeader}>
-          <h2 className={styles.cardModalTitle}>Thẻ thành tích (1080×1080)</h2>
+          <h2 className={styles.cardModalTitle}>
+            {isEn
+              ? 'Achievement card (1080×1080)'
+              : 'Thẻ thành tích (1080×1080)'}
+          </h2>
           <button
             ref={closeBtnRef}
             type="button"
@@ -149,18 +172,24 @@ export function ResultCardModal({
             onClick={onClose}
             data-testid="result-card-close-btn"
           >
-            Đóng
+            {isEn ? 'Close' : 'Đóng'}
           </button>
         </div>
 
         <div className={styles.cardModalPreview}>
           {loading ? (
-            <p className={styles.detail}>Đang tạo ảnh…</p>
+            <p className={styles.detail}>
+              {isEn ? 'Generating image…' : 'Đang tạo ảnh…'}
+            </p>
           ) : dataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={dataUrl}
-              alt={`Thẻ thành tích ${cardData.gameTitle} đạt ${cardData.formattedScore}`}
+              alt={
+                isEn
+                  ? `Achievement card for ${cardData.gameTitle} scoring ${cardData.formattedScore}`
+                  : `Thẻ thành tích ${cardData.gameTitle} đạt ${cardData.formattedScore}`
+              }
               className={styles.cardModalImage}
               data-testid="result-card-preview-img"
             />
@@ -186,7 +215,7 @@ export function ResultCardModal({
             onClick={triggerDownload}
             data-testid="result-card-download-btn"
           >
-            Tải ảnh PNG
+            {isEn ? 'Download PNG' : 'Tải ảnh PNG'}
           </button>
           <button
             type="button"
@@ -197,7 +226,7 @@ export function ResultCardModal({
             }}
             data-testid="result-card-share-btn"
           >
-            Chia sẻ ảnh
+            {isEn ? 'Share image' : 'Chia sẻ ảnh'}
           </button>
         </div>
       </div>

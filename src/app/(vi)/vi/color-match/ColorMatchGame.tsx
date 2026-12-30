@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   useCallback,
@@ -29,16 +29,19 @@ import {
   type ColorMatchController,
 } from '../../../../games/color-match/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { formatGenericAttemptComparison } from '../../../../lib/attemptComparison.ts';
 import styles from './ColorMatchGame.module.css';
 
 const CHANNELS = [
-  { key: 'r' as const, label: 'Äá» (R)', inputClass: styles.sliderInputRed },
-  { key: 'g' as const, label: 'Xanh lÃ¡ (G)', inputClass: styles.sliderInputGreen },
-  { key: 'b' as const, label: 'Xanh dÆ°Æ¡ng (B)', inputClass: styles.sliderInputBlue },
+  { key: 'r' as const, label: 'Đỏ (R)', inputClass: styles.sliderInputRed },
+  { key: 'g' as const, label: 'Xanh lá (G)', inputClass: styles.sliderInputGreen },
+  { key: 'b' as const, label: 'Xanh dương (B)', inputClass: styles.sliderInputBlue },
 ];
 
 export function ColorMatchGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<ColorMatchController | null>(null);
   const [, setUiRevision] = useState(0);
 
@@ -110,8 +113,8 @@ export function ColorMatchGame() {
     const improved = previousBest.rawError - session.result.rawError;
     if (!Number.isFinite(improved) || improved <= 0) return null;
     return improved < 0.01
-      ? 'ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© dÆ°á»›i 0,01 Ä‘Æ¡n vá»‹ RGB.'
-      : `ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© ${formatRgbDistance(improved)} Ä‘Æ¡n vá»‹ RGB.`;
+      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 đơn vị RGB.'
+      : `Chính xác hơn kỷ lục cũ ${formatRgbDistance(improved)} đơn vị RGB.`;
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
   const previousAttemptComparison = useMemo(() => {
@@ -125,7 +128,7 @@ export function ColorMatchGame() {
     }
     return formatGenericAttemptComparison(
       comparePreviousAttempt(session.result, previousAttempt),
-      { formatRawDelta: (abs) => `${formatRgbDistance(abs)} Ä‘Æ¡n vá»‹ RGB` },
+      { formatRawDelta: (abs) => `${formatRgbDistance(abs)} đơn vị RGB` },
     );
   }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
 
@@ -163,8 +166,8 @@ export function ColorMatchGame() {
         feedbackText,
         measuredSummary: evaluation
           ? evaluation.isPerfect
-            ? `${evaluation.targetHex} â€” TrÃ¹ng khá»›p 100%!`
-            : `${evaluation.selectedHex} so vá»›i ${evaluation.targetHex}`
+            ? `${evaluation.targetHex} — Trùng khớp 100%!`
+            : `${evaluation.selectedHex} so với ${evaluation.targetHex}`
           : result.summaryText,
         accentColor: COLOR_MATCH_DEFINITION.accentColor,
         targetHex: evaluation?.targetHex ?? null,
@@ -182,8 +185,8 @@ export function ColorMatchGame() {
             attempts={recentAttempts}
             formatDetail={(attempt) =>
               attempt.isPerfect
-                ? 'TrÃ¹ng khá»›p tuyá»‡t Ä‘á»‘i'
-                : `Lá»‡ch ${formatRgbDistance(attempt.rawError)} Ä‘v RGB`
+                ? 'Trùng khớp tuyệt đối'
+                : `Lệch ${formatRgbDistance(attempt.rawError)} đv RGB`
             }
           />
         ) : null
@@ -200,7 +203,7 @@ export function ColorMatchGame() {
                 }}
                 data-testid="color-match-target-reveal"
               >
-                <span>Máº«u</span>
+                <span>Mẫu</span>
                 <span>{evaluation.targetHex}</span>
                 <span>
                   rgb({evaluation.target.r}, {evaluation.target.g},{' '}
@@ -215,7 +218,7 @@ export function ColorMatchGame() {
                 }}
                 data-testid="color-match-selected-reveal"
               >
-                <span>Báº¡n chá»n</span>
+                <span>Bạn chọn</span>
                 <span>{evaluation.selectedHex}</span>
                 <span>
                   rgb({evaluation.selected.r}, {evaluation.selected.g},{' '}
@@ -236,7 +239,7 @@ export function ColorMatchGame() {
             ) : null}
 
             <p className={styles.disclaimer}>
-              ÄÃ¢y lÃ  thá»­ thÃ¡ch khá»›p mÃ£ mÃ u RGB, khÃ´ng pháº£i bÃ i kiá»ƒm tra thá»‹ giÃ¡c y khoa.
+              Đây là thử thách khớp mã màu RGB, không phải bài kiểm tra thị giác y khoa.
             </p>
           </div>
         ) : null
@@ -245,22 +248,34 @@ export function ColorMatchGame() {
         <div className={styles.boardStage}>
           <div className={styles.swatchPair}>
             <div className={styles.swatchCard}>
-              <span className={styles.swatchLabel}>MÃ u máº«u</span>
+              <span className={styles.swatchLabel}>
+                {isEn ? 'Target color' : 'Màu mẫu'}
+              </span>
               <div
                 className={styles.swatchBox}
                 style={{ backgroundColor: targetCss }}
                 role="img"
-                aria-label="Ã” mÃ u máº«u sRGB cáº§n pha theo"
+                aria-label={
+                  isEn
+                    ? 'Target sRGB color swatch to match'
+                    : 'Ô màu mẫu sRGB cần pha theo'
+                }
                 data-testid="color-match-target-swatch"
               />
             </div>
             <div className={styles.swatchCard}>
-              <span className={styles.swatchLabel}>MÃ u cá»§a báº¡n</span>
+              <span className={styles.swatchLabel}>
+                {isEn ? 'Your color' : 'Màu của bạn'}
+              </span>
               <div
                 className={styles.swatchBox}
                 style={{ backgroundColor: selectedCss }}
                 role="img"
-                aria-label={`Ã” mÃ u báº¡n Ä‘ang pha: Ä‘á» ${uiState.selected.r}, xanh lÃ¡ ${uiState.selected.g}, xanh dÆ°Æ¡ng ${uiState.selected.b}`}
+                aria-label={
+                  isEn
+                    ? `Your mixed color: red ${uiState.selected.r}, green ${uiState.selected.g}, blue ${uiState.selected.b}`
+                    : `Ô màu bạn đang pha: đỏ ${uiState.selected.r}, xanh lá ${uiState.selected.g}, xanh dương ${uiState.selected.b}`
+                }
                 data-testid="color-match-player-swatch"
               />
             </div>
@@ -268,13 +283,21 @@ export function ColorMatchGame() {
 
           {state === 'PLAYING' ? (
             <div className={styles.slidersCard}>
-              {CHANNELS.map(({ key, label, inputClass }) => (
+              {CHANNELS.map(({ key, label, inputClass }) => {
+                const displayLabel = isEn
+                  ? key === 'r'
+                    ? 'Red (R)'
+                    : key === 'g'
+                      ? 'Green (G)'
+                      : 'Blue (B)'
+                  : label;
+                return (
                 <div key={key} className={styles.sliderRow}>
                   <label
                     htmlFor={`color-match-slider-${key}`}
                     className={styles.sliderLabel}
                   >
-                    {label}
+                    {displayLabel}
                   </label>
                   <input
                     id={`color-match-slider-${key}`}
@@ -286,7 +309,11 @@ export function ColorMatchGame() {
                     onChange={handleSliderChange(key)}
                     className={`${styles.sliderInput} ${inputClass}`}
                     data-testid={`color-match-slider-${key}`}
-                    aria-label={`Äiá»u chá»‰nh kÃªnh ${label}`}
+                    aria-label={
+                      isEn
+                        ? `Adjust ${displayLabel} channel`
+                        : `Điều chỉnh kênh ${label}`
+                    }
                   />
                   <span
                     className={styles.sliderValue}
@@ -295,14 +322,17 @@ export function ColorMatchGame() {
                     {uiState.selected[key]}
                   </span>
                 </div>
-              ))}
+                );
+              })}
               {uiState.validationError ? (
                 <p className={styles.validationError} role="alert">
                   {uiState.validationError}
                 </p>
               ) : null}
               <p className={styles.disclaimer}>
-                Thá»­ thÃ¡ch khá»›p mÃ£ mÃ u sRGB giáº£i trÃ­ â€” khÃ´ng pháº£i bÃ i kiá»ƒm tra thá»‹ giÃ¡c y khoa.
+                {isEn
+                  ? 'Fun sRGB color-matching challenge — not a medical vision test.'
+                  : 'Thử thách khớp mã màu sRGB giải trí — không phải bài kiểm tra thị giác y khoa.'}
               </p>
             </div>
           ) : null}

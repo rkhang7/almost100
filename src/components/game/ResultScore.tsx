@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from '../../i18n/LocaleContext.tsx';
 import type { ResultAnimationTier } from './resultAnimations.ts';
 import styles from './GameShell.module.css';
 
@@ -13,9 +14,12 @@ export interface ResultScoreProps {
 export function ResultScore({
   formattedScore,
   feedbackText,
-  eyebrow = 'Kết quả của bạn',
+  eyebrow,
   animationTier = 'normal',
 }: ResultScoreProps) {
+  const locale = useLocale();
+  const resolvedEyebrow =
+    eyebrow ?? (locale === 'en' ? 'Your result' : 'Kết quả của bạn');
   const scoreClass =
     animationTier === 'perfect'
       ? `${styles.score} ${styles.scorePerfectAnim}`
@@ -31,7 +35,7 @@ export function ResultScore({
       data-testid="result-score-block"
       data-animation-tier={animationTier}
     >
-      <p className={styles.eyebrow}>{eyebrow}</p>
+      <p className={styles.eyebrow}>{resolvedEyebrow}</p>
       <div className={scoreClass} data-testid="result-score">
         {formattedScore}
       </div>

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   useCallback,
@@ -31,6 +31,7 @@ import {
   type PerfectCircleController,
 } from '../../../../games/perfect-circle/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { CircleDeviationDetail } from './CircleDeviationDetail.tsx';
 import { CircleExpandedModal } from './CircleExpandedModal.tsx';
 import { CircleInspectionToolbar } from './CircleInspectionToolbar.tsx';
@@ -40,6 +41,8 @@ import styles from './PerfectCircleGame.module.css';
 import { RecentCircleAttempts } from './RecentCircleAttempts.tsx';
 
 export function PerfectCircleGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<PerfectCircleController | null>(null);
   const expandTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [, setUiRevision] = useState(0);
@@ -189,7 +192,13 @@ export function PerfectCircleGame() {
   );
 
   const activeStatusLabel =
-    state === 'PLAYING' ? 'â€¢â€¢â€¢' : state === 'READY' ? '1 nÃ©t' : undefined;
+    state === 'PLAYING'
+      ? '•••'
+      : state === 'READY'
+        ? isEn
+          ? '1 stroke'
+          : '1 nét'
+        : undefined;
 
   const evalData = uiState.lastEvaluation;
 
@@ -216,7 +225,7 @@ export function PerfectCircleGame() {
           cancel(reason);
         }}
         resultCopyTextBuilder={shareTextBuilder}
-        resultCopyButtonLabel="ThÃ¡ch báº¡n"
+        resultCopyButtonLabel={isEn ? 'Challenge' : 'Thách bạn'}
         resultShortFeedback={
           evalData?.feedbackText ?? session.result?.summaryText ?? null
         }
@@ -287,7 +296,11 @@ export function PerfectCircleGame() {
               definition={PERFECT_CIRCLE_DEFINITION}
               surfaceBackground="#fffdf6"
               useCoalescedEvents={true}
-              ariaLabel="Báº£ng váº½ vÃ²ng trÃ²n. Nháº¥n giá»¯ báº±ng chuá»™t, cáº£m á»©ng hoáº·c bÃºt rá»“i váº½ má»™t vÃ²ng quanh cháº¥m giá»¯a."
+              ariaLabel={
+                isEn
+                  ? 'Circle drawing canvas. Press and hold with mouse, touch, or pen, then draw one circle around the center dot.'
+                  : 'Bảng vẽ vòng tròn. Nhấn giữ bằng chuột, cảm ứng hoặc bút rồi vẽ một vòng quanh chấm giữa.'
+              }
             />
           </div>
         }
@@ -297,11 +310,14 @@ export function PerfectCircleGame() {
               {state === 'READY' || state === 'PLAYING' ? (
                 <>
                   <p className={styles.questionLead}>
-                    Báº¡n cÃ³ thá»ƒ váº½ má»™t vÃ²ng trÃ²n hoÃ n háº£o?
+                    {isEn
+                      ? 'Can you draw a perfect circle?'
+                      : 'Bạn có thể vẽ một vòng tròn hoàn hảo?'}
                   </p>
                   <p className={styles.pointerHint}>
-                    TrÃ² chÆ¡i nÃ y cáº§n thao tÃ¡c váº½ báº±ng chuá»™t, cáº£m á»©ng hoáº·c bÃºt; cÃ¡c
-                    nÃºt Ä‘iá»u hÆ°á»›ng vÃ  ChÆ¡i láº¡i váº«n dÃ¹ng Ä‘Æ°á»£c báº±ng bÃ n phÃ­m.
+                    {isEn
+                      ? 'This game requires drawing with a mouse, touch, or pen; navigation and Play again buttons work with the keyboard.'
+                      : 'Trò chơi này cần thao tác vẽ bằng chuột, cảm ứng hoặc bút; các nút điều hướng và Chơi lại vẫn dùng được bằng bàn phím.'}
                   </p>
                 </>
               ) : null}

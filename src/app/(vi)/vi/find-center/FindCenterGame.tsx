@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   useCallback,
@@ -36,6 +36,7 @@ import {
 } from '../../../../games/find-center/index.ts';
 import { formatScoreResult } from '../../../../core/scoring/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { CenterExpandedModal } from './CenterExpandedModal.tsx';
 import { CenterInspectionToolbar } from './CenterInspectionToolbar.tsx';
 import { CenterMagnifier } from './CenterMagnifier.tsx';
@@ -60,6 +61,8 @@ const PREVENT_DEFAULT_GAME_KEYS = [
 ] as const;
 
 export function FindCenterGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<FindCenterController | null>(null);
   const stageWrapRef = useRef<HTMLDivElement | null>(null);
   const expandTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -95,7 +98,7 @@ export function FindCenterGame() {
       void engine.retry(parsed.seed);
     } else if (parsed.status === 'invalid') {
       setChallengeSeed(null);
-      setChallengeNotice(`${parsed.reason} Äang má»Ÿ lÆ°á»£t chÆ¡i ngáº«u nhiÃªn.`);
+      setChallengeNotice(`${parsed.reason} Đang mở lượt chơi ngẫu nhiên.`);
       engine.setPersistResults(true);
     } else {
       engine.setPersistResults(true);
@@ -226,7 +229,7 @@ export function FindCenterGame() {
     }
     const direction = getDeviationDirection(meta.dx, meta.dy);
     const axisLabels = formatAxisDeviation(meta.dx, meta.dy);
-    const formattedError = `${formatGridDistance(session.result.rawError)} Ä‘Æ¡n vá»‹`;
+    const formattedError = `${formatGridDistance(session.result.rawError)} đơn vị`;
     const feedbackText = getFindCenterFeedback(
       session.result.rawError,
       meta.radius,
@@ -323,8 +326,8 @@ export function FindCenterGame() {
   const activeStatusLabel =
     state === 'PLAYING'
       ? uiState.isPointerDragging || uiState.isKeyboardAiming
-        ? 'â€¢â€¢â€¢'
-        : '1 cháº¡m'
+        ? '•••'
+        : '1 chạm'
       : undefined;
 
   const isMagnifierOpen =
@@ -334,7 +337,7 @@ export function FindCenterGame() {
   const formattedCompletedScore =
     state === 'COMPLETED' && session.result !== null
       ? formatScoreResult(session.result)
-      : 'â€”';
+      : '—';
 
   const handleToggleMagnifier = useCallback(() => {
     setMagnifierOpenOverride((prev) => {
@@ -375,7 +378,7 @@ export function FindCenterGame() {
         gameTitle: FIND_CENTER_DEFINITION.title,
         formattedScore,
         feedbackText,
-        measuredSummary: `Lá»‡ch ${formatGridDistance(result.rawError)} Ä‘Æ¡n vá»‹`,
+        measuredSummary: `Lệch ${formatGridDistance(result.rawError)} đơn vị`,
         accentColor: FIND_CENTER_DEFINITION.accentColor,
         challengeCode: challengeSeed,
       })}
@@ -388,7 +391,7 @@ export function FindCenterGame() {
       }
       nonPersistentNotice={
         challengeSeed || !snapshot.persistResults
-          ? 'Cháº¿ Ä‘á»™ thÃ¡ch Ä‘áº¥u Â· KhÃ´ng tÃ­nh vÃ o ká»· lá»¥c cÃ¡ nhÃ¢n'
+          ? 'Chế độ thách đấu · Không tính vào kỷ lục cá nhân'
           : null
       }
       resultSummaryContent={
@@ -447,7 +450,11 @@ export function FindCenterGame() {
             repeatAllowedKeys={REPEAT_ALLOWED_ARROW_KEYS}
             preventDefaultKeys={PREVENT_DEFAULT_GAME_KEYS}
             shouldHandleKeyDown={shouldHandleKeyDown}
-            ariaLabel="Báº£ng trÃ² chÆ¡i TÃ¬m tÃ¢m. Cháº¡m hoáº·c kÃ©o Ä‘á»ƒ chá»n tÃ¢m, hoáº·c dÃ¹ng phÃ­m mÅ©i tÃªn Ä‘á»ƒ Ä‘iá»u chá»‰nh (Shift + mÅ©i tÃªn Ä‘á»ƒ Ä‘i 10 Ä‘Æ¡n vá»‹) vÃ  Enter Ä‘á»ƒ xÃ¡c nháº­n."
+            ariaLabel={
+              isEn
+                ? 'Find Center game board. Tap or drag to pick the center, or use arrow keys to adjust (Shift + arrows for 10 units) and Enter to confirm.'
+                : 'Bảng trò chơi Tìm tâm. Chạm hoặc kéo để chọn tâm, hoặc dùng phím mũi tên để điều chỉnh (Shift + mũi tên để đi 10 đơn vị) và Enter để xác nhận.'
+            }
           />
           <CenterMagnifier
             magnifier={uiState.magnifier}
@@ -464,7 +471,8 @@ export function FindCenterGame() {
               style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}
             >
               <span>
-                <strong>Thá»­ thÃ¡ch báº¡n bÃ¨</strong> Â· MÃ£ Ä‘á» #{challengeSeed}
+                <strong>{isEn ? 'Friend challenge' : 'Thử thách bạn bè'}</strong> ·{' '}
+                {isEn ? `Seed #${challengeSeed}` : `Mã đề #${challengeSeed}`}
               </span>
               <button
                 type="button"
@@ -481,7 +489,7 @@ export function FindCenterGame() {
                   cursor: 'pointer',
                 }}
               >
-                ChÆ¡i ngáº«u nhiÃªn
+                {isEn ? 'Random round' : 'Chơi ngẫu nhiên'}
               </button>
             </div>
           ) : null}
@@ -495,11 +503,14 @@ export function FindCenterGame() {
               {state === 'PLAYING' ? (
                 <>
                   <p className={styles.questionLead}>
-                    Báº¡n cÃ³ thá»ƒ tÃ¬m chÃ­nh xÃ¡c tÃ¢m hÃ¬nh trÃ²n?
+                    {isEn
+                      ? 'Can you find the exact center of the circle?'
+                      : 'Bạn có thể tìm chính xác tâm hình tròn?'}
                   </p>
                   <p className={styles.keyboardHint}>
-                    DÃ¹ng Tab chá»n báº£ng chÆ¡i, phÃ­m mÅ©i tÃªn chá»‰nh 1 Ä‘Æ¡n vá»‹, Shift +
-                    mÅ©i tÃªn chá»‰nh 10 Ä‘Æ¡n vá»‹ vÃ  Enter Ä‘á»ƒ xÃ¡c nháº­n.
+                    {isEn
+                      ? 'Use Tab to focus the board, arrow keys to move 1 unit, Shift + arrows for 10 units, and Enter to confirm.'
+                      : 'Dùng Tab chọn bảng chơi, phím mũi tên chỉnh 1 đơn vị, Shift + mũi tên chỉnh 10 đơn vị và Enter để xác nhận.'}
                   </p>
                 </>
               ) : null}

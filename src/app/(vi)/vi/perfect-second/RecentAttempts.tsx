@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type {
   PerfectSecondAttemptRecord,
@@ -23,7 +23,7 @@ export function RecentAttempts({ attempts, trend }: RecentAttemptsProps) {
       data-testid="recent-attempts"
     >
       <h2 id="recent-attempts-heading" className={styles.recentHeading}>
-        3 lÆ°á»£t gáº§n nháº¥t
+        3 lượt gần nhất
       </h2>
       <ol className={styles.recentList}>
         {attempts.map((attempt, index) => {

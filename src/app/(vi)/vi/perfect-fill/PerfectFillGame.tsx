@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   useCallback,
@@ -32,10 +32,13 @@ import {
   type PerfectFillController,
 } from '../../../../games/perfect-fill/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { formatGenericAttemptComparison } from '../../../../lib/attemptComparison.ts';
 import styles from './PerfectFillGame.module.css';
 
 export function PerfectFillGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<PerfectFillController | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
   const keyHeldRef = useRef(false);
@@ -205,7 +208,7 @@ export function PerfectFillGame() {
     }
     const improvedUnits = previousBest.rawError - session.result.rawError;
     if (!Number.isFinite(improvedUnits) || improvedUnits <= 0) return null;
-    return `ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© ${formatPercentagePointDiff(improvedUnits)} Ä‘iá»ƒm pháº§n trÄƒm.`;
+    return `Chính xác hơn kỷ lục cũ ${formatPercentagePointDiff(improvedUnits)} điểm phần trăm.`;
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
   const previousAttemptComparison = useMemo(() => {
@@ -219,7 +222,7 @@ export function PerfectFillGame() {
     }
     return formatGenericAttemptComparison(
       comparePreviousAttempt(session.result, previousAttempt),
-      { formatRawDelta: (abs) => `${formatPercentagePointDiff(abs)} Ä‘iá»ƒm %` },
+      { formatRawDelta: (abs) => `${formatPercentagePointDiff(abs)} điểm %` },
     );
   }, [state, session.result, previousAttempt, previousBest, recordImprovementDetail]);
 
@@ -239,7 +242,9 @@ export function PerfectFillGame() {
       controller={controller}
       activeStatusLabel={
         state === 'PLAYING'
-          ? 'Äang Ä‘á»•...'
+          ? isEn
+            ? 'Pouring...'
+            : 'Đang đổ...'
           : uiState.challenge
             ? formatVolumePercent(uiState.challenge.targetUnits)
             : undefined
@@ -278,8 +283,8 @@ export function PerfectFillGame() {
             attempts={recentAttempts}
             formatDetail={(attempt) =>
               attempt.isPerfect
-                ? 'ÄÃºng má»¥c tiÃªu'
-                : `Lá»‡ch ${formatPercentagePointDiff(attempt.rawError)} Ä‘iá»ƒm %`
+                ? 'Đúng mục tiêu'
+                : `Lệch ${formatPercentagePointDiff(attempt.rawError)} điểm %`
             }
           />
         ) : null
@@ -288,14 +293,14 @@ export function PerfectFillGame() {
         state === 'COMPLETED' && evaluation ? (
           <div className={styles.resultSummary} data-testid="perfect-fill-summary">
             <p className={styles.metricLine}>
-              YÃªu cáº§u: {formatVolumePercent(evaluation.targetUnits)} Â· Thá»±c táº¿:{' '}
+              Yêu cầu: {formatVolumePercent(evaluation.targetUnits)} · Thực tế:{' '}
               {formatVolumePercent(evaluation.filledUnits)}
             </p>
             <p className={styles.metricLine}>
               {evaluation.isPerfect
-                ? 'ÄÃºng thá»ƒ tÃ­ch tuyá»‡t Ä‘á»‘i!'
-                : `Lá»‡ch ${formatPercentagePointDiff(evaluation.rawErrorUnits)} Ä‘iá»ƒm pháº§n trÄƒm (${
-                    evaluation.signedErrorUnits < 0 ? 'Ä‘á»• thiáº¿u' : 'Ä‘á»• dÆ°'
+                ? 'Đúng thể tích tuyệt đối!'
+                : `Lệch ${formatPercentagePointDiff(evaluation.rawErrorUnits)} điểm phần trăm (${
+                    evaluation.signedErrorUnits < 0 ? 'đổ thiếu' : 'đổ dư'
                   })`}
             </p>
           </div>
@@ -309,7 +314,11 @@ export function PerfectFillGame() {
             definition={PERFECT_FILL_DEFINITION}
             surfaceBackground="#ecfeff"
             tabIndex={0}
-            ariaLabel="BÃ¬nh chá»©a nÆ°á»›c trÃ² chÆ¡i Äá»• Ä‘áº§y chÃ­nh xÃ¡c."
+            ariaLabel={
+              isEn
+                ? 'Perfect Fill water vessel game board.'
+                : 'Bình chứa nước trò chơi Đổ đầy chính xác.'
+            }
           />
           {(state === 'READY' || state === 'PLAYING') && (
             <button
@@ -321,7 +330,13 @@ export function PerfectFillGame() {
               onClick={handleHoldClick}
               data-testid="perfect-fill-hold-btn"
             >
-              {uiState.isFilling ? 'Äang Ä‘á»•... Tháº£ Ä‘á»ƒ dá»«ng' : 'Nháº¥n giá»¯ Ä‘á»ƒ Ä‘á»•'}
+              {uiState.isFilling
+                ? isEn
+                  ? 'Pouring... Release to stop'
+                  : 'Đang đổ... Thả để dừng'
+                : isEn
+                  ? 'Press & hold to pour'
+                  : 'Nhấn giữ để đổ'}
             </button>
           )}
         </div>

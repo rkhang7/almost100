@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useMemo, useState } from 'react';
 import {
@@ -53,17 +53,17 @@ export default function CircleMagnifierHarnessPage() {
       <h1>G01 Magnifier Harness</h1>
       <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
         <button type="button" data-testid="harness-near-perfect" onClick={() => setAmp(0.004)}>
-          0,008 Ä‘Æ¡n vá»‹ (99,99%)
+          0,008 đơn vị (99,99%)
         </button>
         <button type="button" data-testid="harness-large" onClick={() => setAmp(32)}>
-          64 Ä‘Æ¡n vá»‹ (89,26%)
+          64 đơn vị (89,26%)
         </button>
         <button
           type="button"
           data-testid="harness-overlay-toggle"
           onClick={() => setShowOverlays((v) => !v)}
         >
-          {showOverlays ? 'áº¨n gá»£i Ã½' : 'Hiá»‡n gá»£i Ã½'}
+          {showOverlays ? 'Ẩn gợi ý' : 'Hiện gợi ý'}
         </button>
       </div>
       <p data-testid="harness-score">{evaluation.formattedScore}</p>

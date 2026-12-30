@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type {
   PerfectCircleAttemptRecord,
@@ -26,7 +26,7 @@ export function RecentCircleAttempts({
       data-testid="recent-attempts"
     >
       <h2 id="recent-circle-attempts-heading" className={styles.recentHeading}>
-        3 lÆ°á»£t gáº§n nháº¥t
+        3 lượt gần nhất
       </h2>
       <ol className={styles.recentList}>
         {attempts.map((attempt, index) => (
@@ -40,7 +40,7 @@ export function RecentCircleAttempts({
                 RMS {attempt.formattedRms} ({attempt.relativeRmsPercent})
               </span>
               <span className={styles.recentMetaSub}>
-                Khe há»Ÿ {attempt.formattedClosureGap} Â· R{' '}
+                Khe hở {attempt.formattedClosureGap} · R{' '}
                 {Math.round(attempt.meta.radius)}
               </span>
             </div>

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -20,6 +20,7 @@ import {
   type SplitInHalfController,
 } from '../../../../games/split-in-half/index.ts';
 import { useGameEngine } from '../../../../hooks/useGameEngine.ts';
+import { useLocale } from '../../../../i18n/LocaleContext.tsx';
 import { formatGenericAttemptComparison } from '../../../../lib/attemptComparison.ts';
 import styles from './SplitInHalfGame.module.css';
 
@@ -40,6 +41,8 @@ const PREVENT_DEFAULT_KEYS = [
 ] as const;
 
 export function SplitInHalfGame() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const controllerRef = useRef<SplitInHalfController | null>(null);
   const [, setUiRevision] = useState(0);
 
@@ -79,8 +82,8 @@ export function SplitInHalfGame() {
     const improvedPp = (previousBest.normalizedError - session.result.normalizedError) * 100;
     if (!Number.isFinite(improvedPp) || improvedPp <= 0) return null;
     return improvedPp < 0.01
-      ? 'ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© dÆ°á»›i 0,01 Ä‘iá»ƒm %.'
-      : `ChÃ­nh xÃ¡c hÆ¡n ká»· lá»¥c cÅ© ${improvedPp.toFixed(2).replace('.', ',')} Ä‘iá»ƒm %.`;
+      ? 'Chính xác hơn kỷ lục cũ dưới 0,01 điểm %.'
+      : `Chính xác hơn kỷ lục cũ ${improvedPp.toFixed(2).replace('.', ',')} điểm %.`;
   }, [state, session.result, lastSaveOutcome, previousBest]);
 
   const previousAttemptComparison = useMemo(() => {
@@ -160,7 +163,17 @@ export function SplitInHalfGame() {
       engine={engine}
       snapshot={snapshot}
       controller={controller}
-      activeStatusLabel={state === 'PLAYING' ? (uiState.isDragging ? 'Äang cáº¯t' : 'Káº» Ä‘Æ°á»ng') : undefined}
+      activeStatusLabel={
+        state === 'PLAYING'
+          ? uiState.isDragging
+            ? isEn
+              ? 'Cutting'
+              : 'Đang cắt'
+            : isEn
+              ? 'Draw line'
+              : 'Kẻ đường'
+          : undefined
+      }
       onRetry={() => {
         void retry();
       }}
@@ -189,7 +202,7 @@ export function SplitInHalfGame() {
             formatDetail={(attempt) =>
               attempt.isPerfect
                 ? '50,0% / 50,0%'
-                : `Lá»‡ch ${formatAreaDiffPercent((attempt.rawError / Math.max(1, attempt.scale)) * 100)}`
+                : `Lệch ${formatAreaDiffPercent((attempt.rawError / Math.max(1, attempt.scale)) * 100)}`
             }
           />
         ) : null
@@ -199,14 +212,14 @@ export function SplitInHalfGame() {
           <div className={styles.splitSummary} data-testid="split-result-summary">
             <div className={styles.ratioRow}>
               <span className={`${styles.ratioChip} ${styles.ratioChipA}`}>
-                Pháº§n A: {formatAreaPercent(evaluation.percentA)}
+                Phần A: {formatAreaPercent(evaluation.percentA)}
               </span>
               <span className={`${styles.ratioChip} ${styles.ratioChipB}`}>
-                Pháº§n B: {formatAreaPercent(evaluation.percentB)}
+                Phần B: {formatAreaPercent(evaluation.percentB)}
               </span>
             </div>
             <p className={styles.diffLine}>
-              Äá»™ lá»‡ch: {formatAreaDiffPercent(evaluation.diffPercent)}
+              Độ lệch: {formatAreaDiffPercent(evaluation.diffPercent)}
             </p>
             <button
               type="button"
@@ -214,7 +227,7 @@ export function SplitInHalfGame() {
               onClick={handleToggleOverlays}
               data-testid="split-overlay-toggle"
             >
-              {uiState.showOverlays ? 'áº¨n mÃ u hai pháº§n' : 'Hiá»‡n mÃ u hai pháº§n'}
+              {uiState.showOverlays ? 'Ẩn màu hai phần' : 'Hiện màu hai phần'}
             </button>
           </div>
         ) : null
@@ -231,7 +244,11 @@ export function SplitInHalfGame() {
             repeatAllowedKeys={REPEAT_ALLOWED_KEYS}
             preventDefaultKeys={PREVENT_DEFAULT_KEYS}
             shouldHandleKeyDown={shouldHandleKeyDown}
-            ariaLabel="Báº£ng trÃ² chÆ¡i Chia Ä‘Ã´i hÃ¬nh. KÃ©o hai Ä‘iá»ƒm Ä‘á»ƒ táº¡o Ä‘Æ°á»ng cáº¯t. BÃ n phÃ­m: phÃ­m mÅ©i tÃªn chá»‰nh Ä‘iá»ƒm cáº¯t, Space Ä‘á»•i Ä‘áº§u mÃºt, Enter xÃ¡c nháº­n."
+            ariaLabel={
+              isEn
+                ? 'Split in Half game board. Drag two points to form a cutting line. Keyboard: arrows adjust endpoints, Space switches endpoint, Enter confirms.'
+                : 'Bảng trò chơi Chia đôi hình. Kéo hai điểm để tạo đường cắt. Bàn phím: phím mũi tên chỉnh điểm cắt, Space đổi đầu mút, Enter xác nhận.'
+            }
           />
         </div>
       }
@@ -245,10 +262,14 @@ export function SplitInHalfGame() {
           {state === 'PLAYING' ? (
             <>
               <p className={styles.questionLead}>
-                KÃ©o má»™t Ä‘Æ°á»ng tháº³ng chia Ä‘á»u diá»‡n tÃ­ch hÃ¬nh Ä‘a giÃ¡c.
+                {isEn
+                  ? 'Drag a straight line to split the polygon area evenly.'
+                  : 'Kéo một đường thẳng chia đều diện tích hình đa giác.'}
               </p>
               <p className={styles.keyboardHint}>
-                BÃ n phÃ­m: Tab chá»n báº£ng, mÅ©i tÃªn di chuyá»ƒn Ä‘áº§u mÃºt (Shift Ä‘á»ƒ Ä‘i nhanh), Space Ä‘á»•i Ä‘áº§u mÃºt, Enter cáº¯t.
+                {isEn
+                  ? 'Keyboard: Tab focuses board, arrows move endpoint (Shift for fast), Space switches endpoint, Enter cuts.'
+                  : 'Bàn phím: Tab chọn bảng, mũi tên di chuyển đầu mút (Shift để đi nhanh), Space đổi đầu mút, Enter cắt.'}
               </p>
             </>
           ) : null}

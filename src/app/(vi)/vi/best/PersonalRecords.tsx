@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
@@ -6,6 +6,8 @@ import { SiteFooter, SiteHeader } from '../../../../components/site/index.ts';
 import type { RecordGroup } from '../../../../core/results/index.ts';
 import type { ClearOperationOutcome } from '../../../../core/storage/index.ts';
 import { useAppStorage } from '../../../../hooks/useAppStorage.ts';
+import { getLocalizedHomePath } from '../../../../i18n/index.ts';
+import { useDictionary, useLocale } from '../../../../i18n/LocaleContext.tsx';
 import {
   describeStorageStatus,
   getGamePath,
@@ -32,6 +34,9 @@ interface ActionNotice {
 }
 
 export function PersonalRecords() {
+  const locale = useLocale();
+  const dict = useDictionary();
+  const isEn = locale === 'en';
   const {
     isReady,
     adapter,
@@ -69,7 +74,7 @@ export function PersonalRecords() {
       setPendingClear({
         kind: 'group',
         group: groupVm.group,
-        label: `${gameTitle} Â· ${groupVm.displayLabel}`,
+        label: `${gameTitle} · ${groupVm.displayLabel}`,
       });
     },
     [viewModel],
@@ -94,7 +99,9 @@ export function PersonalRecords() {
     if (!outcome || !outcome.cleared) {
       setActionNotice({
         kind: 'error',
-        message: 'KhÃ´ng cÃ³ dá»¯ liá»‡u phÃ¹ há»£p Ä‘á»ƒ xÃ³a.',
+        message: isEn
+          ? 'No matching data to clear.'
+          : 'Không có dữ liệu phù hợp để xóa.',
       });
       return;
     }
@@ -102,30 +109,38 @@ export function PersonalRecords() {
     if (!outcome.persisted) {
       setActionNotice({
         kind: 'error',
-        message:
-          'KhÃ´ng thá»ƒ lÆ°u thao tÃ¡c xÃ³a xuá»‘ng bá»™ nhá»› trÃ¬nh duyá»‡t. Thay Ä‘á»•i chá»‰ cÃ³ hiá»‡u lá»±c táº¡m thá»i trong tab nÃ y.',
+        message: isEn
+          ? 'Could not save the deletion to browser storage. Changes apply only temporarily in this tab.'
+          : 'Không thể lưu thao tác xóa xuống bộ nhớ trình duyệt. Thay đổi chỉ có hiệu lực tạm thời trong tab này.',
       });
       return;
     }
 
     setActionNotice({
       kind: 'success',
-      message:
-        target.kind === 'group'
-          ? `ÄÃ£ xÃ³a lá»‹ch sá»­ cá»§a nhÃ³m ${target.label}.`
+      message: isEn
+        ? target.kind === 'group'
+          ? `Cleared history for ${target.label}.`
           : target.kind === 'legacy'
-            ? 'ÄÃ£ xÃ³a lá»‹ch sá»­ tá»« phiÃªn báº£n cÅ© khá»i danh sÃ¡ch ká»· lá»¥c.'
-            : 'ÄÃ£ xÃ³a toÃ n bá»™ lá»‹ch sá»­ vÃ  ká»· lá»¥c Ä‘Ã£ chá»n trÃªn thiáº¿t bá»‹ nÃ y.',
+            ? 'Cleared legacy version history from the records list.'
+            : 'Cleared all selected history and records on this device.'
+        : target.kind === 'group'
+          ? `Đã xóa lịch sử của nhóm ${target.label}.`
+          : target.kind === 'legacy'
+            ? 'Đã xóa lịch sử từ phiên bản cũ khỏi danh sách kỷ lục.'
+            : 'Đã xóa toàn bộ lịch sử và kỷ lục đã chọn trên thiết bị này.',
     });
-  }, [pendingClear, clearGroup, clearLegacyHistory, clearAll]);
+  }, [isEn, pendingClear, clearGroup, clearLegacyHistory, clearAll]);
 
   const handleReload = useCallback(() => {
     reloadFromStorage();
     setActionNotice({
       kind: 'success',
-      message: 'ÄÃ£ táº£i láº¡i dá»¯ liá»‡u má»›i nháº¥t tá»« bá»™ nhá»› trÃ¬nh duyá»‡t.',
+      message: isEn
+        ? 'Reloaded latest data from browser storage.'
+        : 'Đã tải lại dữ liệu mới nhất từ bộ nhớ trình duyệt.',
     });
-  }, [reloadFromStorage]);
+  }, [isEn, reloadFromStorage]);
 
   const includeLegacyDisclosure =
     pendingClear !== null &&
@@ -140,11 +155,8 @@ export function PersonalRecords() {
       <main className={styles.bestMain}>
         <div className={styles.headerRow}>
           <div className={styles.titleWrap}>
-            <h1 className={styles.title}>Ká»· lá»¥c cÃ¡ nhÃ¢n</h1>
-            <p className={styles.subtitle}>
-              LÆ°u trá»±c tiáº¿p trÃªn thiáº¿t bá»‹ nÃ y theo tá»«ng trÃ² chÆ¡i vÃ  phÆ°Æ¡ng thá»©c
-              nháº­p. LÆ°á»£t bá»‹ há»§y khÃ´ng Ä‘Æ°á»£c tÃ­nh Ä‘iá»ƒm.
-            </p>
+            <h1 className={styles.title}>{dict.records.title}</h1>
+            <p className={styles.subtitle}>{dict.records.lead}</p>
           </div>
           {viewModel?.hasAnyRecords ? (
             <button
@@ -154,11 +166,13 @@ export function PersonalRecords() {
               onClick={() =>
                 setPendingClear({
                   kind: 'all',
-                  label: 'toÃ n bá»™ ká»· lá»¥c vÃ  lá»‹ch sá»­ Ä‘Ã£ nháº­p',
+                  label: isEn
+                    ? 'all records and history'
+                    : 'toàn bộ kỷ lục và lịch sử đã nhập',
                 })
               }
             >
-              XÃ³a táº¥t cáº£ dá»¯ liá»‡u
+              {dict.records.clearAll}
             </button>
           ) : null}
         </div>
@@ -166,7 +180,9 @@ export function PersonalRecords() {
         {!isReady || !viewModel ? (
           <section className={styles.stateCard} aria-live="polite">
             <p className={styles.emptySubtitle}>
-              Äang táº£i ká»· lá»¥c trÃªn thiáº¿t bá»‹...
+              {isEn
+                ? 'Loading records on this device...'
+                : 'Đang tải kỷ lục trên thiết bị...'}
             </p>
           </section>
         ) : (
@@ -213,22 +229,31 @@ export function PersonalRecords() {
                 viewModel.unplayedGames.length > 0 ? (
                   <section
                     className={styles.unplayedCard}
-                    aria-label="CÃ¡c thá»­ thÃ¡ch chÆ°a cÃ³ ká»· lá»¥c má»›i"
+                    aria-label={
+                      isEn
+                        ? 'Challenges without records yet'
+                        : 'Các thử thách chưa có kỷ lục mới'
+                    }
                   >
                     <h2 className={styles.unplayedTitle}>
-                      Thá»­ thÃ¡ch chÆ°a cÃ³ ká»· lá»¥c má»›i
+                      {isEn
+                        ? 'Challenges without records yet'
+                        : 'Thử thách chưa có kỷ lục mới'}
                     </h2>
                     <div className={styles.unplayedLinks}>
-                      {viewModel.unplayedGames.map((game) => (
-                        <Link
-                          key={game.id}
-                          href={getGamePath(game.slug)}
-                          prefetch={false}
-                          className={styles.secondaryBtn}
-                        >
-                          ChÆ¡i {game.title}
-                        </Link>
-                      ))}
+                      {viewModel.unplayedGames.map((game) => {
+                        const gameTitle = dict.games[game.id]?.title ?? game.title;
+                        return (
+                          <Link
+                            key={game.id}
+                            href={locale === 'en' ? `/en/${game.slug}/` : getGamePath(game.slug)}
+                            prefetch={false}
+                            className={styles.secondaryBtn}
+                          >
+                            {isEn ? `Play ${gameTitle}` : `Chơi ${gameTitle}`}
+                          </Link>
+                        );
+                      })}
                     </div>
                   </section>
                 ) : null}
@@ -238,7 +263,9 @@ export function PersonalRecords() {
                   onRequestClearLegacy={() =>
                     setPendingClear({
                       kind: 'legacy',
-                      label: 'lá»‹ch sá»­ tá»« phiÃªn báº£n cÅ©',
+                      label: isEn
+                        ? 'legacy version history'
+                        : 'lịch sử từ phiên bản cũ',
                     })
                   }
                 />

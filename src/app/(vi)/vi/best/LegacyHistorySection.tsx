@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type { LegacyGameViewModel } from '../../../../lib/records.ts';
 import styles from './PersonalRecords.module.css';
@@ -25,11 +25,11 @@ export function LegacyHistorySection({
       <div className={styles.legacyHeader}>
         <div>
           <h2 id="legacy-records-heading" className={styles.legacyTitle}>
-            ThÃ nh tÃ­ch tá»« phiÃªn báº£n cÅ©
+            Thành tích từ phiên bản cũ
           </h2>
           <p className={styles.legacyExplain}>
-            CÃ¡c lÆ°á»£t chÆ¡i cÅ© chá»‰ lÆ°u Ä‘iá»ƒm sá»‘, khÃ´ng cÃ³ thÃ´ng tin sai lá»‡ch chi
-            tiáº¿t. Báº£ng nÃ y tÃ¡ch biá»‡t hoÃ n toÃ n vá»›i ká»· lá»¥c hiá»‡n táº¡i.
+            Các lượt chơi cũ chỉ lưu điểm số, không có thông tin sai lệch chi
+            tiết. Bảng này tách biệt hoàn toàn với kỷ lục hiện tại.
           </p>
         </div>
         <button
@@ -38,7 +38,7 @@ export function LegacyHistorySection({
           data-testid="clear-legacy-btn"
           onClick={onRequestClearLegacy}
         >
-          XÃ³a lá»‹ch sá»­ báº£n cÅ©
+          Xóa lịch sử bản cũ
         </button>
       </div>
 
@@ -54,7 +54,7 @@ export function LegacyHistorySection({
             {entry.best ? (
               <div className={styles.legacyBestRow}>
                 <div>
-                  <span className={styles.bestEyebrow}>Äiá»ƒm cao nháº¥t</span>
+                  <span className={styles.bestEyebrow}>Điểm cao nhất</span>
                   <div>
                     <strong className={styles.historyScore}>
                       {entry.best.formattedScore}
@@ -63,8 +63,8 @@ export function LegacyHistorySection({
                 </div>
                 <span className={styles.legacyUnverifiedBadge}>
                   {entry.best.isUnverifiedPerfect
-                    ? 'Äiá»ƒm lá»‹ch sá»­ chÆ°a xÃ¡c minh'
-                    : 'Báº£n cÅ©'}
+                    ? 'Điểm lịch sử chưa xác minh'
+                    : 'Bản cũ'}
                 </span>
               </div>
             ) : null}
@@ -72,7 +72,7 @@ export function LegacyHistorySection({
             {entry.history.length > 0 ? (
               <ul
                 className={styles.legacyScoresList}
-                aria-label={`Lá»‹ch sá»­ báº£n cÅ© cá»§a ${entry.game.title}`}
+                aria-label={`Lịch sử bản cũ của ${entry.game.title}`}
               >
                 {entry.history.map((item) => (
                   <li

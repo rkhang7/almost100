@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { formatPercentError } from '../../../../core/scoring/index.ts';
 import {
@@ -26,47 +26,47 @@ export function CircleDeviationDetail({
       data-testid="circle-deviation-details"
     >
       <summary className={styles.detailsSummary}>
-        PhÃ¢n tÃ­ch chi tiáº¿t
+        Phân tích chi tiết
       </summary>
       <div className={styles.metricsGrid}>
         {scoreFormatted ? (
           <div className={styles.metricCell}>
-            <span className={styles.metricLabel}>Äá»™ trÃ²n</span>
+            <span className={styles.metricLabel}>Độ tròn</span>
             <span className={styles.metricValue}>{scoreFormatted}</span>
           </div>
         ) : null}
         <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>BÃ¡n kÃ­nh má»¥c tiÃªu</span>
+          <span className={styles.metricLabel}>Bán kính mục tiêu</span>
           <span className={styles.metricValue} data-testid="circle-radius-value">
-            {formatCircleUnits(meta.radius)} Ä‘Æ¡n vá»‹
+            {formatCircleUnits(meta.radius)} đơn vị
           </span>
         </div>
         <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Äá»™ lá»‡ch trung bÃ¬nh RMS</span>
+          <span className={styles.metricLabel}>Độ lệch trung bình RMS</span>
           <span className={styles.metricValue} data-testid="circle-rms-value">
-            {formatCircleUnits(meta.rmsError)} Ä‘Æ¡n vá»‹ ({rmsPercent})
+            {formatCircleUnits(meta.rmsError)} đơn vị ({rmsPercent})
           </span>
         </div>
         <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Khe há»Ÿ hai Ä‘áº§u</span>
+          <span className={styles.metricLabel}>Khe hở hai đầu</span>
           <span className={styles.metricValue} data-testid="circle-gap-value">
-            {formatCircleUnits(meta.closureGap)} Ä‘Æ¡n vá»‹ ({gapPercent})
+            {formatCircleUnits(meta.closureGap)} đơn vị ({gapPercent})
           </span>
         </div>
         <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Äoáº¡n lá»‡ch nhiá»u nháº¥t</span>
+          <span className={styles.metricLabel}>Đoạn lệch nhiều nhất</span>
           <span className={styles.metricValue} data-testid="circle-max-dev-value">
             {formatMaxDeviationLabel(meta.maxDeviation, meta.signedMaxDeviation)}
           </span>
         </div>
         <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Sá»‘ máº«u Ä‘o Ä‘Æ°á»£c</span>
+          <span className={styles.metricLabel}>Số mẫu đo được</span>
           <span className={styles.metricValue} data-testid="circle-sample-count">
-            {meta.sampleCount} Ä‘iá»ƒm
+            {meta.sampleCount} điểm
           </span>
         </div>
         <div className={styles.metricCell}>
-          <span className={styles.metricLabel}>Sá»‘ khoáº£ng gÃ³c 1Â°</span>
+          <span className={styles.metricLabel}>Số khoảng góc 1°</span>
           <span className={styles.metricValue} data-testid="circle-occupied-bins">
             {meta.occupiedBins} / 360
           </span>

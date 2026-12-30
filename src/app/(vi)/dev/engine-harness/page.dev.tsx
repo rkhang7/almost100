@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { GameShell } from '../../../../components/game/index.ts';
@@ -132,8 +132,8 @@ export default function EngineHarnessPage() {
       }}
     >
       <div data-testid="harness-meta">
-        State: <strong>{snapshot.session.state}</strong> Â· Round:{' '}
-        <strong data-testid="harness-round-id">{snapshot.session.roundId}</strong> Â·
+        State: <strong>{snapshot.session.state}</strong> · Round:{' '}
+        <strong data-testid="harness-round-id">{snapshot.session.roundId}</strong> ·
         Stale: <strong data-testid="harness-stale-status">{staleAttemptStatus}</strong>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -159,8 +159,8 @@ export default function EngineHarnessPage() {
               0,
               10000,
               'mouse',
-              'Thá»i gian 10,000 s Â· ChÃ­nh xÃ¡c 10 giÃ¢y.',
-              'Sai sá»‘ thÃ´: 0 ms / 10.000 ms',
+              'Thời gian 10,000 s · Chính xác 10 giây.',
+              'Sai số thô: 0 ms / 10.000 ms',
             )
           }
         >
@@ -174,8 +174,8 @@ export default function EngineHarnessPage() {
               37,
               10000,
               'mouse',
-              'Thá»i gian 10,037 s Â· Muá»™n 37 ms.',
-              'Sai sá»‘ thÃ´: 37 ms / 10.000 ms',
+              'Thời gian 10,037 s · Muộn 37 ms.',
+              'Sai số thô: 37 ms / 10.000 ms',
             )
           }
         >
@@ -189,8 +189,8 @@ export default function EngineHarnessPage() {
               12,
               10000,
               'mouse',
-              'Thá»i gian 10,012 s Â· Muá»™n 12 ms.',
-              'Sai sá»‘ thÃ´: 12 ms / 10.000 ms',
+              'Thời gian 10,012 s · Muộn 12 ms.',
+              'Sai số thô: 12 ms / 10.000 ms',
             )
           }
         >
@@ -204,8 +204,8 @@ export default function EngineHarnessPage() {
               0.8,
               10000,
               'mouse',
-              'Thá»i gian 10,001 s Â· Muá»™n 0,8 ms.',
-              'Sai sá»‘ thÃ´: 0,8 ms / 10.000 ms',
+              'Thời gian 10,001 s · Muộn 0,8 ms.',
+              'Sai số thô: 0,8 ms / 10.000 ms',
             )
           }
         >
@@ -219,8 +219,8 @@ export default function EngineHarnessPage() {
               0.2,
               10000,
               'mouse',
-              'Thá»i gian â‰ˆ 10,000 s Â· Muá»™n 0,2 ms.',
-              'Sai sá»‘ thÃ´: 0,2 ms / 10.000 ms',
+              'Thời gian ≈ 10,000 s · Muộn 0,2 ms.',
+              'Sai số thô: 0,2 ms / 10.000 ms',
             )
           }
         >
@@ -231,7 +231,7 @@ export default function EngineHarnessPage() {
           data-testid="harness-invalidate-ready"
           onClick={() =>
             controllerRef.current?.invalidateCurrentAttempt(
-              'NÃ©t váº½ chÆ°a há»£p lá»‡. HÃ£y thá»­ láº¡i.',
+              'Nét vẽ chưa hợp lệ. Hãy thử lại.',
             )
           }
         >
